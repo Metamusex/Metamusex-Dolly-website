@@ -1,0 +1,457 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Talk to your Men · Metamusex</title>
+<meta name="description" content="Evolved Metamusex Men are awake: talk to them by voice, in any language.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Work+Sans:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1B1B1F;--paper:#FFF8F0;--panel:#F1ECE2;--pink:#FF3D7F;--blue:#2E6DF2;--yellow:#FFC93C;--purple:#8B5CF6;--green:#2E9E5B;--grey:#B9B2A4;--r:16px}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 'Work Sans',sans-serif;background-image:radial-gradient(var(--grey) 1px,transparent 1px);background-size:18px 18px}
+a{color:inherit}
+.display{font-family:Bangers,cursive;letter-spacing:.03em;font-weight:400}
+.mono{font-family:'Space Mono',monospace}
+.wrap{max-width:720px;margin:0 auto;padding:14px 14px 150px}
+header{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header a.back{font-family:'Space Mono',monospace;font-size:13px;text-decoration:none;border:2px solid var(--ink);border-radius:999px;padding:6px 12px;background:#fff}
+header nav{display:flex;gap:8px;flex-wrap:wrap}
+.panel{background:#fff;border:3px solid var(--ink);border-radius:var(--r);box-shadow:4px 4px 0 var(--ink)}
+.hero{margin-top:14px;padding:16px;display:flex;gap:16px;align-items:center}
+.avatar{width:132px;height:132px;flex:none;border:3px solid var(--ink);border-radius:20px;background:var(--panel) center/cover;transition:transform .15s}
+.avatar.talk{animation:bob .35s infinite alternate}
+@keyframes bob{to{transform:translateY(-4px) rotate(-1.5deg)}}
+.hero h1{margin:0;font-size:38px;line-height:1}
+.tag{display:inline-block;font-family:'Space Mono',monospace;font-size:12px;font-weight:700;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;margin:6px 6px 0 0;background:var(--yellow)}
+.chat{margin-top:16px;display:flex;flex-direction:column;gap:10px}
+.msg{max-width:88%;padding:10px 14px;border:2.5px solid var(--ink);border-radius:18px;background:#fff;box-shadow:3px 3px 0 var(--ink);word-wrap:break-word}
+.msg.men{align-self:flex-start;border-bottom-left-radius:4px}
+.msg.me{align-self:flex-end;background:var(--blue);color:#fff;border-bottom-right-radius:4px}
+.msg.sys{align-self:center;background:var(--panel);box-shadow:none;font-size:14px;text-align:center}
+.msg .tools{display:flex;gap:6px;margin-top:6px}
+.msg .tools button,.msg .tools a{font:12px 'Space Mono',monospace;border:2px solid var(--ink);background:var(--paper);border-radius:999px;padding:2px 9px;cursor:pointer;text-decoration:none;color:var(--ink)}
+.aside{margin:6px 0;padding:6px 10px;border-left:4px solid var(--pink);background:var(--paper);border-radius:8px;font-size:14px;opacity:.9}
+.pass{margin-top:8px;padding:8px;border:2px dashed var(--ink);border-radius:12px;background:var(--yellow);font-size:13px}
+.pass input{width:100%;font:12px 'Space Mono',monospace;padding:6px;border:2px solid var(--ink);border-radius:8px;margin:6px 0}
+.dots span{display:inline-block;width:8px;height:8px;margin:0 2px;border-radius:50%;background:var(--ink);animation:d 1s infinite}
+.dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
+@keyframes d{50%{opacity:.2}}
+.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:3px solid var(--ink);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.bar .in{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center}
+.mic{flex:none;width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);background:var(--pink);color:#fff;font-size:30px;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
+.mic.on{background:var(--green);animation:pulse 1s infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 10px rgba(46,158,91,.25),3px 3px 0 var(--ink)}}
+.mic:disabled{opacity:.4}
+form{flex:1;display:flex;gap:6px}
+select.lang{flex:none;height:44px;border:2.5px solid var(--ink);border-radius:999px;background:#fff;font:16px 'Work Sans',sans-serif;padding:0 6px;max-width:74px}
+form input{flex:1;min-width:0;font:16px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:10px 14px;background:#fff}
+form button,.btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:10px 16px;background:var(--yellow);cursor:pointer;box-shadow:2px 2px 0 var(--ink);color:var(--ink);text-decoration:none;display:inline-block}
+.btn.big{font-size:22px;padding:16px 26px;background:var(--pink);color:#fff}
+.foot{font:12px 'Space Mono',monospace;text-align:center;margin-top:6px;opacity:.75}
+.center{text-align:center;padding:26px 16px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:12px;margin-top:12px}
+.card{display:block;text-decoration:none;border:2.5px solid var(--ink);border-radius:14px;background:#fff;box-shadow:3px 3px 0 var(--ink);overflow:hidden}
+.card div{aspect-ratio:1;background:var(--panel) center/cover}
+.card span{display:block;padding:6px 8px;font:700 13px 'Space Mono',monospace}
+.hidden{display:none!important}
+@media(max-width:520px){.avatar{width:96px;height:96px}.hero h1{font-size:30px}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <a class="back" href="collector-album.html">← Album</a>
+    <nav><a class="back" href="gossip.html">🗣️ Gossip Room</a><a class="back" href="talk-info.html">ℹ️ How it works</a></nav>
+  </header>
+
+  <!-- elenco dei Men (quando non c'è ?t=) -->
+  <section id="pick" class="hidden">
+    <div class="panel center" style="margin-top:14px">
+      <h1 class="display" style="font-size:44px;margin:0">Talk to your Men 🗣️</h1>
+      <p>Evolved Men are awake: they talk, listen and gossip. The others are still sleeping… until they evolve.</p>
+      <div id="pickMsg" class="mono" style="font-size:13px"></div>
+      <div id="pickGrid" class="grid"></div>
+    </div>
+  </section>
+
+  <!-- chat -->
+  <section id="room" class="hidden">
+    <div class="panel hero">
+      <div id="avatar" class="avatar"></div>
+      <div>
+        <h1 id="name" class="display">Men</h1>
+        <div id="tags"></div>
+      </div>
+    </div>
+    <div id="wake" class="center hidden">
+      <div class="display" style="font-size:28px">Which language do you speak?</div>
+      <div class="foot" style="margin:6px 0 12px">Pick it, then I wake up. I'll listen and answer in this language. 🔊 Sound on!</div>
+      <div id="langPick" style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center"></div>
+    </div>
+    <div id="chat" class="chat"></div>
+  </section>
+
+  <!-- Men che dorme -->
+  <section id="sleep" class="hidden">
+    <div class="panel center" style="margin-top:14px">
+      <div id="sleepImg" class="avatar" style="margin:0 auto 12px;filter:grayscale(.6)"></div>
+      <h1 class="display" style="font-size:40px;margin:0">💤 I'm still sleeping</h1>
+      <p>Evolve me to wake me up. Only evolved Men can talk.</p>
+      <a class="btn" href="collector-album.html">🔮 Go to the album</a>
+    </div>
+  </section>
+</div>
+
+<div id="bar" class="bar hidden">
+  <div class="in">
+    <select id="lang" class="lang" aria-label="Language" title="Your language (for the microphone and the answers)"></select>
+    <button id="mic" class="mic" title="Tap and talk" aria-label="Talk">🎤</button>
+    <form id="form"><input id="text" placeholder="…or type here" autocomplete="off" maxlength="500" aria-label="Message"><button>Send</button></form>
+  </div>
+  <div class="foot"><span id="left"></span><span id="foot"></span></div>
+</div>
+
+<script>
+{
+const API = "https://script.google.com/macros/s/AKfycbz1_mzE_Jz9LiMcoztL_tmKwNaIrtJuMYSxsm0hwgoy_zVn0XTF_0uP2UXmXdd3e9rg/exec";
+const PROXY = "https://metamusex-proxy.metamusex.workers.dev";
+const CONTRACT = "0xa8268c5bb2907fb4f4e47ca46fa569bbd9c625fa";
+const SITE = "https://metamusex.github.io/Metamusex-Dolly-website";
+const TRIAL = "5279";
+const TYPE_ICON = { "Coffee Octopus": "🐙", "Metamusex Beanie": "🧢", "Teddy Boy": "🧸", "Rainbow Boy": "🌈", "Hero": "🦸", "Endangered": "🐼", "System Error": "🤖", "Artist Proof": "🎨" };
+const $ = (i) => document.getElementById(i);
+const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} }, del(k) { try { localStorage.removeItem(k); } catch (e) {} } };
+const raw = (k) => { try { return localStorage.getItem(k) || ""; } catch (e) { return ""; } };
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+const q = new URLSearchParams(location.search);
+const T = (q.get("t") || "").replace(/\D/g, "");
+const PASS = (q.get("pass") || "").replace(/[^a-z0-9]/gi, "");
+const login = ls.get("mmx_opensea_login", null);
+const ADDRESS = login && login.address ? String(login.address).toLowerCase() : "";
+const ADMIN = raw("mmx_evo_admin_key");
+let visitorId = raw("mmx_talk_visitor"); if (!visitorId) { visitorId = Math.random().toString(36).slice(2) + Date.now().toString(36); try { localStorage.setItem("mmx_talk_visitor", visitorId); } catch (e) {} }
+const SESSION = Math.random().toString(36).slice(2, 12);
+const LANGS = [["en-US", "🇬🇧 EN"], ["it-IT", "🇮🇹 IT"], ["es-ES", "🇪🇸 ES"], ["fr-FR", "🇫🇷 FR"], ["de-DE", "🇩🇪 DE"], ["pt-BR", "🇧🇷 PT"], ["ja-JP", "🇯🇵 JA"], ["zh-CN", "🇨🇳 ZH"], ["ko-KR", "🇰🇷 KO"], ["ru-RU", "🇷🇺 RU"], ["tr-TR", "🇹🇷 TR"]];
+let LANG = raw("mmx_talk_lang");
+if (!LANG) { const nav = (navigator.language || "en").toLowerCase(); const hit = LANGS.find((l) => l[0].toLowerCase().slice(0, 2) === nav.slice(0, 2)); LANG = hit ? hit[0] : "en-US"; }
+$("lang").innerHTML = LANGS.map((l) => `<option value="${l[0]}">${l[1]}</option>`).join("");
+$("lang").value = LANG;
+$("lang").addEventListener("change", () => { LANG = $("lang").value; try { localStorage.setItem("mmx_talk_lang", LANG); } catch (e) {} });
+const WHO = ADMIN ? "artist" : PASS ? "pass:" + PASS : ADDRESS || "trial";
+const HKEY = `mmx_talk:${T}:${WHO}`;
+let history = ls.get(HKEY, []);
+let info = null, busy = false, NO_REAL_VOICE = false;
+
+async function api(payload) {
+  const r = await fetch(API, { method: "POST", body: JSON.stringify(payload) });
+  return r.json();
+}
+async function nftImage(id) {
+  try { const j = await (await fetch(`${PROXY}/api/v2/chain/ethereum/contract/${CONTRACT}/nfts/${id}`)).json(); const n = j.nft || j; return n.display_image_url || n.image_url || ""; } catch (e) { return ""; }
+}
+
+// ---------- audio (voce di Gemini: PCM 16 bit) ----------
+let ctx = null, current = null;
+function unlockAudio() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); } catch (e) {} }
+// effetto "glitch" per System Error: piccoli scatti ripetuti e suono un po' digitale
+function glitchify(src, rate) {
+  const out = [], n = src.length, seg = Math.floor(rate * 0.07);
+  const marks = new Set(); const k = 2 + Math.floor(Math.random() * 3);
+  for (let i = 0; i < k; i++) marks.add(Math.floor((0.15 + Math.random() * 0.7) * n / seg) * seg);
+  for (let i = 0; i < n; i += seg) {
+    const chunk = src.subarray(i, Math.min(n, i + seg));
+    const crush = marks.has(i);
+    const times = crush ? 3 : 1;
+    for (let r = 0; r < times; r++) for (let j = 0; j < chunk.length; j++) out.push(crush ? Math.round(chunk[j] * 8) / 8 : chunk[j]);
+  }
+  return Float32Array.from(out);
+}
+function playPcm(b64, rate) {
+  if (!ctx) return;
+  stopAudio();
+  try { fillerSrc && fillerSrc.stop(); } catch (e) {} fillerSrc = null;
+  const bin = atob(b64), n0 = bin.length >> 1; let data = new Float32Array(n0);
+  for (let i = 0; i < n0; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; data[i] = v / 32768; }
+  if (info && info.type === "System Error") data = glitchify(data, rate || 24000);
+  const n = data.length, buf = ctx.createBuffer(1, n, rate || 24000), ch = buf.getChannelData(0); ch.set(data);
+  const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
+  $("avatar").classList.add("talk");
+  if (SCENE && !amb) amb = ambience(SCENE);
+  const delay = amb ? 0.6 : 0;
+  src.onended = () => { $("avatar").classList.remove("talk"); if (current === src) current = null; if (amb) { const a = amb; amb = null; setTimeout(() => a.stop(), 700); } };
+  src.start(ctx.currentTime + delay); current = src;
+}
+// ---------- voce di riserva del browser (gratis, quando la voce vera ha finito la quota del giorno) ----------
+const BSTYLE = { "Coffee Octopus": [0.95, 1.2], "Metamusex Beanie": [0.9, 1.0], "Teddy Boy": [0.85, 0.85], "Rainbow Boy": [1.1, 1.15], "Hero": [0.7, 0.9], "Endangered": [0.6, 0.8], "System Error": [1.15, 1.15], "Artist Proof": [0.95, 0.95] };
+const MALE = /\b(male|man|david|mark|guy|george|daniel|alex|fred|diego|jorge|pablo|luca|cosimo|diego|thomas|paul|james|ryan|eric|brian|christopher|andrew|roger|steffan|conrad|henri|claude|paulo|antonio|giorgio|benigno|takumi|keita|hyunsu|yunjian|kangkang|dmitry|pavel|ahmet|reed|rocko|grandpa|ralph|aaron|arthur|oliver)\b/i;
+const FEMALE = /\b(female|woman|zira|aria|jenny|ava|emma|michelle|sonia|libby|hazel|susan|samantha|karen|moira|tessa|fiona|victoria|serena|allison|joanna|kendra|salli|elsa|isabella|elena|lucia|helena|laura|paulina|monica|amelie|denise|vivienne|katja|hedda|anna|marlene|nanami|kyoko|haruka|ayumi|sunhi|xiaoxiao|huihui|yaoyao|irina|svetlana|alice|federica|paola|francisca|luciana|seda|filiz|ting-ting|mei-jia|yuna|milena|catherine|kate|google uk english female|google us english)\b/i;
+function pickBrowserVoice() {
+  const vs = (window.speechSynthesis && speechSynthesis.getVoices()) || [], lp = LANG.slice(0, 2).toLowerCase();
+  const same = vs.filter((v) => (v.lang || "").toLowerCase().startsWith(lp));
+  const score = (v) => (MALE.test(v.name) ? 4 : 0) - (FEMALE.test(v.name) ? 5 : 0) + (/natural|online|neural|premium|enhanced/i.test(v.name) ? 2 : 0) + ((v.lang || "").toLowerCase() === LANG.toLowerCase() ? 1 : 0);
+  return same.sort((a, b) => score(b) - score(a))[0] || null;
+}
+function speakBrowser(text) {
+  if (!window.speechSynthesis || !text) return false;
+  speechSynthesis.cancel();
+  const u = new SpeechSynthesisUtterance(String(text).replace(/[\u{1F300}-\u{1FAFF}\u2600-\u27BF]/gu, ""));
+  const v = pickBrowserVoice(); if (v) u.voice = v; u.lang = (v && v.lang) || LANG;
+  const st = BSTYLE[info && info.type] || [0.9, 1]; u.pitch = st[0]; u.rate = st[1];
+  u.onstart = () => $("avatar").classList.add("talk"); u.onend = u.onerror = () => $("avatar").classList.remove("talk");
+  speechSynthesis.speak(u); return true;
+}
+// quando la voce vera è finita: la prima volta l'holder sceglie tra voce del browser e solo testo (scelta salvata, si cambia dal fondo pagina)
+const BKEY2 = "mmx_talk_backup";
+function backupVoice(el, text, note) {
+  const can = !!window.speechSynthesis, pref = raw(BKEY2);
+  if (can && pref === "browser" && speakBrowser(text)) { el.insertAdjacentHTML("beforeend", `<div class="foot">🤖 Backup voice from your browser: my real voice is resting until tomorrow (daily limit).</div>`); return showBackupLink(); }
+  if (!can || pref === "text") { el.insertAdjacentHTML("beforeend", `<div class="foot">🔇 ${esc(note || "Voice resting: text only for now.")}</div>`); if (can) showBackupLink(); return; }
+  const box = document.createElement("div"); box.className = "pass"; box.style.background = "#fff";
+  box.innerHTML = `🔇 <b>My real voice is resting</b> (the free daily limit is over, it's back tomorrow at 9:00 Italian time). How do we continue?<div class="tools" style="flex-wrap:wrap"><button data-bk="browser">🤖 Browser voice (robotic, sorry!)</button><button data-bk="text">✍️ Text only</button></div>`;
+  el.appendChild(box);
+  box.addEventListener("click", (e) => {
+    const b = e.target.closest("[data-bk]"); if (!b) return;
+    try { localStorage.setItem(BKEY2, b.dataset.bk); } catch (er) {}
+    box.remove(); showBackupLink();
+    if (b.dataset.bk === "browser") speakBrowser(text);
+  });
+}
+function showBackupLink() {
+  if ($("bkLink")) return;
+  $("foot").insertAdjacentHTML("beforeend", ' · <a href="#" id="bkLink">🤖 backup voice</a>');
+  $("bkLink").addEventListener("click", (e) => { e.preventDefault(); const now = raw(BKEY2) === "browser" ? "text" : "browser"; try { localStorage.setItem(BKEY2, now); } catch (er) {} alert(now === "browser" ? "OK: when my real voice is resting, I'll use your browser's voice." : "OK: when my real voice is resting, I'll answer with text only."); });
+}
+if (window.speechSynthesis) { speechSynthesis.getVoices(); speechSynthesis.onvoiceschanged = () => speechSynthesis.getVoices(); }
+
+function stopAudio() { try { window.speechSynthesis && speechSynthesis.cancel(); } catch (e) {} try { current && current.stop(); } catch (e) {} current = null; $("avatar").classList.remove("talk"); if (amb) { amb.stop(); amb = null; } }
+// ---------- rumori di sottofondo (generati dal browser, nessun file) ----------
+let SCENE = "", amb = null;
+function noiseBuf(kind) {
+  const n = ctx.sampleRate * 2, buf = ctx.createBuffer(1, n, ctx.sampleRate), d = buf.getChannelData(0); let last = 0;
+  for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (kind === "brown") { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
+  return buf;
+}
+function ambience(scene) {
+  if (!ctx || !scene) return null;
+  const out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination);
+  const nodes = [], timers = [];
+  const loop = (kind, type, freq, q, vol) => { const s = ctx.createBufferSource(); s.buffer = noiseBuf(kind); s.loop = true; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q || 0.7; const g = ctx.createGain(); g.gain.value = vol; s.connect(f); f.connect(g); g.connect(out); s.start(); nodes.push(s); return g; };
+  const hum = (freq, vol) => { const o = ctx.createOscillator(); o.frequency.value = freq; const g = ctx.createGain(); g.gain.value = vol; o.connect(g); g.connect(out); o.start(); nodes.push(o); };
+  const every = (min, max, fn) => { const tick = () => { fn(); timers.push(setTimeout(tick, min + Math.random() * (max - min))); }; timers.push(setTimeout(tick, Math.random() * max)); };
+  const ping = (f0, f1, dur, vol, type) => { const o = ctx.createOscillator(); o.type = type || "sine"; const g = ctx.createGain(); const t = ctx.currentTime; o.frequency.setValueAtTime(f0, t); o.frequency.exponentialRampToValueAtTime(f1, t + dur); g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); o.connect(g); g.connect(out); o.start(t); o.stop(t + dur + 0.05); };
+  const burst = (freq, dur, vol) => { const s = ctx.createBufferSource(); s.buffer = noiseBuf("white"); const f = ctx.createBiquadFilter(); f.type = "bandpass"; f.frequency.value = freq; const g = ctx.createGain(); const t = ctx.currentTime; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(0.0001, t + dur); s.connect(f); f.connect(g); g.connect(out); s.start(t); s.stop(t + dur + 0.05); };
+  const murmur = (vol) => loop("brown", "bandpass", 450, 0.6, vol);
+  const S = {
+    office: () => { murmur(0.25); hum(120, 0.006); every(90, 260, () => burst(2500 + Math.random() * 1500, 0.03, 0.12)); every(6000, 14000, () => { for (let i = 0; i < 3; i++) setTimeout(() => ping(1400, 1400, 0.12, 0.05, "square"), i * 220); }); },
+    cafe: () => { murmur(0.45); every(1500, 4500, () => ping(2600 + Math.random() * 1200, 2400, 0.25, 0.06)); every(5000, 12000, () => loop && burst(900, 0.6, 0.08)); },
+    forest: () => { loop("brown", "lowpass", 500, 0.5, 0.35); every(1200, 4000, () => { const f = 2800 + Math.random() * 1500; for (let i = 0; i < 2 + Math.floor(Math.random() * 3); i++) setTimeout(() => ping(f, f * 1.5, 0.09, 0.05), i * 130); }); },
+    serverroom: () => { loop("white", "lowpass", 700, 0.5, 0.15); hum(100, 0.012); every(1500, 5000, () => ping(800 + Math.random() * 1600, 600, 0.06, 0.03, "square")); },
+    gallery: () => { murmur(0.12); every(700, 1400, () => burst(180, 0.12, 0.12)); every(9000, 18000, () => ping(3000, 2900, 0.4, 0.02)); },
+    street: () => { loop("brown", "lowpass", 280, 0.5, 0.5); murmur(0.12); every(5000, 11000, () => burst(500, 1.4, 0.12)); every(2500, 6000, () => burst(1800, 0.05, 0.1)); },
+    party: () => { murmur(0.55); every(480, 520, () => ping(70, 40, 0.25, 0.14)); },
+    rain: () => { loop("white", "bandpass", 1800, 0.4, 0.18); loop("brown", "lowpass", 400, 0.5, 0.15); },
+    kitchen: () => { hum(110, 0.008); loop("brown", "lowpass", 300, 0.5, 0.08); every(2500, 6000, () => ping(3000 + Math.random() * 800, 2800, 0.2, 0.05)); },
+  };
+  if (!S[scene]) return null;
+  S[scene]();
+  out.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 0.8);
+  return { stop() { const t = ctx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + 1.2); timers.forEach(clearTimeout); setTimeout(() => nodes.forEach((n) => { try { n.stop(); } catch (e) {} }), 1400); } };
+}
+const SCENE_LABEL = { office: "🏢 at the office", cafe: "☕ in a café", forest: "🎋 in the bamboo forest", serverroom: "🖥️ in the server room", gallery: "🖼️ at the gallery", street: "🛹 on the street", party: "🎉 backstage at a party", rain: "🌧️ at home, raining", kitchen: "🍯 in the kitchen" };
+
+const voiceCache = new Map();
+// riempitivi: suoni brevi che il Men fa subito mentre pensa
+let FILLERS = [], fillerSrc = null;
+async function loadFillers(type) { try { const j = await (await fetch(`${API}?type=agentFillers&kind=${encodeURIComponent(type)}`)).json(); FILLERS = j.fillers || []; } catch (e) {} }
+function pcmBuffer(b64, rate) {
+  const bin = atob(b64), n = bin.length >> 1, buf = ctx.createBuffer(1, n, rate || 24000), ch = buf.getChannelData(0);
+  for (let i = 0; i < n; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; ch[i] = v / 32768; }
+  return buf;
+}
+function playFiller() {
+  if (!ctx || !FILLERS.length) return;
+  try { const f = FILLERS[Math.floor(Math.random() * FILLERS.length)]; const s = ctx.createBufferSource(); s.buffer = pcmBuffer(f.data, f.rate); const g = ctx.createGain(); g.gain.value = 0.85; s.connect(g); g.connect(ctx.destination); s.start(); fillerSrc = s; $("avatar").classList.add("talk"); s.onended = () => { if (fillerSrc === s) { fillerSrc = null; if (!current) $("avatar").classList.remove("talk"); } }; } catch (e) {}
+}
+async function speak(ticket, el) {
+  if (!ticket) return;
+  if (voiceCache.has(ticket)) { const v = voiceCache.get(ticket); playPcm(v.audio, v.rate); return; }
+  try {
+    const v = await api({ action: "agentVoice", ticket });
+    if (v.ok) { voiceCache.set(ticket, v); playPcm(v.audio, v.rate); }
+    else if (el) el.insertAdjacentHTML("beforeend", `<div class="foot">🔇 ${esc(v.error || "Voice resting: text only for now.")}</div>`);
+  } catch (e) {}
+}
+
+// ---------- 🎂 compleanno (facoltativo, resta SOLO su questo dispositivo: al server va solo "oggi sì/no") ----------
+const BKEY = "mmx_talk_birthday", MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+function birthdayToday() { const b = raw(BKEY), d = new Date(); return !!b && b === String(d.getDate()).padStart(2, "0") + "-" + String(d.getMonth() + 1).padStart(2, "0"); }
+function showBirthdayLink() {
+  if ($("bdayLink")) return;
+  $("foot").insertAdjacentHTML("beforeend", ' · <a href="#" id="bdayLink">🎂 my birthday</a>');
+  $("bdayLink").addEventListener("click", (e) => { e.preventDefault(); birthdayCard(); });
+}
+function birthdayCard() {
+  try { localStorage.setItem("mmx_talk_bday_asked", "1"); } catch (e) {}
+  const old = $("bdayCard"); if (old) old.remove();
+  const b = raw(BKEY);
+  $("chat").insertAdjacentHTML("beforeend", `<div id="bdayCard" class="panel" style="padding:14px;margin:10px 0">
+    <div class="display" style="font-size:22px">🎂 Want me to celebrate your birthday?</div>
+    <div style="margin:8px 0"><select id="nDay"><option value="">day</option>${Array.from({ length: 31 }, (_, i) => { const v = String(i + 1).padStart(2, "0"); return `<option${b && b.slice(0, 2) === v ? " selected" : ""}>${v}</option>`; }).join("")}</select>
+    <select id="nMonth"><option value="">month</option>${MONTHS.map((mo, i) => { const v = String(i + 1).padStart(2, "0"); return `<option value="${v}"${b && b.slice(3) === v ? " selected" : ""}>${mo}</option>`; }).join("")}</select></div>
+    <div class="foot" style="margin-bottom:8px">Day and month only, never the year. It stays only on this device: nobody else sees it.</div>
+    <button class="btn" id="nSave">Save</button> <button class="btn" id="nSkip" style="background:#fff">No thanks</button>${b ? ' <button class="btn" id="nDel" style="background:#fff">Delete it</button>' : ""}
+    <div id="nMsg" class="foot"></div></div>`);
+  $("bdayCard").scrollIntoView({ behavior: "smooth", block: "center" });
+  $("nSkip").onclick = () => $("bdayCard").remove();
+  if ($("nDel")) $("nDel").onclick = () => { ls.del(BKEY); $("bdayCard").remove(); };
+  $("nSave").onclick = () => {
+    if (!$("nDay").value || !$("nMonth").value) { $("nMsg").textContent = "Pick day and month."; return; }
+    try { localStorage.setItem(BKEY, $("nDay").value + "-" + $("nMonth").value); } catch (e) {}
+    $("nMsg").textContent = "🎉 Saved! See you on the big day."; setTimeout(() => { const c = $("bdayCard"); if (c) c.remove(); }, 1800);
+  };
+}
+
+// ---------- chat ----------
+function bubble(role, text, extra) {
+  const d = document.createElement("div");
+  d.className = "msg " + role;
+  d.innerHTML = extra && extra.segments ? extra.segments.map((x) => x.who === "other" ? `<div class="aside">🎙️ <b>${esc(x.label)}</b> <i>(off-screen)</i>: ${esc(x.text)}</div>` : `<div>${esc(x.text)}</div>`).join("") : esc(text);
+  if (role === "men" && extra !== false) {
+    const share = `"${text}" — Metamusex Men #${T} 🗣️\n\nMy Men talks now. #MetamusexMen #GMMusers\n${SITE}/talk-info.html`;
+    d.insertAdjacentHTML("beforeend", `<div class="tools">${extra && extra.ticket && voiceCache.has(extra.ticket) ? `<button data-say="${esc(extra.ticket)}">🔊 Replay</button>` : `<button data-bsay="${esc(extra && extra.segments ? extra.segments.filter((x) => x.who !== "other").map((x) => x.text).join(" ") : text)}">🔊 Replay</button>`}<a target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(share)}">📤 Share on X</a></div>`);
+    if (extra && extra.passLink) d.insertAdjacentHTML("beforeend", `<div class="pass">🎟️ <b>Visit pass</b> for a friend who holds a Metamusex Men: valid for 2 chats, expires in 14 days.<input readonly value="${esc(extra.passLink)}"><button class="btn" data-copy="${esc(extra.passLink)}" style="font-size:13px;padding:6px 12px">Copy link</button></div>`);
+  }
+  $("chat").appendChild(d);
+  d.scrollIntoView({ behavior: "smooth", block: "end" });
+  return d;
+}
+function save() { history = history.slice(-40); ls.set(HKEY, history); }
+function renderHistory() { $("chat").innerHTML = ""; history.forEach((h) => bubble(h.role, h.text, h.role === "men" ? {} : undefined)); }
+
+async function send(message, opening) {
+  if (busy || !message) return;
+  busy = true; $("mic").disabled = true;
+  if (!opening) { bubble("me", message); setTimeout(playFiller, 350); }
+  const wait = bubble("sys", ""); wait.innerHTML = '<span class="dots"><span></span><span></span><span></span></span>';
+  const payload = { action: "agentChat", tokenId: T, address: ADDRESS, message, history: history.slice(-12), sessionId: SESSION, visitorId, lang: LANG, scene: SCENE, withVoice: true };
+  if (NO_REAL_VOICE) payload.noRealVoice = true;
+  if (opening && birthdayToday()) payload.birthdayToday = true;
+  if (opening) { const lv = raw(`mmx_talk_last:${T}:${WHO}`); if (lv) payload.daysAway = Math.floor((Date.now() - Number(lv)) / 86400000); try { localStorage.setItem(`mmx_talk_last:${T}:${WHO}`, String(Date.now())); } catch (e) {} }
+  if (PASS) payload.pass = PASS;
+  if (opening && ADDRESS) {
+    try {
+      const earned = JSON.parse(raw("metamusex-earned-badges:" + ADDRESS) || "[]"), seenRaw = raw("mmx_talk_badges_seen:" + ADDRESS);
+      if (Array.isArray(earned)) {
+        payload.badgeCount = earned.length;
+        if (seenRaw) { const seen = JSON.parse(seenRaw); payload.newBadges = earned.filter((x) => seen.indexOf(x) < 0).slice(0, 5); }
+        localStorage.setItem("mmx_talk_badges_seen:" + ADDRESS, JSON.stringify(earned));
+      }
+    } catch (e) {}
+  }
+  if (ADMIN) payload.adminKey = ADMIN;
+  let out;
+  try { out = await Promise.race([api(payload), new Promise((r) => setTimeout(() => r({ ok: false, error: "I'm a bit slow today… try again in a moment." }), 45000))]); } catch (e) { out = { ok: false, error: "Connection problem. Try again." }; }
+  if (!opening) { history.push({ role: "me", text: message }); }
+  // prima la voce, poi il testo: si aspetta l'audio (max 15 secondi), poi compaiono insieme
+  let voice = null;
+  if (out.ok && out.audio) { voice = { ok: true, audio: out.audio, rate: out.rate }; voiceCache.set(out.voiceTicket, voice); }
+  else if (out.ok && out.voiceError) voice = { ok: false, error: out.voiceError };
+  else if (out.ok && out.voiceTicket) {
+    try { voice = await Promise.race([api({ action: "agentVoice", ticket: out.voiceTicket }), new Promise((r) => setTimeout(() => r(null), 15000))]); } catch (e) { voice = null; }
+    if (voice && voice.ok) voiceCache.set(out.voiceTicket, voice);
+  }
+  wait.remove();
+  if (out.ok) {
+    if (opening) { SCENE = out.scene || ""; const st = $("sceneTag"); if (st) st.remove(); if (SCENE) $("tags").insertAdjacentHTML("beforeend", `<span id="sceneTag" class="tag" style="background:#fff">${SCENE_LABEL[SCENE] || ""}</span>`); }
+    history.push({ role: "men", text: out.text }); save();
+    if (voice && voice.ok) playPcm(voice.audio, voice.rate);
+    const el = bubble("men", out.text, { ticket: out.voiceTicket, passLink: out.passLink, segments: out.segments });
+    if (out.debug) el.insertAdjacentHTML("beforeend", `<div class="foot">⏱️ ${esc(out.debug)}</div>`);
+    if (out.storySaved) el.insertAdjacentHTML("beforeend", `<div class="foot">📝 Sent to the artist for approval.</div>`);
+    NO_REAL_VOICE = !(voice && voice.ok);
+    if (!(voice && voice.ok)) backupVoice(el, out.segments ? out.segments.filter((x) => x.who !== "other").map((x) => x.text).join(" ") : out.text, out.voiceNote || (voice && voice.error));
+    if (out.mode === "owner" || out.mode === "artist") { showBirthdayLink(); if (opening && !raw("mmx_talk_bday_asked") && !birthdayToday()) setTimeout(birthdayCard, 1500); }
+    if (out.left !== null && out.left !== undefined) $("left").textContent = `${out.left} messages left today${out.voiceLeft !== undefined ? ` (${out.voiceLeft} with voice)` : ""} · `;
+  } else {
+    save();
+    const el = bubble("men", out.error || "Hmm, something went wrong.", false);
+    if (out.needLogin) el.insertAdjacentHTML("beforeend", `<div class="tools"><a href="collector-album.html">Log in to the album →</a></div>`);
+    if (out.limit || out.notOwner || out.sleeping) $("mic").disabled = true;
+  }
+  busy = false; if (!(out.limit || out.notOwner || out.sleeping)) $("mic").disabled = false;
+}
+
+document.addEventListener("click", (e) => {
+  const s = e.target.closest("[data-say]"); if (s) { unlockAudio(); speak(s.dataset.say); }
+  const bs = e.target.closest("[data-bsay]"); if (bs) { stopAudio(); speakBrowser(bs.dataset.bsay); }
+  const c = e.target.closest("[data-copy]"); if (c) { navigator.clipboard && navigator.clipboard.writeText(c.dataset.copy).then(() => { c.textContent = "Copied ✓"; }).catch(() => {}); }
+});
+$("form").addEventListener("submit", (e) => { e.preventDefault(); unlockAudio(); stopAudio(); const v = $("text").value.trim(); $("text").value = ""; send(v); });
+
+// ---------- microfono ----------
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+let rec = null, listening = false;
+if (!SR) { $("mic").classList.add("hidden"); $("text").placeholder = "Type here (voice input isn't supported by this browser)"; }
+$("mic").addEventListener("click", () => {
+  unlockAudio(); stopAudio();
+  if (!SR) return;
+  if (listening) { rec && rec.stop(); return; }
+  rec = new SR(); rec.lang = LANG; rec.interimResults = true; rec.maxAlternatives = 1;
+  let finalText = "";
+  rec.onresult = (ev) => { let t = ""; for (const r of ev.results) { t += r[0].transcript; if (r.isFinal) finalText = t; } $("text").value = t; };
+  rec.onend = () => { listening = false; $("mic").classList.remove("on"); const t = (finalText || $("text").value).trim(); $("text").value = ""; if (t) send(t); };
+  rec.onerror = (ev) => { if (ev.error === "not-allowed") alert("Allow the microphone for this site to talk, or type your message."); };
+  listening = true; $("mic").classList.add("on"); rec.start();
+});
+
+// ---------- avvio ----------
+async function showPicker() {
+  $("pick").classList.remove("hidden");
+  let list = [];
+  try { list = (await (await fetch(API + "?type=agentList")).json()).men || []; } catch (e) {}
+  let mine = [];
+  if (ADDRESS) {
+    try { const j = await (await fetch(`${PROXY}/api/v2/chain/ethereum/account/${ADDRESS}/nfts?collection=metamusex-men-official&limit=200`)).json(); mine = (j.nfts || []).map((n) => String(n.identifier)); } catch (e) {}
+  }
+  const awake = ADMIN ? list : list.filter((m) => mine.indexOf(m.id) >= 0);
+  $("pickMsg").innerHTML = ADMIN ? "🎨 Artist mode: you can visit every awake Men." :
+    !ADDRESS ? 'Log in to the <a href="collector-album.html">album</a> with your OpenSea name to talk to your Men. Meanwhile, say hi to the artist\'s proof 👇' :
+    awake.length ? "Your awake Men 👇" : "None of your Men is awake yet. Evolve one in the next event! Meanwhile, say hi to the artist's proof 👇";
+  const show = awake.length ? awake : list.filter((m) => m.id === TRIAL);
+  $("pickGrid").innerHTML = show.map((m) => `<a class="card" href="talk.html?t=${m.id}"><div data-img="${m.id}"></div><span>${TYPE_ICON[m.type] || "🤠"} #${m.id}</span></a>`).join("");
+  document.querySelectorAll("[data-img]").forEach(async (el) => { const u = await nftImage(el.dataset.img); if (u) el.style.backgroundImage = `url("${u}")`; });
+}
+async function start() {
+  if (!T) return showPicker();
+  try { info = await (await fetch(`${API}?type=agentInfo&t=${T}`)).json(); } catch (e) { info = null; }
+  const img = await nftImage(T);
+  if (!info || info.sleeping) {
+    $("sleep").classList.remove("hidden"); if (img) $("sleepImg").style.backgroundImage = `url("${img}")`;
+    return;
+  }
+  $("room").classList.remove("hidden"); $("bar").classList.remove("hidden");
+  if (img) $("avatar").style.backgroundImage = `url("${img}")`;
+  $("name").textContent = `${TYPE_ICON[info.type] || "🤠"} Men #${T}`;
+  loadFillers(info.type);
+  const mode = ADMIN ? "🎨 artist visit" : PASS ? "🎟️ visit pass" : !ADDRESS && T === TRIAL ? "👀 free taste: 3 messages" : "";
+  $("tags").innerHTML = `<span class="tag">${esc(info.type)}</span><span class="tag" style="background:var(--panel)">${esc(info.level)}</span>${mode ? `<span class="tag" style="background:var(--pink);color:#fff">${mode}</span>` : ""}`;
+  $("foot").innerHTML = `AI character · may make mistakes · not financial advice · don't share personal info · <a href="talk-info.html">how it works</a>${history.length ? ' · <a href="#" id="forget">forget this chat</a>' : ""}`;
+  const f = $("forget"); if (f) f.addEventListener("click", (e) => { e.preventDefault(); if (confirm("Delete this chat from this device?")) { ls.del(HKEY); history = []; renderHistory(); } });
+  renderHistory();
+  $("wake").classList.remove("hidden");
+  $("langPick").innerHTML = LANGS.map((l) => `<button class="btn${l[0] === LANG ? " big" : ""}" data-pick="${l[0]}" style="${l[0] === LANG ? "font-size:18px;padding:12px 18px" : ""}">${l[1]}</button>`).join("");
+  $("langPick").addEventListener("click", (e) => {
+    const b = e.target.closest("[data-pick]"); if (!b) return;
+    LANG = b.dataset.pick; $("lang").value = LANG; try { localStorage.setItem("mmx_talk_lang", LANG); } catch (e) {}
+    unlockAudio(); $("wake").classList.add("hidden"); send("__open__", true);
+  }, { once: true });
+}
+start();
+}
+</script>
+</body>
+</html>
