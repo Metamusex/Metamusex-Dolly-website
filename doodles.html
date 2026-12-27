@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doodle Wall · Metamusex</title>
+<meta name="description" content="Doodles made with #5279, the Artist's Proof, in the free Doodle Challenge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Work+Sans:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1B1B1F;--paper:#FFF8F0;--panel:#F1ECE2;--pink:#FF3D7F;--yellow:#FFC93C;--grey:#B9B2A4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 'Work Sans',sans-serif;background-image:radial-gradient(var(--grey) 1px,transparent 1px);background-size:18px 18px}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 14px 60px}
+header{display:flex;gap:8px;flex-wrap:wrap}
+header a{font:13px 'Space Mono',monospace;text-decoration:none;color:inherit;border:2px solid var(--ink);border-radius:999px;padding:6px 12px;background:#fff}
+.panel{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+.hero{margin-top:14px;padding:22px;text-align:center}
+h1{font-family:Bangers,cursive;font-weight:400;letter-spacing:.03em;font-size:48px;margin:0}
+.btn{display:inline-block;font:700 18px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:12px 22px;background:var(--pink);color:#fff;box-shadow:3px 3px 0 var(--ink);text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:18px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);overflow:hidden;transform:rotate(var(--r,0deg))}
+.card .img{aspect-ratio:1;background:var(--panel) center/contain no-repeat;border-bottom:3px solid var(--ink)}
+.card .t{padding:8px 10px;font-weight:700}
+.card .n{padding:0 10px 10px;font:12px 'Space Mono',monospace;opacity:.75}
+.foot{font:12px 'Space Mono',monospace;text-align:center;margin-top:18px;opacity:.75}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="collector-album.html">← Album</a><a href="talk.html?t=5279&doodle=1">🎨 Talk to #5279</a><a href="gossip.html">🗣️ Gossip Room</a></header>
+  <div class="panel hero">
+    <h1>🖍️ The Doodle Wall</h1>
+    <p>One surprise squiggle, three minutes, endless ideas. Every doodle here started as the same kind of line, given by #5279, the Artist's Proof.</p>
+    <a class="btn" href="talk.html?t=5279&doodle=1">🎨 Try the Doodle Challenge (free)</a>
+    <div class="foot">Free for everyone · no wallet needed · every doodle is checked by the artist before it appears</div>
+  </div>
+  <div id="grid" class="grid"></div>
+  <div id="msg" class="foot">Loading the wall…</div>
+  <div class="foot">Made a doodle that's here and want it removed? Write to @metamusex on X or on Discord.</div>
+</div>
+<script>
+{
+const API = "https://script.google.com/macros/s/AKfycbz1_mzE_Jz9LiMcoztL_tmKwNaIrtJuMYSxsm0hwgoy_zVn0XTF_0uP2UXmXdd3e9rg/exec";
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+(async () => {
+  let list = [];
+  try { list = (await (await fetch(API + "?type=agentDoodles")).json()).doodles || []; } catch (e) {}
+  const msg = document.getElementById("msg"), grid = document.getElementById("grid");
+  if (!list.length) { msg.innerHTML = "The wall is waiting for its first doodle. Will it be yours? 👆"; return; }
+  msg.textContent = `${list.length} doodle${list.length > 1 ? "s" : ""} on the wall`;
+  grid.innerHTML = list.map((d, i) => `<div class="card" style="--r:${((i * 37) % 5) - 2}deg"><div class="img" data-id="${esc(d.id)}"></div><div class="t">“${esc(d.title || "Untitled masterpiece")}”</div><div class="n">${d.nick ? "by " + esc(d.nick) : "by a mystery artist"}${d.date ? " · " + esc(d.date) : ""}</div></div>`).join("");
+  // immagini una alla volta, quando entrano nello schermo
+  const io = new IntersectionObserver((es) => es.forEach(async (e) => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    try { const j = await (await fetch(`${API}?type=agentDoodleImg&id=${encodeURIComponent(e.target.dataset.id)}`)).json(); if (j.ok) e.target.style.backgroundImage = `url("data:${j.mime};base64,${j.data}")`; } catch (er) {}
+  }), { rootMargin: "200px" });
+  document.querySelectorAll("[data-id]").forEach((el) => io.observe(el));
+})();
+}
+</script>
+</body>
+</html>
