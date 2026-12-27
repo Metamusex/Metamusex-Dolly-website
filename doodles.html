@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Doodle Wall · Metamusex</title>
+<meta name="description" content="Doodles made with #5279, the Artist's Proof, in the free Doodle Challenge.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Work+Sans:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1B1B1F;--paper:#FFF8F0;--panel:#F1ECE2;--pink:#FF3D7F;--yellow:#FFC93C;--grey:#B9B2A4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.45 'Work Sans',sans-serif;background-image:radial-gradient(var(--grey) 1px,transparent 1px);background-size:18px 18px}
+.wrap{max-width:1080px;margin:0 auto;padding:14px 14px 60px}
+header{display:flex;gap:8px;flex-wrap:wrap}
+header a{font:13px 'Space Mono',monospace;text-decoration:none;color:inherit;border:2px solid var(--ink);border-radius:999px;padding:6px 12px;background:#fff}
+.panel{background:#fff;border:3px solid var(--ink);border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+.hero{margin-top:14px;padding:22px;text-align:center}
+h1{font-family:Bangers,cursive;font-weight:400;letter-spacing:.03em;font-size:48px;margin:0}
+.btn{display:inline-block;font:700 18px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:12px 22px;background:var(--pink);color:#fff;box-shadow:3px 3px 0 var(--ink);text-decoration:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:16px;margin-top:18px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);overflow:hidden;transform:rotate(var(--r,0deg))}
+.card .img{aspect-ratio:1;background:var(--panel) center/contain no-repeat;border-bottom:3px solid var(--ink)}
+.card .t{padding:8px 10px;font-weight:700}
+.card .n{padding:0 10px 10px;font:12px 'Space Mono',monospace;opacity:.75}
+.card.pending{opacity:.35}
+.card.pending:hover{opacity:.6}
+.ok{display:flex;gap:6px;align-items:center;padding:0 10px 10px;font:700 13px 'Work Sans',sans-serif;cursor:pointer}
+.ok input{width:20px;height:20px;accent-color:#2E9E5B}
+.adminbar{margin-top:14px;padding:10px 14px;font:13px 'Space Mono',monospace;background:var(--yellow)}
+.foot{font:12px 'Space Mono',monospace;text-align:center;margin-top:18px;opacity:.75}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="collector-album.html">← Album</a><a href="talk.html?t=5279&doodle=1">🎨 Talk to #5279</a><a href="gossip.html">🗣️ Gossip Room</a></header>
+  <div class="panel hero">
+    <h1>🖍️ The Doodle Wall</h1>
+    <p>One surprise squiggle, three minutes, endless ideas. Every doodle here started as the same kind of line, given by #5279, the Artist's Proof.</p>
+    <a class="btn" href="talk.html?t=5279&doodle=1">🎨 Try the Doodle Challenge (free)</a>
+    <div class="foot">Free for everyone · no wallet needed · every doodle is checked by the artist before it appears</div>
+  </div>
+  <div id="grid" class="grid"></div>
+  <div id="msg" class="foot">Loading the wall…</div>
+  <div class="foot">Made a doodle that's here and want it removed? Write to @metamusex on X or on Discord.</div>
+</div>
+<script>
+{
+const API = "https://script.google.com/macros/s/AKfycbz1_mzE_Jz9LiMcoztL_tmKwNaIrtJuMYSxsm0hwgoy_zVn0XTF_0uP2UXmXdd3e9rg/exec";
+const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+let KEY = ""; try { KEY = localStorage.getItem("mmx_evo_admin_key") || ""; } catch (e) {}
+const msg = document.getElementById("msg"), grid = document.getElementById("grid");
+// 🎨 l'artista (chiave salvata nell'album) vede TUTTI i disegni: quelli da approvare sono opachi;
+// spunta "Approved" e diventano visibili a tutti. I visitatori vedono solo quelli approvati.
+async function admin(body) { return (await fetch(API, { method: "POST", body: JSON.stringify(Object.assign({ action: "agentDoodleAdmin", key: KEY }, body)) })).json().catch(() => ({ ok: false })); }
+async function artistView() {
+  const out = await admin({ op: "list", all: true });
+  if (!out.ok) return false;
+  const L = (out.doodles || []).filter((d) => d.status !== "reject");
+  grid.insertAdjacentHTML("beforebegin", `<div class="panel adminbar">🎨 Artist view: faded doodles are waiting for you. Tick <b>Approved</b> to show them to everyone, untick to hide them again. Visitors only see the approved ones.</div>`);
+  msg.textContent = `${L.filter((d) => d.status === "approve").length} on the wall · ${L.filter((d) => d.status === "pending").length} waiting`;
+  grid.innerHTML = L.map((d, i) => `<div class="card${d.status === "approve" ? "" : " pending"}" style="--r:${((i * 37) % 5) - 2}deg"><div class="img" ${d.img ? `style="background-image:url('${d.img}')"` : `data-id="${esc(d.id)}"`}></div><div class="t">“${esc(d.title || "Untitled masterpiece")}”</div><div class="n">${d.nick ? "by " + esc(d.nick) : "by a mystery artist"}${d.date ? " · " + esc(d.date) : ""}</div><div style="padding:0 10px 6px"><button data-edit="${esc(d.id)}" data-t="${esc(d.title || "")}" data-n="${esc(d.nick || "")}" style="font:12px 'Space Mono',monospace;border:2px solid #1B1B1F;border-radius:999px;background:#fff;padding:2px 9px;cursor:pointer">✏️ edit</button></div><label class="ok"><input type="checkbox" data-ok="${esc(d.id)}" ${d.status === "approve" ? "checked" : ""}> Approved</label></div>`).join("");
+  grid.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-edit]"); if (!b) return;
+    const t = prompt("Title (in English):", b.dataset.t); if (t === null) return;
+    const n = prompt("Signed by (OpenSea name, empty = a mystery artist):", b.dataset.n); if (n === null) return;
+    const r = await admin({ op: "edit", id: b.dataset.edit, title: t, nick: n });
+    if (!r.ok) { alert("Not saved, try again."); return; }
+    const card = b.closest(".card"); card.querySelector(".t").textContent = "“" + (t.trim() || "Untitled masterpiece") + "”";
+    card.querySelector(".n").textContent = (n.trim() ? "by " + n.trim() : "by a mystery artist") + (card.querySelector(".n").textContent.match(/ · .*$/) || [""])[0];
+    b.dataset.t = t; b.dataset.n = n;
+  });
+  grid.addEventListener("change", async (e) => {
+    const c = e.target.closest("[data-ok]"); if (!c) return;
+    c.disabled = true; const card = c.closest(".card");
+    const r = await admin({ op: "set", id: c.dataset.ok, status: c.checked ? "approve" : "pending" });
+    if (r.ok) card.classList.toggle("pending", !c.checked); else { c.checked = !c.checked; alert("Not saved, try again."); }
+    c.disabled = false;
+  });
+  return true;
+}
+(async () => {
+  if (KEY && await artistView()) return;
+  let list = [];
+  try { list = (await (await fetch(API + "?type=agentDoodles")).json()).doodles || []; } catch (e) {}
+  if (!list.length) { msg.innerHTML = "The wall is waiting for its first doodle. Will it be yours? 👆"; return; }
+  msg.textContent = `${list.length} doodle${list.length > 1 ? "s" : ""} on the wall`;
+  grid.innerHTML = list.map((d, i) => `<div class="card" style="--r:${((i * 37) % 5) - 2}deg"><div class="img" data-id="${esc(d.id)}"></div><div class="t">“${esc(d.title || "Untitled masterpiece")}”</div><div class="n">${d.nick ? "by " + esc(d.nick) : "by a mystery artist"}${d.date ? " · " + esc(d.date) : ""}</div></div>`).join("");
+  // immagini una alla volta, quando entrano nello schermo
+  const io = new IntersectionObserver((es) => es.forEach(async (e) => {
+    if (!e.isIntersecting) return; io.unobserve(e.target);
+    try { const j = await (await fetch(`${API}?type=agentDoodleImg&id=${encodeURIComponent(e.target.dataset.id)}`)).json(); if (j.ok) e.target.style.backgroundImage = `url("data:${j.mime};base64,${j.data}")`; } catch (er) {}
+  }), { rootMargin: "200px" });
+  document.querySelectorAll("[data-id]").forEach((el) => io.observe(el));
+})();
+}
+</script>
+</body>
+</html>
