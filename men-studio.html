@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="robots" content="noindex, nofollow">
+<title>Studio · Metamusex</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Work+Sans:wght@400;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1B1B1F;--paper:#FFF8F0;--panel:#F1ECE2;--pink:#FF3D7F;--yellow:#FFC93C;--green:#2E9E5B;--grey:#B9B2A4}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.45 'Work Sans',sans-serif}
+.wrap{max-width:980px;margin:0 auto;padding:14px 14px 60px}
+header{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+header a,.tab{font:13px 'Space Mono',monospace;text-decoration:none;color:inherit;border:2px solid var(--ink);border-radius:999px;padding:6px 12px;background:#fff;cursor:pointer}
+.tab.on{background:var(--yellow);font-weight:700}
+h1{font-family:Bangers,cursive;font-weight:400;letter-spacing:.03em;font-size:40px;margin:10px 0 4px}
+.card{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:3px 3px 0 var(--ink);padding:12px 14px;margin:12px 0}
+.meta{font:12px 'Space Mono',monospace;opacity:.75}
+.it{margin-top:6px;padding:6px 10px;border-left:4px solid var(--green);background:var(--panel);border-radius:6px}
+.en{font-size:13px;opacity:.7;margin-top:6px}
+.btn{font:700 13px 'Work Sans',sans-serif;border:2px solid var(--ink);border-radius:999px;padding:5px 12px;background:#fff;cursor:pointer;margin:6px 6px 0 0}
+.btn.ok{background:var(--green);color:#fff}.btn.no{background:var(--pink);color:#fff}.btn.y{background:var(--yellow)}
+.pill{display:inline-block;font:700 11px 'Space Mono',monospace;border:2px solid var(--ink);border-radius:999px;padding:1px 8px;margin-left:6px}
+.line{margin:4px 0}
+.hidden{display:none}
+#msg{font:13px 'Space Mono',monospace;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header><a href="collector-album.html">← Album</a><a href="talk.html">🗣️ Talk</a><a href="doodles.html">🖍️ Doodle Wall</a></header>
+  <h1>🛠️ Studio dei Men</h1>
+  <div class="meta">Pagina privata dell'artista: storie da approvare, diario, segreti e gossip. Senza la chiave d'artista dell'album non mostra niente.</div>
+  <div style="margin-top:12px;display:flex;gap:6px;flex-wrap:wrap">
+    <span class="tab on" data-t="stories">📖 Storie</span><span class="tab" data-t="gossip">🗣️ Gossip</span><span class="tab" data-t="diary">📔 Diario</span><span class="tab" data-t="secrets">🕵️ Segreti</span><span class="tab" data-t="men">➕ Men svegli</span>
+  </div>
+  <div id="msg">Carico…</div>
+  <div id="stories"></div><div id="gossip" class="hidden"></div><div id="diary" class="hidden"></div><div id="secrets" class="hidden"></div><div id="men" class="hidden"></div>
+</div>
+<script>
+{
+const API = "https://script.google.com/macros/s/AKfycbz1_mzE_Jz9LiMcoztL_tmKwNaIrtJuMYSxsm0hwgoy_zVn0XTF_0uP2UXmXdd3e9rg/exec";
+const esc = (s) => String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = (i) => document.getElementById(i);
+let KEY = ""; try { KEY = localStorage.getItem("mmx_evo_admin_key") || ""; } catch (e) {}
+let D = null;
+async function call(body) { try { return await (await fetch(API, { method: "POST", body: JSON.stringify(Object.assign({ action: "agentStudio", key: KEY }, body)) })).json(); } catch (e) { return { ok: false, error: "Connessione non riuscita, riprova." }; } }
+const who = (id) => `#${esc(id)}${D.types[id] ? " · " + esc(D.types[id]) : ""}`;
+// raggruppa per personaggio: una scheda per ogni Men, chiusa (si apre toccandola)
+function byMen(list, body, empty, openFirst) {
+  if (!list.length) return `<div class="card">${empty}</div>`;
+  const g = {}; list.forEach((x) => (g[x.men] = g[x.men] || []).push(x));
+  return Object.keys(g).sort((a, b) => Number(a) - Number(b)).map((id) => `<details class="card"${openFirst && g[id].some(openFirst) ? " open" : ""}><summary style="cursor:pointer;font:22px Bangers,cursive;letter-spacing:.03em">Men ${who(id)} <span class="pill" style="background:#fff">${g[id].length}</span>${openFirst && g[id].some(openFirst) ? ' <span class="pill" style="background:var(--yellow)">da vedere</span>' : ""}</summary>${g[id].map(body).join("")}</details>`).join("");
+}
+const ST = { pending: ["⏳ da approvare", "var(--yellow)"], approve: ["✅ approvata", "#bfe8cf"], reject: ["✖ rifiutata", "#f7c3d3"] };
+
+function renderStories() {
+  $("stories").innerHTML = byMen(D.stories, (s) => `<div data-row="${s.row}" style="border-top:2px dashed var(--grey);padding-top:8px;margin-top:8px">
+    <div class="meta">${esc(s.date)} <span class="pill" style="background:${ST[s.status][1]}">${ST[s.status][0]}</span></div>
+    <div class="it">${esc(s.it || "(traduzione in arrivo)")}</div><div class="en">EN: <span class="txt">${esc(s.text)}</span></div>
+    <button class="btn ok" data-st="approve">✅ Approva</button><button class="btn no" data-st="reject">✖ Rifiuta</button><button class="btn" data-edit>✏️ Modifica testo (EN)</button></div>`,
+    "Nessuna storia proposta finora. Le storie arrivano quando un proprietario racconta un aneddoto al suo Men e accetta di proporlo.", (s) => s.status === "pending");
+}
+function renderGossip() {
+  $("gossip").innerHTML = `<div class="card"><button class="btn y" id="gNew">🔁 Nuova puntata adesso</button><button class="btn" id="gVoices">🔊 Aggiungi le voci mancanti</button>
+    <div class="meta" style="margin-top:6px">La nuova puntata ci mette 2-3 minuti (le voci si creano una alla volta). Se le voci gratuite di oggi sono finite, il testo esce lo stesso: le voci le aggiungi domani dopo le 9.</div></div>` +
+    (D.gossip.length ? D.gossip.map((g, i) => { const t = g.it || {}; return `<div class="card" data-row="${g.row}">
+    <div class="meta">${esc(g.date)}${i === 0 ? ' <span class="pill" style="background:var(--yellow)">in onda</span>' : ""}</div>
+    <div style="font:22px Bangers,cursive;letter-spacing:.03em">${esc(t.title || g.title)}</div>
+    ${g.intro ? `<div style="font-style:italic">${esc(t.intro || g.intro)}</div>` : ""}
+    ${g.lines.map((l, k) => `<div class="line"><b>${who(l.id)}</b>: ${esc((t.lines || [])[k] || l.text)}</div>`).join("")}
+    <button class="btn no" data-gdel>🗑️ Cancella questa puntata</button></div>`; }).join("") : `<div class="card">Nessuna puntata.</div>`);
+}
+function renderDiary() {
+  $("diary").innerHTML = (D.unreadDiary ? `<div class="card"><b>${D.unreadDiary}</b> pagine che nessun collezionista ha mai letto (scritte con le regole vecchie o mai aperte). <button class="btn no" id="cleanDiary">🧹 Eliminale</button><div class="meta">Per ogni Men senza pagine, la domenica se ne scrive una nuova con le regole nuove.</div></div>` : "") +
+    byMen(D.diary, (d) => `<div data-row="${d.row}" style="border-top:2px dashed var(--grey);padding-top:8px;margin-top:8px"><div class="meta">${esc(d.date)}</div><div class="it">${esc(d.it || "(traduzione in arrivo)")}</div><div class="en">EN: ${esc(d.text)}</div><button class="btn no" data-ddel>🗑️ Cancella questa pagina</button></div>`, "Il diario si scrive da solo la domenica alle 11, solo se la pagina precedente è stata letta.");
+}
+function renderSecrets() {
+  $("secrets").innerHTML = `<div class="card">🤫 Ogni Men ha <b>3 grandi segreti</b>, uno più importante dell'altro: il Men li confessa da solo, uno a ogni livello di amicizia raggiunto (1° a Buddy, 2° a Best friend, 3° a Soulmate). Lo usa solo dopo che l'hai approvato. <br><button class="btn y" id="bigSecrets">✨ Scrivi i grandi segreti che mancano</button>${D.oldSecrets ? ` <button class="btn no" id="cleanSecrets">🧹 Elimina i ${D.oldSecrets} vecchi segreti settimanali</button>` : ""}</div>` +
+    byMen(D.secrets, (s) => `<div data-row="${s.row}" style="border-top:2px dashed var(--grey);padding-top:8px;margin-top:8px"><div class="meta">${esc(String(s.week).replace("GRANDE", "Segreto n."))} <span class="pill" style="background:${ST[s.status][1]}">${ST[s.status][0].replace("approvata", "approvato").replace("rifiutata", "rifiutato")}</span></div><div class="it">🤫 ${esc(s.it || s.secret)}</div><div class="en">EN: <span class="txt">${esc(s.secret)}</span></div>
+    <button class="btn ok" data-sst="approve">✅ Approva</button><button class="btn no" data-sst="reject">✖ Rifiuta</button><button class="btn" data-sedit>✏️ Modifica</button></div>`, "Nessun grande segreto ancora: premi ✨ per farli scrivere (una sola richiesta per tutti i Men).", (s) => s.status === "pending");
+}
+function renderMen() {
+  const L = D.allMen || [];
+  $("men").innerHTML = `<div class="card">🔔 <b>Si svegliano da soli</b>: quando nell'album (scheda Claims) premi <b>Mark done</b> su un'evoluzione, quel Men inizia a parlare. Lo script guarda la sua immagine nuova e scrive i 3 segreti (li approvi nella scheda Segreti). Per un tema nuovo serve prima il suo carattere nello script: lo prepara Claude.</div>` +
+    `<div class="card"><div class="meta">${L.filter((m) => m.active).length} Men svegli · togli la spunta per "addormentarne" uno (non parla più, niente si perde)</div>` +
+    L.slice().sort((a, b) => Number(a.id) - Number(b.id)).map((m) => `<div style="border-top:2px dashed var(--grey);padding:6px 0;display:flex;gap:10px;align-items:flex-start"><label style="flex:none"><input type="checkbox" data-act="${esc(m.id)}" ${m.active ? "checked" : ""}></label><div><b>#${esc(m.id)}</b> · ${esc(m.type)} · ${esc(m.level)}${m.since ? " · dal " + esc(m.since) : ""}<div class="en">${esc(m.look || "(aspetto in arrivo)")}</div></div></div>`).join("") + `</div>`;
+}
+async function load() {
+  $("msg").textContent = "Carico…";
+  const r = await call({ op: "list" });
+  if (!r.ok) { $("msg").textContent = r.error === "Wrong artist key." ? "🔒 Pagina riservata all'artista: apri prima l'album con la tua chiave d'artista." : "⚠️ " + (r.error || "Errore"); return; }
+  D = r; renderStories(); renderGossip(); renderDiary(); renderSecrets(); renderMen();
+  const p = D.stories.filter((s) => s.status === "pending").length;
+  $("msg").textContent = `${p} storie da approvare · ${D.gossip.length} puntate di gossip · ${D.diary.length} pagine di diario · ${D.secrets.length} grandi segreti`;
+}
+document.addEventListener("change", async (e) => { const c = e.target.closest("[data-act]"); if (!c) return; c.disabled = true; const r = await call({ op: "menActive", id: c.dataset.act, active: c.checked }); if (!r.ok) { c.checked = !c.checked; alert("Non salvato, riprova."); } c.disabled = false; });
+document.addEventListener("click", async (e) => {
+  const tab = e.target.closest("[data-t]");
+  if (tab) { document.querySelectorAll(".tab").forEach((x) => x.classList.toggle("on", x === tab)); ["stories", "gossip", "diary", "secrets", "men"].forEach((k) => $(k).classList.toggle("hidden", k !== tab.dataset.t)); return; }
+  const card = e.target.closest("[data-row]"), row = card && Number(card.dataset.row);
+  const st = e.target.closest("[data-st]");
+  if (st && card) { st.disabled = true; const r = await call({ op: "story", row, status: st.dataset.st }); if (!r.ok) alert("Non salvato, riprova."); await load(); return; }
+  if (e.target.closest("[data-edit]") && card) {
+    const t = prompt("Testo della storia (in inglese: i Men la raccontano a tutti nella loro lingua):", card.querySelector(".txt").textContent); if (!t || !t.trim()) return;
+    const r = await call({ op: "story", row, text: t }); if (!r.ok) alert("Non salvato, riprova."); await load(); return;
+  }
+  const sst = e.target.closest("[data-sst]");
+  if (sst && card) { sst.disabled = true; const r = await call({ op: "secret", row, status: sst.dataset.sst }); if (!r.ok) alert("Non salvato, riprova."); await load(); return; }
+  if (e.target.closest("[data-sedit]") && card) {
+    const t = prompt("Segreto (in inglese, in prima persona):", card.querySelector(".txt").textContent); if (t === null) return;
+    const r = await call({ op: "secret", row, text: t }); if (!r.ok) alert("Non salvato, riprova."); await load(); return;
+  }
+  if (e.target.id === "bigSecrets") { e.target.disabled = true; e.target.textContent = "⏳ Scrivo i segreti…"; const r = await call({ op: "bigSecrets" }); alert(r.ok ? "✅ " + (r.made || 0) + " segreti scritti: controllali e approvali." : "⚠️ " + (r.error || "Non riuscito, riprova.")); await load(); return; }
+  if (e.target.id === "cleanSecrets" || e.target.id === "cleanDiary") { if (!confirm(e.target.id === "cleanSecrets" ? "Eliminare tutti i vecchi segreti settimanali? Non si può annullare." : "Eliminare tutte le pagine di diario mai lette? Non si può annullare.")) return; e.target.disabled = true; const r = await call({ op: e.target.id }); alert(r.ok ? "✅ Eliminati: " + r.deleted : "⚠️ Non riuscito, riprova."); await load(); return; }
+  if (e.target.id === "mAdd") { const ids = $("mIds").value.trim(); if (!ids) return; if (!confirm(`Svegliare ${ids} come ${$("mType").value} (${$("mLevel").value})?`)) return; e.target.disabled = true; e.target.textContent = "⏳ Li sveglio (1-3 minuti)…"; const r = await call({ op: "addMen", ids, type: $("mType").value, level: $("mLevel").value }); alert(r.ok ? `✅ Svegliati: ${r.added}. Segreti scritti: ${r.secrets} (approvali nella scheda Segreti).` : "⚠️ " + (r.error || "Non riuscito, riprova.")); await load(); return; }
+  if (e.target.closest("[data-ddel]") && card) { if (!confirm("Cancellare questa pagina del diario? Non si può annullare.")) return; const r = await call({ op: "diaryDelete", row }); if (!r.ok) alert("Non cancellata, riprova."); await load(); return; }
+  if (e.target.closest("[data-gdel]") && card) { if (!confirm("Cancellare questa puntata del gossip? Non si può annullare.")) return; const r = await call({ op: "gossipDelete", row }); if (!r.ok) alert("Non cancellata, riprova."); await load(); return; }
+  if (e.target.id === "gNew") { e.target.disabled = true; e.target.textContent = "⏳ Scrivo la puntata (2-3 minuti)…"; const r = await call({ op: "gossipNew" }); alert(r.ok ? "✅ " + (r.info || "Fatto!") : "⚠️ " + (r.error || "Non riuscito, riprova più tardi.")); await load(); return; }
+  if (e.target.id === "gVoices") { e.target.disabled = true; e.target.textContent = "⏳ Creo le voci…"; const r = await call({ op: "gossipVoices" }); alert(r.ok ? "✅ Fatto. Se ne mancano ancora, riprova domani dopo le 9." : "⚠️ Non riuscito, riprova."); e.target.disabled = false; e.target.textContent = "🔊 Aggiungi le voci mancanti"; }
+});
+if (!KEY) $("msg").textContent = "🔒 Pagina riservata all'artista: apri prima l'album con la tua chiave d'artista."; else load();
+}
+</script>
+</body>
+</html>
