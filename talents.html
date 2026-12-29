@@ -38,17 +38,69 @@ td:last-child{font-weight:700;text-align:right;white-space:nowrap}
 .ask{font:13px 'Space Mono',monospace;margin-top:10px}.ask ul{margin:4px 0 0;padding-left:18px}.ask li{margin:2px 0}
 .meet{display:block;text-align:center;margin-top:14px;font:700 20px 'Work Sans',sans-serif;color:#fff;background:var(--pink);border:3px solid var(--ink);border-radius:999px;padding:12px 18px;box-shadow:2px 2px 0 var(--ink);text-decoration:none;animation:meetPulse 1.4s ease-in-out infinite}
 @keyframes meetPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+
+  /* ===== 29/12/2026 - stessa grafica della home e dell'album ===== */
+  .topbar{background:#FFF8F0;border-bottom:3px solid #1B1B1F}
+  .topbar div{max-width:1120px;margin:0 auto;padding:0 20px;min-height:56px;display:flex;align-items:center;gap:22px}
+  .topbar a{color:#1B1B1F;text-decoration:none;font:700 15px 'Work Sans',sans-serif;white-space:nowrap}
+  .topbar a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+  .topbar .logo{font:400 23px Bangers,cursive;letter-spacing:.03em;margin-right:auto}
+  .topbar .album{background:#FFC93C;border:2px solid #1B1B1F;border-radius:999px;padding:5px 14px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;min-height:250px;color:#1B1B1F;border:3px solid #1B1B1F;border-radius:14px;box-shadow:4px 4px 0 #1B1B1F;padding:0 36px 0 32px;margin:24px 0 28px;overflow:hidden;background-image:radial-gradient(rgba(27,27,31,.16) 1.6px,transparent 1.6px);background-size:14px 14px}
+  .page-head-txt{align-self:center;padding:26px 0;max-width:560px}
+  .page-head h1{font:400 clamp(40px,6vw,72px)/.95 Bangers,cursive;letter-spacing:.03em;margin:0 0 10px;color:#1B1B1F}
+  .page-head p{margin:0;font-size:18px;line-height:1.45;color:#1B1B1F}
+  .page-head-img{height:240px;width:auto;max-width:46%;object-fit:contain;object-position:bottom;flex:none;display:block}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .pills a{font:700 14.5px 'Work Sans',sans-serif;color:#1B1B1F;text-decoration:none;border:2px solid #1B1B1F;border-radius:999px;padding:7px 14px;background:#fff}
+  .pills a:hover{background:#F1ECE2}
+  a:focus-visible,button:focus-visible{outline:4px solid #2E6DF2;outline-offset:3px}
+  @media(max-width:560px){.topbar div{padding:0 14px;gap:14px}.topbar .logo{font-size:19px}.topbar .hide{display:none}.page-head{padding:0 0 0 16px;gap:4px;min-height:0;margin:14px 0 22px}.page-head-txt{padding:16px 0 18px}.page-head h1{font-size:36px}.page-head p{font-size:15px}.page-head-img{height:165px;max-width:44%}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  body{font-size:17px;background-image:radial-gradient(rgba(27,27,31,.13) 1.3px,transparent 1.3px);background-size:16px 16px}
+  .wrap{max-width:1120px;padding:0 20px 80px}
+  .small,.note,.foot{font:15px/1.5 'Work Sans',sans-serif;opacity:1}
+  .btn{font-size:16px;border-width:3px;color:var(--ink);transition:transform .08s}
+  .btn:hover{transform:translate(-2px,-2px)}
+  section{border-radius:14px;padding:24px 26px;margin-top:22px}
+  h2{font-size:34px;margin-bottom:10px}
+  .card{border-radius:14px}
+
+  .grid{grid-template-columns:repeat(4,1fr);gap:20px;margin-top:0}
+  .card{display:flex;flex-direction:column;padding:14px 14px 18px;font-size:16px;line-height:1.45;transition:transform .08s}
+  .card:hover{transform:translate(-3px,-3px)}
+  .card h2{font-size:29px}.card .who{font:600 14.5px 'Work Sans',sans-serif;opacity:1;margin:3px 0 8px}
+  .card:nth-child(1){background:#7FB2FF}.card:nth-child(2){background:#FF7A6B}.card:nth-child(3){background:#9BE08A}.card:nth-child(4){background:#B79CFF}
+  .card:nth-child(5){background:#FF9F4A}.card:nth-child(6){background:#7FE3E0}.card:nth-child(7){background:#E9B27A}.card:nth-child(8){background:#FF9EC4}
+  .ask{font:15px/1.4 'Work Sans',sans-serif;background:#fff;border:2px solid var(--ink);border-radius:10px;padding:10px 12px;margin-top:12px}
+  .meet{margin-top:auto;font-size:17px;color:var(--ink);background:#fff;animation:none;transform:none}
+  .meet:hover{background:var(--yellow)}
+  .ask{margin-bottom:16px}
+  section{background:var(--ink);color:var(--paper);margin-top:36px}section h2{color:var(--yellow);font-size:40px}
+  section ul{list-style:none;padding:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0}
+  section li{background:var(--paper);color:var(--ink);border-radius:12px;padding:16px;margin:0;font-size:16px}
+  @media(max-width:1000px){.grid{grid-template-columns:1fr 1fr}section ul{grid-template-columns:1fr 1fr}}
+  @media(max-width:560px){.grid,section ul{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
+<nav class="topbar" aria-label="Site"><div>
+  <a class="logo" href="index.html">METAMUSEX &amp; DOLLY</a>
+  <a class="hide" href="index.html#men">Meet</a>
+  <a class="hide" href="index.html#collections">Collect</a>
+  <a class="hide" href="index.html#play">Play</a>
+  <a class="album" href="collector-album.html">🏆 Album</a>
+</div></nav>
 <div class="wrap">
-  <header><a class="pill" href="collector-album.html">← Album</a><a class="pill" href="talk.html">💬 Talk to your Men</a><a class="pill" href="talk-info.html">❓ How it works</a></header>
-
-  <div class="top">
-    <h1>Meet the Men</h1>
-    <p style="margin:8px 0 0">The 4 covers are real personal assistants, each with a unique talent nobody else has. All the other evolved Men are chat buddies with big personalities: no homework, just fun. 😉</p>
+  <div class="page-head" style="background-color:#FFC93C">
+    <div class="page-head-txt">
+      <h1>Meet the Men</h1>
+      <p>The 4 covers are real personal assistants, each with a unique talent nobody else has. All the other evolved Men are chat buddies with big personalities: no homework, just fun. 😉</p>
+      <div class="pills"><a href="collector-album.html">← Album</a><a href="talk.html">💬 Talk to your Men</a><a href="talk-info.html">❓ How it works</a></div>
+    </div>
+    <img class="page-head-img" src="images/album/crew.webp" alt="" onerror="this.remove()">
   </div>
-
   <div class="grid">
     <div class="card cover"><div class="pic" data-id="5279"></div><h2>Masterclass</h2><div class="who">#5279 Artist's Proof · unique</div><div>Art lessons with a snobbish (but kind) art critic. Start from the basics, visual languages, points and lines, then travel back to cave art, the Venuses and the mysterious stone circles. Final project: a prehistoric drawing with markers.</div><div class="ask"><b>Ask him:</b><ul><li>What are visual languages?</li><li>Tell me about cave art</li><li>Who made the Venuses?</li><li>Aliens built the cromlechs, right?</li><li>Teach me the marker technique</li><li>Here's my drawing, judge it 📷</li></ul></div><a class="meet" href="men.html?t=5279">👉 Meet #5279</a></div>
     <div class="card cover"><div class="pic" data-id="47"></div><h2>Hero Planner</h2><div class="who">#47 Hero · unique</div><div>Your office superhero. He turns your week into missions: To do, Doing, Done, with the 2-minute rule and time blocks. Plus tips to survive meetings and charm a colleague (with style).</div><div class="ask"><b>Ask him:</b><ul><li>Let's plan my week</li><li>Sort my to-do list</li><li>Give me the 2-minute rule</li><li>Help me survive this meeting</li><li>Monday review!</li><li>How do I impress a colleague?</li></ul></div><a class="meet" href="men.html?t=47">👉 Meet #47</a></div>

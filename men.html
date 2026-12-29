@@ -52,9 +52,66 @@ td:last-child{font-weight:700;text-align:right;white-space:nowrap}
 .btn.alt{background:var(--yellow);color:var(--ink)}
 .ask li{cursor:default}
 .warn{margin-top:12px;font:700 15px/1.45 'Work Sans',sans-serif;color:var(--ink);background:var(--yellow);border:3px solid var(--ink);border-radius:14px;padding:10px 14px;box-shadow:3px 3px 0 var(--ink);}
+
+  /* ===== 29/12/2026 - stessa grafica della home e dell'album ===== */
+  .topbar{background:#FFF8F0;border-bottom:3px solid #1B1B1F}
+  .topbar div{max-width:1120px;margin:0 auto;padding:0 20px;min-height:56px;display:flex;align-items:center;gap:22px}
+  .topbar a{color:#1B1B1F;text-decoration:none;font:700 15px 'Work Sans',sans-serif;white-space:nowrap}
+  .topbar a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+  .topbar .logo{font:400 23px Bangers,cursive;letter-spacing:.03em;margin-right:auto}
+  .topbar .album{background:#FFC93C;border:2px solid #1B1B1F;border-radius:999px;padding:5px 14px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;min-height:250px;color:#1B1B1F;border:3px solid #1B1B1F;border-radius:14px;box-shadow:4px 4px 0 #1B1B1F;padding:0 36px 0 32px;margin:24px 0 28px;overflow:hidden;background-image:radial-gradient(rgba(27,27,31,.16) 1.6px,transparent 1.6px);background-size:14px 14px}
+  .page-head-txt{align-self:center;padding:26px 0;max-width:560px}
+  .page-head h1{font:400 clamp(40px,6vw,72px)/.95 Bangers,cursive;letter-spacing:.03em;margin:0 0 10px;color:#1B1B1F}
+  .page-head p{margin:0;font-size:18px;line-height:1.45;color:#1B1B1F}
+  .page-head-img{height:240px;width:auto;max-width:46%;object-fit:contain;object-position:bottom;flex:none;display:block}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .pills a{font:700 14.5px 'Work Sans',sans-serif;color:#1B1B1F;text-decoration:none;border:2px solid #1B1B1F;border-radius:999px;padding:7px 14px;background:#fff}
+  .pills a:hover{background:#F1ECE2}
+  a:focus-visible,button:focus-visible{outline:4px solid #2E6DF2;outline-offset:3px}
+  @media(max-width:560px){.topbar div{padding:0 14px;gap:14px}.topbar .logo{font-size:19px}.topbar .hide{display:none}.page-head{padding:0 0 0 16px;gap:4px;min-height:0;margin:14px 0 22px}.page-head-txt{padding:16px 0 18px}.page-head h1{font-size:36px}.page-head p{font-size:15px}.page-head-img{height:165px;max-width:44%}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  body{font-size:17px;background-image:radial-gradient(rgba(27,27,31,.13) 1.3px,transparent 1.3px);background-size:16px 16px}
+  .wrap{max-width:1120px;padding:0 20px 80px}
+  .small,.note,.foot{font:15px/1.5 'Work Sans',sans-serif;opacity:1}
+  .btn{font-size:16px;border-width:3px;color:var(--ink);transition:transform .08s}
+  .btn:hover{transform:translate(-2px,-2px)}
+  section{border-radius:14px;padding:24px 26px;margin-top:22px}
+  h2{font-size:34px;margin-bottom:10px}
+  .card{border-radius:14px}
+
+  header{margin-top:16px}
+  .pill{font:700 14.5px 'Work Sans',sans-serif;padding:7px 14px}
+  .hero{--c:var(--yellow);grid-template-columns:minmax(0,440px) 1fr;gap:34px;align-items:center;padding:28px;margin-top:16px;border-radius:14px;background-color:var(--c);background-image:radial-gradient(rgba(27,27,31,.16) 1.6px,transparent 1.6px);background-size:14px 14px}
+  [data-type="Hero"] .hero{--c:#FF7A6B}[data-type="Endangered"] .hero{--c:#9BE08A}[data-type="System Error"] .hero{--c:#B79CFF}[data-type="Artist Proof"] .hero{--c:#7FB2FF}
+  [data-type="Coffee Octopus"] .hero{--c:#FF9F4A}[data-type="Metamusex Beanie"] .hero{--c:#7FE3E0}[data-type="Teddy Boy"] .hero{--c:#E9B27A}[data-type="Rainbow Boy"] .hero{--c:#FF9EC4}
+  .hero .pic{border-width:4px;box-shadow:6px 6px 0 var(--ink)}
+  .hero h1{font-size:clamp(42px,5.4vw,70px)}
+  .role{font:700 15px 'Work Sans',sans-serif;margin:8px 6px 4px 0}
+  .chip{font:600 14.5px 'Work Sans',sans-serif;padding:4px 12px;background:#fff}
+  .chip.side,.role[style]{color:var(--ink)!important}
+  .quote{background:#fff;border:3px solid var(--ink);border-radius:16px 16px 16px 4px;padding:14px 18px;font-size:19px;margin:16px 0 12px}
+  .btn{font-size:18px;padding:12px 22px;box-shadow:3px 3px 0 var(--ink)}
+  .helps{grid-template-columns:repeat(4,1fr);gap:16px}
+  .help{border-width:3px;padding:16px;font-size:16px}
+  .help b{font:400 23px/1.1 Bangers,cursive;letter-spacing:.03em;margin-bottom:8px}
+  .help:nth-child(1){background:#FFE08A}.help:nth-child(2){background:#B9D6FF}.help:nth-child(3){background:#FFC4DB}.help:nth-child(4){background:#C6EFBB}
+  .ask{font:17px 'Work Sans',sans-serif}.ask ul{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:10px}
+  .ask li{background:var(--paper);border:2px solid var(--ink);border-radius:999px;padding:7px 16px;margin:0}
+  @media(max-width:1000px){.helps{grid-template-columns:1fr 1fr}}
+  @media(max-width:760px){.hero{grid-template-columns:1fr;padding:16px;gap:18px}}
+  @media(max-width:560px){.helps{grid-template-columns:1fr}section{padding:18px 16px}}
 </style>
 </head>
 <body>
+<nav class="topbar" aria-label="Site"><div>
+  <a class="logo" href="index.html">METAMUSEX &amp; DOLLY</a>
+  <a class="hide" href="index.html#men">Meet</a>
+  <a class="hide" href="index.html#collections">Collect</a>
+  <a class="hide" href="index.html#play">Play</a>
+  <a class="album" href="collector-album.html">🏆 Album</a>
+</div></nav>
 <div class="wrap">
   <header><a class="pill" href="collector-album.html">← Album</a><a class="pill" href="talents.html">🎭 Meet the Men</a><a class="pill" href="talk-info.html">❓ How it works</a></header>
   <div id="page"><p class="small" style="margin-top:20px;text-align:center">Waking him up…</p></div>
@@ -118,6 +175,7 @@ async function img(id) {
     return;
   }
   const d = TYPES[info.type], name = info.nick ? `${info.nick} · #${info.id}` : `Men #${info.id}`;
+  document.body.dataset.type = info.type; // colore secondo il tipo di Men
   document.title = `${name} · ${d.role} · Metamusex Men`;
   const traits = ((nft && nft.traits) || []).filter((t) => !/^(evolution|theme|level|magazine|artwork|trend|name|era|inspiration)$/i.test(t.trait_type)).slice(0, 8);
   const share = `Meet ${name}, ${d.buddy ? "my " + d.role.replace(/^Chat buddy: /, "") + " chat buddy" : d.role.replace(/^Your /, "my ")} ${d.icon}\n"${d.quote}"\n\nHe's a Metamusex Men, and he talks. #MetamusexMen #AIagents\n${SITE}/men.html?t=${info.id}`;
@@ -136,7 +194,7 @@ async function img(id) {
         <a class="btn" href="talk.html?t=${esc(info.id)}">💬 Talk to him</a>
         <a class="btn alt" target="_blank" rel="noopener" href="https://x.com/intent/post?text=${encodeURIComponent(share)}">📤 Share on X</a>
       </div>
-      <div class="small" style="margin-top:6px">Only his owner can talk to him. ${info.id === TRIAL ? "Except this one: he talks to everyone! 3 free messages. 🎨" : `No Men? <a href="talk.html?t=${TRIAL}">Try #${TRIAL}</a> for free.`}</div>
+      <div class="small" style="margin-top:6px">Only his owner can talk to him. ${info.id === TRIAL ? "Except this one: he talks to everyone! 20 free messages a day. 🎨" : `No Men? <a href="talk.html?t=${TRIAL}">Try #${TRIAL}</a> for free.`}</div>
     </div>
   </div>
   <section>

@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="robots" content="noindex">
 <title>Exhibition admin · MetaMuseX</title>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Work+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
   :root{ --ink:#1d1b22; --paper:#fffaf3; --pink:#ff4f9a; --yellow:#ffd23f; --muted:#6b6675; --line:#e8e0d4; --ok:#1f9d55; --bad:#d64545; }
   *{box-sizing:border-box}
@@ -49,18 +50,65 @@
   #msg.ok{color:var(--ok)} #msg.bad{color:var(--bad)}
   .link{font-family:ui-monospace,monospace;font-size:13px;background:#f5efe6;padding:8px 10px;border-radius:10px;word-break:break-all}
   .locked{opacity:.45;pointer-events:none}
+
+/* grafica come il resto del sito (solo aspetto) */
+:root{--ink:#1B1B1F;--paper:#FFF8F0;--panel:#F1ECE2;--pink:#FF3D7F;--blue:#2E6DF2;--yellow:#FFC93C}
+
+  /* ===== 29/12/2026 - stessa grafica della home e dell'album ===== */
+  .topbar{background:#FFF8F0;border-bottom:3px solid #1B1B1F}
+  .topbar div{max-width:1120px;margin:0 auto;padding:0 20px;min-height:56px;display:flex;align-items:center;gap:22px}
+  .topbar a{color:#1B1B1F;text-decoration:none;font:700 15px 'Work Sans',sans-serif;white-space:nowrap}
+  .topbar a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+  .topbar .logo{font:400 23px Bangers,cursive;letter-spacing:.03em;margin-right:auto}
+  .topbar .album{background:#FFC93C;border:2px solid #1B1B1F;border-radius:999px;padding:5px 14px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;min-height:250px;color:#1B1B1F;border:3px solid #1B1B1F;border-radius:14px;box-shadow:4px 4px 0 #1B1B1F;padding:0 36px 0 32px;margin:24px 0 28px;overflow:hidden;background-image:radial-gradient(rgba(27,27,31,.16) 1.6px,transparent 1.6px);background-size:14px 14px}
+  .page-head-txt{align-self:center;padding:26px 0;max-width:560px}
+  .page-head h1{font:400 clamp(40px,6vw,72px)/.95 Bangers,cursive;letter-spacing:.03em;margin:0 0 10px;color:#1B1B1F}
+  .page-head p{margin:0;font-size:18px;line-height:1.45;color:#1B1B1F}
+  .page-head-img{height:240px;width:auto;max-width:46%;object-fit:contain;object-position:bottom;flex:none;display:block}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .pills a{font:700 14.5px 'Work Sans',sans-serif;color:#1B1B1F;text-decoration:none;border:2px solid #1B1B1F;border-radius:999px;padding:7px 14px;background:#fff}
+  .pills a:hover{background:#F1ECE2}
+  a:focus-visible,button:focus-visible{outline:4px solid #2E6DF2;outline-offset:3px}
+  @media(max-width:560px){.topbar div{padding:0 14px;gap:14px}.topbar .logo{font-size:19px}.topbar .hide{display:none}.page-head{padding:0 0 0 16px;gap:4px;min-height:0;margin:14px 0 22px}.page-head-txt{padding:16px 0 18px}.page-head h1{font-size:36px}.page-head p{font-size:15px}.page-head-img{height:165px;max-width:44%}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  :root{--muted:#4a4752;--line:#1B1B1F}
+  body{font:17px/1.5 'Work Sans',sans-serif;background-color:var(--paper);background-image:radial-gradient(rgba(27,27,31,.13) 1.3px,transparent 1.3px);background-size:16px 16px}
+  .wrap{max-width:1000px;padding:0 20px}
+  .page-head{margin-bottom:22px}
+  section{border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:22px 24px;margin:20px 0}
+  section h2,#focusCard h2{font:400 30px/1.1 Bangers,cursive;letter-spacing:.03em;margin-bottom:8px}
+  .hint{font-size:15.5px}label.f{font-size:16px}
+  textarea,input[type=text],input[type=password],input[type=datetime-local],select{border-width:2px;border-radius:10px}
+  button{border:3px solid var(--ink);color:var(--paper)}
+  button.alt{box-shadow:none}button.alt:hover{background:var(--yellow)}
+  button.pink{color:var(--ink);box-shadow:3px 3px 0 var(--ink)}button.small{font-size:15px;border-width:2px;padding:7px 14px}
+  .work .aim.set{color:var(--ink)}
+  .switch{font:400 28px Bangers,cursive;letter-spacing:.03em}.switch input{width:26px;height:26px;accent-color:var(--pink)}
+  .track{box-shadow:none;border:2px solid var(--ink)}.track.on{box-shadow:none;background:#FFC4DB}
+  .link{border:2px solid var(--ink);background:var(--panel);font:15px 'Space Mono',monospace}
+  .actions{border-top:3px solid var(--ink);padding:14px 0 18px}
+  #focusCard{border:3px solid var(--ink)}
 </style>
 </head>
 <body>
-<header>
-  <div class="wrap">
-    <div class="kicker">MetaMuseX 3D Gallery</div>
-    <h1>Exhibition admin</h1>
-    <p>Set up the Artist's Exhibition: the immersive room shown first in every gallery.</p>
-  </div>
-</header>
-
+<nav class="topbar" aria-label="Site"><div>
+  <a class="logo" href="index.html">METAMUSEX &amp; DOLLY</a>
+  <a class="hide" href="index.html#men">Meet</a>
+  <a class="hide" href="index.html#collections">Collect</a>
+  <a class="hide" href="index.html#play">Play</a>
+  <a class="album" href="collector-album.html">🏆 Album</a>
+</div></nav>
 <main class="wrap">
+  <div class="page-head" style="background-color:#FF9F4A">
+    <div class="page-head-txt">
+      <h1>Exhibition admin</h1>
+      <p>Set up the Artist's Exhibition: the immersive room shown first in every gallery.</p>
+      <div class="pills"><a href="collector-album.html">← Album</a><a href="galleries.html">🏛️ 3D Galleries</a></div>
+    </div>
+    <img class="page-head-img" src="images/album/gallery.webp" alt="" onerror="this.remove()">
+  </div>
   <section>
     <h2>🔑 Secret word</h2>
     <p class="hint">The secret word you wrote in the Apps Script (EVENT_ADMIN_KEY). It is only kept in this browser.</p>

@@ -29,14 +29,66 @@ header{display:flex;gap:8px;flex-wrap:wrap}
 .btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:9px 16px;background:var(--pink);color:#fff;cursor:pointer;box-shadow:2px 2px 0 var(--ink);text-decoration:none}
 .btn.alt{background:var(--yellow);color:var(--ink)}
 .note{font:12px 'Space Mono',monospace;opacity:.75;margin-top:16px;text-align:center}
+
+  /* ===== 29/12/2026 - stessa grafica della home e dell'album ===== */
+  .topbar{background:#FFF8F0;border-bottom:3px solid #1B1B1F}
+  .topbar div{max-width:1120px;margin:0 auto;padding:0 20px;min-height:56px;display:flex;align-items:center;gap:22px}
+  .topbar a{color:#1B1B1F;text-decoration:none;font:700 15px 'Work Sans',sans-serif;white-space:nowrap}
+  .topbar a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+  .topbar .logo{font:400 23px Bangers,cursive;letter-spacing:.03em;margin-right:auto}
+  .topbar .album{background:#FFC93C;border:2px solid #1B1B1F;border-radius:999px;padding:5px 14px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;min-height:250px;color:#1B1B1F;border:3px solid #1B1B1F;border-radius:14px;box-shadow:4px 4px 0 #1B1B1F;padding:0 36px 0 32px;margin:24px 0 28px;overflow:hidden;background-image:radial-gradient(rgba(27,27,31,.16) 1.6px,transparent 1.6px);background-size:14px 14px}
+  .page-head-txt{align-self:center;padding:26px 0;max-width:560px}
+  .page-head h1{font:400 clamp(40px,6vw,72px)/.95 Bangers,cursive;letter-spacing:.03em;margin:0 0 10px;color:#1B1B1F}
+  .page-head p{margin:0;font-size:18px;line-height:1.45;color:#1B1B1F}
+  .page-head-img{height:240px;width:auto;max-width:46%;object-fit:contain;object-position:bottom;flex:none;display:block}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .pills a{font:700 14.5px 'Work Sans',sans-serif;color:#1B1B1F;text-decoration:none;border:2px solid #1B1B1F;border-radius:999px;padding:7px 14px;background:#fff}
+  .pills a:hover{background:#F1ECE2}
+  a:focus-visible,button:focus-visible{outline:4px solid #2E6DF2;outline-offset:3px}
+  @media(max-width:560px){.topbar div{padding:0 14px;gap:14px}.topbar .logo{font-size:19px}.topbar .hide{display:none}.page-head{padding:0 0 0 16px;gap:4px;min-height:0;margin:14px 0 22px}.page-head-txt{padding:16px 0 18px}.page-head h1{font-size:36px}.page-head p{font-size:15px}.page-head-img{height:165px;max-width:44%}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  body{font-size:17px;background-image:radial-gradient(rgba(27,27,31,.13) 1.3px,transparent 1.3px);background-size:16px 16px}
+  .wrap{max-width:1120px;padding:0 20px 80px}
+  .small,.note,.foot{font:15px/1.5 'Work Sans',sans-serif;opacity:1}
+  .btn{font-size:16px;border-width:3px;color:var(--ink);transition:transform .08s}
+  .btn:hover{transform:translate(-2px,-2px)}
+  section{border-radius:14px;padding:24px 26px;margin-top:22px}
+  h2{font-size:34px;margin-bottom:10px}
+  .card{border-radius:14px}
+
+  .btn.alt{background:#fff}#langs .btn{font-size:14.5px!important;padding:5px 13px!important;border-width:2px;box-shadow:none}#langs .btn:not(.alt){background:var(--ink);color:var(--paper)}
+  #eps{max-width:860px;margin:0 auto}#langs{justify-content:center;margin:0 0 18px!important}
+  .ep{border-radius:14px;padding:26px 28px;margin-top:26px}
+  .ep h2{font-size:clamp(34px,4.6vw,50px)}
+  .ep .date{font:700 14.5px 'Work Sans',sans-serif;opacity:1;display:inline-block;background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:2px 12px;margin-bottom:10px}
+  .line{gap:16px;margin-top:18px}
+  .line .av{width:92px;height:92px;border-width:3px}
+  .line .bub{border-width:3px;padding:12px 16px;font-size:18px;background:#E3EEFF}
+  .line:nth-of-type(3n+1) .bub{background:#FFE3EE}.line:nth-of-type(3n+2) .bub{background:#E6F7E0}
+  .line .who{font:700 14.5px 'Work Sans',sans-serif;margin-bottom:3px}
+  .line.on .bub{background:var(--yellow)!important}.line.on .av{transform:rotate(-3deg) scale(1.05)}
+  .btns .btn{font-size:17px;padding:11px 20px}
+  @media(max-width:560px){.ep{padding:18px 14px}.line{gap:10px}.line .av{width:60px;height:60px}.line .bub{font-size:16.5px;padding:10px 12px}}
 </style>
 </head>
 <body>
+<nav class="topbar" aria-label="Site"><div>
+  <a class="logo" href="index.html">METAMUSEX &amp; DOLLY</a>
+  <a class="hide" href="index.html#men">Meet</a>
+  <a class="hide" href="index.html#collections">Collect</a>
+  <a class="hide" href="index.html#play">Play</a>
+  <a class="album" href="collector-album.html">🏆 Album</a>
+</div></nav>
 <div class="wrap">
-  <header><a class="pill" href="collector-album.html">← Album</a><a class="pill" href="talk.html">💬 Talk to your Men</a><a class="pill" href="talk-info.html">ℹ️ How it works</a></header>
-  <div class="top">
-    <h1>🗣️ The Gossip Room</h1>
-    <p style="margin:8px 0 0">Every Friday the awake Men meet here and spill the tea. About each other. Only about each other. Press play and listen.</p>
+  <div class="page-head" style="background-color:#FF9EC4">
+    <div class="page-head-txt">
+      <h1>The Gossip Room</h1>
+      <p>Every Friday the awake Men meet here and spill the tea. About each other. Only about each other. Press play and listen.</p>
+      <div class="pills"><a href="collector-album.html">← Album</a><a href="talk.html">💬 Talk to your Men</a><a href="talk-info.html">ℹ️ How it works</a></div>
+    </div>
+    <img class="page-head-img" src="images/album/gossip.webp" alt="" onerror="this.remove()">
   </div>
   <div id="langs" style="display:flex;flex-wrap:wrap;gap:6px;margin:10px 0"></div>
   <div id="eps"><p class="note">Loading the gossip…</p></div>

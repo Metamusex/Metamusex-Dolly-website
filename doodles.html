@@ -29,18 +29,70 @@ h1{font-family:Bangers,cursive;font-weight:400;letter-spacing:.03em;font-size:48
 .ok input{width:20px;height:20px;accent-color:#2E9E5B}
 .adminbar{margin-top:14px;padding:10px 14px;font:13px 'Space Mono',monospace;background:var(--yellow)}
 .foot{font:12px 'Space Mono',monospace;text-align:center;margin-top:18px;opacity:.75}
+
+  /* ===== 29/12/2026 - stessa grafica della home e dell'album ===== */
+  .topbar{background:#FFF8F0;border-bottom:3px solid #1B1B1F}
+  .topbar div{max-width:1120px;margin:0 auto;padding:0 20px;min-height:56px;display:flex;align-items:center;gap:22px}
+  .topbar a{color:#1B1B1F;text-decoration:none;font:700 15px 'Work Sans',sans-serif;white-space:nowrap}
+  .topbar a:hover{text-decoration:underline;text-decoration-thickness:3px;text-underline-offset:4px}
+  .topbar .logo{font:400 23px Bangers,cursive;letter-spacing:.03em;margin-right:auto}
+  .topbar .album{background:#FFC93C;border:2px solid #1B1B1F;border-radius:999px;padding:5px 14px}
+  .page-head{display:flex;align-items:flex-end;justify-content:space-between;gap:24px;min-height:250px;color:#1B1B1F;border:3px solid #1B1B1F;border-radius:14px;box-shadow:4px 4px 0 #1B1B1F;padding:0 36px 0 32px;margin:24px 0 28px;overflow:hidden;background-image:radial-gradient(rgba(27,27,31,.16) 1.6px,transparent 1.6px);background-size:14px 14px}
+  .page-head-txt{align-self:center;padding:26px 0;max-width:560px}
+  .page-head h1{font:400 clamp(40px,6vw,72px)/.95 Bangers,cursive;letter-spacing:.03em;margin:0 0 10px;color:#1B1B1F}
+  .page-head p{margin:0;font-size:18px;line-height:1.45;color:#1B1B1F}
+  .page-head-img{height:240px;width:auto;max-width:46%;object-fit:contain;object-position:bottom;flex:none;display:block}
+  .pills{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+  .pills a{font:700 14.5px 'Work Sans',sans-serif;color:#1B1B1F;text-decoration:none;border:2px solid #1B1B1F;border-radius:999px;padding:7px 14px;background:#fff}
+  .pills a:hover{background:#F1ECE2}
+  a:focus-visible,button:focus-visible{outline:4px solid #2E6DF2;outline-offset:3px}
+  @media(max-width:560px){.topbar div{padding:0 14px;gap:14px}.topbar .logo{font-size:19px}.topbar .hide{display:none}.page-head{padding:0 0 0 16px;gap:4px;min-height:0;margin:14px 0 22px}.page-head-txt{padding:16px 0 18px}.page-head h1{font-size:36px}.page-head p{font-size:15px}.page-head-img{height:165px;max-width:44%}}
+  @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+
+  body{font-size:17px;background-image:radial-gradient(rgba(27,27,31,.13) 1.3px,transparent 1.3px);background-size:16px 16px}
+  .wrap{max-width:1120px;padding:0 20px 80px}
+  .small,.note,.foot{font:15px/1.5 'Work Sans',sans-serif;opacity:1}
+  .btn{font-size:16px;border-width:3px;color:var(--ink);transition:transform .08s}
+  .btn:hover{transform:translate(-2px,-2px)}
+  section{border-radius:14px;padding:24px 26px;margin-top:22px}
+  h2{font-size:34px;margin-bottom:10px}
+  .card{border-radius:14px}
+
+  .page-head .btn{margin-top:18px}
+  .grid{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:26px;margin-top:0}
+  .card{padding:12px;overflow:visible;transition:transform .12s}
+  .card:hover{transform:rotate(0) scale(1.03)}
+  .card::before{content:"";position:absolute;top:-13px;left:50%;width:84px;height:24px;margin-left:-42px;background:rgba(255,201,60,.9);border:2px solid var(--ink);transform:rotate(-3deg)}
+  .card{position:relative}
+  .card .img{border:3px solid var(--ink);border-radius:8px;background-color:#fff}
+  .card .t{font:400 24px/1.1 Bangers,cursive;letter-spacing:.03em;padding:12px 4px 2px}
+  .card .n{font:15px 'Work Sans',sans-serif;opacity:1;padding:0 4px 4px}
+  .adminbar{font:16px/1.5 'Work Sans',sans-serif;margin:0 0 30px}
+  .adminbar+.grid{margin-top:10px}
+  #msg{font-size:17px;font-weight:600;margin-top:30px}
+  @media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:22px 14px}.card{padding:8px}.card .t{font-size:19px}}
 </style>
 </head>
 <body>
+<nav class="topbar" aria-label="Site"><div>
+  <a class="logo" href="index.html">METAMUSEX &amp; DOLLY</a>
+  <a class="hide" href="index.html#men">Meet</a>
+  <a class="hide" href="index.html#collections">Collect</a>
+  <a class="hide" href="index.html#play">Play</a>
+  <a class="album" href="collector-album.html">🏆 Album</a>
+</div></nav>
 <div class="wrap">
-  <header><a href="collector-album.html">← Album</a><a href="talk.html?t=5279&doodle=1">🎨 Talk to #5279</a><a href="gossip.html">🗣️ Gossip Room</a></header>
-  <div class="panel hero">
-    <h1>🖍️ The Doodle Wall</h1>
-    <p>One surprise squiggle, three minutes, endless ideas. Every doodle here started as the same kind of line, given by #5279, the Artist's Proof.</p>
-    <a class="btn" href="talk.html?t=5279&doodle=1">🎨 Try the Doodle Challenge (free)</a>
-    <div class="foot">Free for everyone · no wallet needed · every doodle is checked by the artist before it appears</div>
+  <div class="page-head" style="background-color:#9BE08A">
+    <div class="page-head-txt">
+      <h1>The Doodle Wall</h1>
+      <p>One surprise squiggle, three minutes, endless ideas. Every doodle here started as the same kind of line, given by #5279, the Artist's Proof.</p>
+      <a class="btn" href="talk.html?t=5279&doodle=1">🎨 Try the Doodle Challenge (free)</a>
+      <div class="pills"><a href="collector-album.html">← Album</a><a href="talk.html?t=5279&doodle=1">🎨 Talk to #5279</a><a href="gossip.html">🗣️ Gossip Room</a></div>
+    </div>
+    <img class="page-head-img" src="images/album/doodle.webp" alt="" onerror="this.remove()">
   </div>
   <div id="grid" class="grid"></div>
+  <div class="foot">Free for everyone · no wallet needed · every doodle is checked by the artist before it appears</div>
   <div id="msg" class="foot">Loading the wall…</div>
   <div class="foot">Made a doodle that's here and want it removed? Write to @metamusex on X or on Discord.</div>
 </div>
