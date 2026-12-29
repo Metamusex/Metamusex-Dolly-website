@@ -71,6 +71,19 @@ h1{font-family:Bangers,cursive;font-weight:400;letter-spacing:.03em;font-size:48
   .adminbar+.grid{margin-top:10px}
   #msg{font-size:17px;font-weight:600;margin-top:30px}
   @media(max-width:560px){.grid{grid-template-columns:1fr 1fr;gap:22px 14px}.card{padding:8px}.card .t{font-size:19px}}
+  /* 🏆 Doodle of the Month */
+  .contest{background:var(--yellow);border:3px solid var(--ink);border-radius:14px;box-shadow:4px 4px 0 var(--ink);padding:16px 20px;margin:0 0 30px;font-size:16px}
+  .contest h2{font:400 30px/1 Bangers,cursive;letter-spacing:.03em;margin:0 0 6px}
+  .contest details{margin-top:8px;font-size:15px}.contest summary{cursor:pointer;font-weight:700}
+  .champ{display:grid;grid-template-columns:minmax(0,300px) 1fr;gap:22px;align-items:center;background:#fff;border:4px solid var(--ink);border-radius:14px;box-shadow:6px 6px 0 var(--ink);padding:16px;margin:0 0 34px}
+  .champ .img{aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;background:#fff center/contain no-repeat}
+  .champ .kick{font:700 14px 'Work Sans',sans-serif;color:var(--pink);text-transform:uppercase;letter-spacing:.06em}
+  .champ h2{font:400 clamp(30px,4vw,44px)/1 Bangers,cursive;letter-spacing:.03em;margin:4px 0 6px}
+  .champ blockquote{margin:12px 0 0;padding:10px 14px;border-left:5px solid var(--pink);background:var(--paper);border-radius:8px;font-style:italic}
+  .like{display:inline-flex;gap:6px;align-items:center;margin:0 4px 6px;font:700 14px 'Work Sans',sans-serif;border:2px solid var(--ink);border-radius:999px;background:#fff;padding:4px 12px;cursor:pointer}
+  .like.on{background:var(--pink);color:#fff}
+  .tagx{display:inline-block;margin:0 4px 6px;font:700 12.5px 'Work Sans',sans-serif;border:2px solid var(--ink);border-radius:999px;padding:2px 10px;background:var(--panel)}
+  @media(max-width:700px){.champ{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -91,6 +104,8 @@ h1{font-family:Bangers,cursive;font-weight:400;letter-spacing:.03em;font-size:48
     </div>
     <img class="page-head-img" src="images/album/doodle.webp" alt="" onerror="this.remove()">
   </div>
+  <div id="champ"></div>
+  <div id="contest"></div>
   <div id="grid" class="grid"></div>
   <div class="foot">Free for everyone · no wallet needed · every doodle is checked by the artist before it appears</div>
   <div id="msg" class="foot">Loading the wall…</div>
@@ -101,6 +116,23 @@ h1{font-family:Bangers,cursive;font-weight:400;letter-spacing:.03em;font-size:48
 const API = "https://script.google.com/macros/s/AKfycbz1_mzE_Jz9LiMcoztL_tmKwNaIrtJuMYSxsm0hwgoy_zVn0XTF_0uP2UXmXdd3e9rg/exec";
 const esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 let KEY = ""; try { KEY = localStorage.getItem("mmx_evo_admin_key") || ""; } catch (e) {}
+// chi vota: il wallet con cui è entrato nell'album (nome OpenSea o wallet), solo l'indirizzo pubblico
+let ADDR = ""; try { const lg = JSON.parse(localStorage.getItem("mmx_opensea_login") || "null"); ADDR = lg && lg.address ? String(lg.address).toLowerCase() : (/^0x[0-9a-f]{40}$/.test(localStorage.getItem("mmx_wallet_address") || "") ? localStorage.getItem("mmx_wallet_address") : ""); } catch (e) {}
+const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+const monthName = (m) => (m ? MONTHS[Number(m.slice(5, 7)) - 1] + " " + m.slice(0, 4) : "");
+async function loadImg(el, id) { try { const j = await (await fetch(`${API}?type=agentDoodleImg&id=${encodeURIComponent(id)}`)).json(); if (j.ok) el.style.backgroundImage = `url("data:${j.mime};base64,${j.data}")`; } catch (er) {} }
+function contestBox(c) {
+  const end = c && c.ends ? new Date(c.ends + "T12:00:00").toLocaleDateString("en-GB", { day: "numeric", month: "long" }) : "the end of the month";
+  return `<div class="contest"><h2>🏆 Doodle of the Month · ${esc(monthName(c && c.month))}</h2>
+    Tap ❤️ on your favourites. Likes stay secret until <b>${esc(end)}</b>, then the winner is revealed. ${ADDR ? "" : `<a href="collector-album.html"><b>Log in to the album</b></a> to vote.`}
+    <details><summary>The rules</summary><ul>
+      <li>Anyone can draw and send a doodle with the free <a href="talk.html?t=5279&doodle=1">Doodle Challenge</a>. The artist checks each one before it appears.</li>
+      <li>To vote, log in to the Collector Album: 1 like per wallet per doodle, not on your own doodle.</li>
+      <li>On the last day of the month the most liked doodle wins (tie: the one sent first).</li>
+      <li>The artist's doodles are just examples, out of competition.</li>
+      <li>Prize: the <b>Doodle Champion</b> badge in the album, a spot on the home page and at the top of this wall, and an official review by #5279. No prizes of money value.</li>
+    </ul></details></div>`;
+}
 const msg = document.getElementById("msg"), grid = document.getElementById("grid");
 // 🎨 l'artista (chiave salvata nell'album) vede TUTTI i disegni: quelli da approvare sono opachi;
 // spunta "Approved" e diventano visibili a tutti. I visitatori vedono solo quelli approvati.
@@ -109,9 +141,10 @@ async function artistView() {
   const out = await admin({ op: "list", all: true });
   if (!out.ok) return false;
   const L = (out.doodles || []).filter((d) => d.status !== "reject");
+  document.getElementById("contest").innerHTML = contestBox({ month: new Date().toISOString().slice(0, 7) });
   grid.insertAdjacentHTML("beforebegin", `<div class="panel adminbar">🎨 Artist view: faded doodles are waiting for you. Tick <b>Approved</b> to show them to everyone, untick to hide them again. Visitors only see the approved ones.</div>`);
   msg.textContent = `${L.filter((d) => d.status === "approve").length} on the wall · ${L.filter((d) => d.status === "pending").length} waiting`;
-  grid.innerHTML = L.map((d, i) => `<div class="card${d.status === "approve" ? "" : " pending"}" style="--r:${((i * 37) % 5) - 2}deg"><div class="img" ${d.img ? `style="background-image:url('${d.img}')"` : `data-id="${esc(d.id)}"`}></div><div class="t">“${esc(d.title || "Untitled masterpiece")}”</div><div class="n">${d.nick ? "by " + esc(d.nick) : "by a mystery artist"}${d.date ? " · " + esc(d.date) : ""}</div><div style="padding:0 10px 6px"><button data-edit="${esc(d.id)}" data-t="${esc(d.title || "")}" data-n="${esc(d.nick || "")}" style="font:12px 'Space Mono',monospace;border:2px solid #1B1B1F;border-radius:999px;background:#fff;padding:2px 9px;cursor:pointer">✏️ edit</button></div><label class="ok"><input type="checkbox" data-ok="${esc(d.id)}" ${d.status === "approve" ? "checked" : ""}> Approved</label></div>`).join("");
+  grid.innerHTML = L.map((d, i) => `<div class="card${d.status === "approve" ? "" : " pending"}" style="--r:${((i * 37) % 5) - 2}deg"><div class="img" ${d.img ? `style="background-image:url('${d.img}')"` : `data-id="${esc(d.id)}"`}></div><div class="t">“${esc(d.title || "Untitled masterpiece")}”</div><div class="n">${d.nick ? "by " + esc(d.nick) : "by a mystery artist"}${d.date ? " · " + esc(d.date) : ""}</div><div style="padding:0 10px 6px"><button data-edit="${esc(d.id)}" data-t="${esc(d.title || "")}" data-n="${esc(d.nick || "")}" style="font:12px 'Space Mono',monospace;border:2px solid #1B1B1F;border-radius:999px;background:#fff;padding:2px 9px;cursor:pointer">✏️ edit</button></div><div style="padding:0 10px 6px;font:600 13px 'Work Sans',sans-serif">${d.artist ? "✏️ Example · out of competition" : "❤️ " + (Number(d.likes) || 0) + " likes (only you see them)"}</div><label class="ok"><input type="checkbox" data-ok="${esc(d.id)}" ${d.status === "approve" ? "checked" : ""}> Approved</label></div>`).join("");
   grid.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-edit]"); if (!b) return;
     const t = prompt("Title (in English):", b.dataset.t); if (t === null) return;
@@ -133,16 +166,36 @@ async function artistView() {
 }
 (async () => {
   if (KEY && await artistView()) return;
-  let list = [];
-  try { list = (await (await fetch(API + "?type=agentDoodles")).json()).doodles || []; } catch (e) {}
+  let out = {};
+  try { out = await (await fetch(API + "?type=agentDoodles" + (ADDR ? "&w=" + ADDR : ""))).json(); } catch (e) {}
+  const list = out.doodles || [], cur = (out.contest || {}).month || "";
+  document.getElementById("contest").innerHTML = contestBox(out.contest);
+  const ch = out.champion;
+  if (ch) {
+    document.getElementById("champ").innerHTML = `<div class="champ"><div class="img" id="champImg"></div><div><div class="kick">🏆 Doodle of the Month · ${esc(monthName(ch.month))}</div><h2>“${esc(ch.title || "Untitled masterpiece")}”</h2><div>${ch.nick ? "by <b>" + esc(ch.nick) + "</b>" : "by a mystery artist"} · ❤️ ${Number(ch.likes) || 0}</div>${ch.review ? `<blockquote>${esc(ch.review)}<br><b>— #5279, the Artist's Proof</b></blockquote>` : ""}</div></div>`;
+    loadImg(document.getElementById("champImg"), ch.id);
+  }
   if (!list.length) { msg.innerHTML = "The wall is waiting for its first doodle. Will it be yours? 👆"; return; }
   msg.textContent = `${list.length} doodle${list.length > 1 ? "s" : ""} on the wall`;
-  grid.innerHTML = list.map((d, i) => `<div class="card" style="--r:${((i * 37) % 5) - 2}deg"><div class="img" data-id="${esc(d.id)}"></div><div class="t">“${esc(d.title || "Untitled masterpiece")}”</div><div class="n">${d.nick ? "by " + esc(d.nick) : "by a mystery artist"}${d.date ? " · " + esc(d.date) : ""}</div></div>`).join("");
+  // prima l'esempio dell'artista, poi i disegni del mese in gara, poi quelli dei mesi passati
+  list.sort((a, b) => (b.artist - a.artist) || ((b.month === cur) - (a.month === cur)) || (a.date < b.date ? 1 : -1));
+  grid.innerHTML = list.map((d, i) => {
+    const open = d.month === cur && !d.artist;
+    const btn = d.artist ? `<span class="tagx">✏️ Example by the artist · out of competition</span>`
+      : open ? (d.own ? `<span class="tagx">Your doodle · in the contest</span>` : `<button class="like${d.mine ? " on" : ""}" data-like="${esc(d.id)}">❤️ ${d.mine ? "Liked" : "Like"}</button>`)
+      : `${d.champion ? `<span class="tagx" style="background:var(--yellow)">🏆 Doodle of the Month</span>` : ""}<span class="tagx">❤️ ${Number(d.likes) || 0} · ${esc(monthName(d.month))}</span>`;
+    return `<div class="card" style="--r:${((i * 37) % 5) - 2}deg"><div class="img" data-id="${esc(d.id)}"></div><div class="t">“${esc(d.title || "Untitled masterpiece")}”</div><div class="n">${d.artist ? "by Metamusex" : d.nick ? "by " + esc(d.nick) : "by a mystery artist"}${d.date ? " · " + esc(d.date) : ""}</div>${btn}</div>`;
+  }).join("");
+  grid.addEventListener("click", async (e) => {
+    const b = e.target.closest("[data-like]"); if (!b) return;
+    if (!ADDR) { if (confirm("Log in to the Collector Album to vote. Go there now?")) location.href = "collector-album.html"; return; }
+    b.disabled = true;
+    let r = {}; try { r = await (await fetch(API, { method: "POST", body: JSON.stringify({ action: "agentDoodleLike", id: b.dataset.like, address: ADDR }) })).json(); } catch (er) {}
+    if (r.ok) { b.classList.toggle("on", r.liked); b.textContent = r.liked ? "❤️ Liked" : "❤️ Like"; } else alert(r.error || "Not saved, try again.");
+    b.disabled = false;
+  });
   // immagini una alla volta, quando entrano nello schermo
-  const io = new IntersectionObserver((es) => es.forEach(async (e) => {
-    if (!e.isIntersecting) return; io.unobserve(e.target);
-    try { const j = await (await fetch(`${API}?type=agentDoodleImg&id=${encodeURIComponent(e.target.dataset.id)}`)).json(); if (j.ok) e.target.style.backgroundImage = `url("data:${j.mime};base64,${j.data}")`; } catch (er) {}
-  }), { rootMargin: "200px" });
+  const io = new IntersectionObserver((es) => es.forEach((e) => { if (!e.isIntersecting) return; io.unobserve(e.target); loadImg(e.target, e.target.dataset.id); }), { rootMargin: "200px" });
   document.querySelectorAll("[data-id]").forEach((el) => io.observe(el));
 })();
 }

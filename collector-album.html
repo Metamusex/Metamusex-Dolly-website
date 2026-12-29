@@ -1342,6 +1342,8 @@ function countUltraRareTraitsOwned(data) {
 }
 
 // statistiche del Men-agente salvate da talk.html su questo dispositivo (per i badge "Talk")
+// 29/12/2026 - vincitori del Doodle of the Month (per il badge "Doodle Champion"): una richiesta ogni 6 ore al massimo
+(function () { try { if (Date.now() - Number(localStorage.getItem("mmx_doodle_champs_ts") || 0) < 6 * 3600e3) return; fetch("https://script.google.com/macros/s/AKfycbz1_mzE_Jz9LiMcoztL_tmKwNaIrtJuMYSxsm0hwgoy_zVn0XTF_0uP2UXmXdd3e9rg/exec?type=agentDoodleChamps").then((r) => r.json()).then((j) => { if (j && j.ok) { localStorage.setItem("mmx_doodle_champs", JSON.stringify(j.wallets || [])); localStorage.setItem("mmx_doodle_champs_ts", String(Date.now())); } }).catch(() => {}); } catch (e) {} })();
 function talkStats() { try { const addr = String((typeof currentAddress !== "undefined" && currentAddress) || "").toLowerCase(); return addr ? JSON.parse(localStorage.getItem("mmx_talk_stats:" + addr) || "{}") || {} : {}; } catch (e) { return {}; } }
 const SECRET_BADGES = [
   {
@@ -1397,6 +1399,8 @@ const SECRET_BADGES = [
   { key: "talent-hero-planner", category: "engagement", icon: "🦸", label: "Hero's Sidekick", desc: "Completed the Hero Planner path with #47 Hero. Unique talent.", check: () => (talkStats().talents || []).indexOf("Hero") >= 0 },
   { key: "talent-green-mentor", category: "engagement", icon: "🐼", label: "Green Legend", desc: "Completed the 4-week Green Mentor path with #885 Endangered. Unique talent.", check: () => (talkStats().talents || []).indexOf("Endangered") >= 0 },
   { key: "talent-code-calm", category: "engagement", icon: "🤖", label: "System Debugger", desc: "Completed Cyber Safety with #5 System Error. Unique talent.", check: () => (talkStats().talents || []).indexOf("System Error") >= 0 },
+  // 29/12/2026 - 🏆 Doodle of the Month: badge al wallet che ha vinto la gara mensile del Doodle Wall (lista dei vincitori letta dallo script, al massimo ogni 6 ore)
+  { key: "doodle-champion", category: "engagement", icon: "🖍️", label: "Doodle Champion", desc: "Won the Doodle of the Month on the Doodle Wall.", check: () => { try { const a = String((typeof currentAddress !== "undefined" && currentAddress) || "").toLowerCase(); return !!a && JSON.parse(localStorage.getItem("mmx_doodle_champs") || "[]").indexOf(a) >= 0; } catch (e) { return false; } } },
   { key: "talk-know-them-all", category: "engagement", icon: "🎭", label: "Know Them All", desc: "Chatted with all 8 Men personalities.", check: () => (talkStats().types || []).length >= 8 },
   {
     key: "loyal-visitor",

@@ -153,6 +153,13 @@
   .founder img { width:150px; height:150px; object-fit:cover; border-radius:50%; border:3px solid var(--ink); box-shadow:var(--hard); flex:none; }
   .founder p { margin:10px 0; max-width:600px; }
 
+  /* 🏆 Doodle of the Month (compare solo quando c'è un vincitore) */
+  .dotm { display:grid; grid-template-columns:minmax(0,260px) 1fr; gap:22px; align-items:center; text-decoration:none; background:var(--yellow); border:3px solid var(--ink); border-radius:var(--radius); box-shadow:var(--hard); padding:16px; margin:20px 0 0; transition:transform .08s; }
+  .dotm:hover { transform:translate(-3px,-3px); }
+  .dotm .img { aspect-ratio:1; border:3px solid var(--ink); border-radius:10px; background:#fff center/contain no-repeat; }
+  .dotm h3 { font-size:clamp(30px,4vw,42px); margin:4px 0 8px; }
+  .dotm q { display:block; font-style:italic; margin-top:10px; }
+  @media (max-width:700px) { .dotm { grid-template-columns:1fr; } }
   footer { text-align:center; font:13px/1.7 'Space Mono',monospace; padding:28px 20px 90px; }
   .back-to-top { position:fixed; right:18px; bottom:18px; width:50px; height:50px; display:flex; align-items:center; justify-content:center; background:var(--pink); border:3px solid var(--ink); border-radius:50%; box-shadow:var(--hard-sm); font-size:22px; text-decoration:none; z-index:50; }
 
@@ -387,10 +394,11 @@
         <div class="game-txt"><h3>Dolly's Adventure</h3>She's a sheep. She jumps. The wolf is not amused. Level 1 is free for everyone; Dolly collectors unlock more of the 27 levels in the Album.<em>🎮 Play level 1 →</em></div>
       </a>
       <div class="three">
-        <a class="tile" href="doodles.html"><span class="emoji">🖍️</span><h3>Doodle Challenge</h3>One squiggle, three minutes. Turn it into something and hang it on the wall.<em>Grab a marker →</em></a>
+        <a class="tile" href="doodles.html"><span class="emoji">🖍️</span><h3>Doodle Challenge</h3>One squiggle, three minutes. Hang it on the wall and go for Doodle of the Month.<em>Grab a marker →</em></a>
         <a class="tile" href="gossip.html"><span class="emoji">🗣️</span><h3>The Gossip Room</h3>Every Friday the Men spill the tea about each other. You just listen.<em>What did he do? →</em></a>
         <a class="tile" href="galleries.html"><span class="emoji">🏛️</span><h3>3D Galleries</h3>Walk through the collections of real collectors, room by room.<em>Start walking →</em></a>
       </div>
+      <a class="dotm" id="dotm" href="doodles.html" hidden></a>
     </div>
   </section>
 
@@ -448,6 +456,26 @@
   if (!("IntersectionObserver" in window)) return;
   const io = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: "300px" });
   io.observe(box);
+})();
+// 🏆 Doodle of the Month: il disegno vincitore del mese scorso, con la recensione di #5279 (solo se c'è un vincitore)
+(function () {
+  const API = "https://script.google.com/macros/s/AKfycbz1_mzE_Jz9LiMcoztL_tmKwNaIrtJuMYSxsm0hwgoy_zVn0XTF_0uP2UXmXdd3e9rg/exec";
+  const box = document.getElementById("dotm"), esc = (s) => String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const M = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const load = async () => {
+    try {
+      const ch = (await (await fetch(API + "?type=agentDoodles")).json()).champion;
+      if (!ch) return;
+      const review = String(ch.review || "").split(/(?<=[.!?])\s+/).slice(0, 2).join(" ");
+      box.innerHTML = `<div class="img" id="dotmImg"></div><div><span class="chain-tag">🏆 Doodle of the Month · ${M[Number(ch.month.slice(5, 7)) - 1]} ${ch.month.slice(0, 4)}</span><h3>“${esc(ch.title || "Untitled masterpiece")}”</h3>${ch.nick ? "by <b>" + esc(ch.nick) + "</b>" : "by a mystery artist"}${review ? `<q>${esc(review)}</q><span class="mono" style="font-size:13px">— #5279, the Artist's Proof</span>` : ""}<p style="margin-top:12px;font-weight:700">See the whole wall →</p></div>`;
+      box.hidden = false;
+      const j = await (await fetch(API + "?type=agentDoodleImg&id=" + encodeURIComponent(ch.id))).json();
+      if (j.ok) document.getElementById("dotmImg").style.backgroundImage = `url("data:${j.mime};base64,${j.data}")`;
+    } catch (e) {}
+  };
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: "300px" });
+  io.observe(document.getElementById("play"));
 })();
 </script>
 </body>
