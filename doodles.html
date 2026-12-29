@@ -145,15 +145,24 @@ async function artistView() {
   grid.insertAdjacentHTML("beforebegin", `<div class="panel adminbar">🎨 Artist view: faded doodles are waiting for you. Tick <b>Approved</b> to show them to everyone, untick to hide them again. Visitors only see the approved ones.</div>`);
   msg.textContent = `${L.filter((d) => d.status === "approve").length} on the wall · ${L.filter((d) => d.status === "pending").length} waiting`;
   grid.innerHTML = L.map((d, i) => `<div class="card${d.status === "approve" ? "" : " pending"}" style="--r:${((i * 37) % 5) - 2}deg"><div class="img" ${d.img ? `style="background-image:url('${d.img}')"` : `data-id="${esc(d.id)}"`}></div><div class="t">“${esc(d.title || "Untitled masterpiece")}”</div><div class="n">${d.nick ? "by " + esc(d.nick) : "by a mystery artist"}${d.date ? " · " + esc(d.date) : ""}</div><div style="padding:0 10px 6px"><button data-edit="${esc(d.id)}" data-t="${esc(d.title || "")}" data-n="${esc(d.nick || "")}" style="font:12px 'Space Mono',monospace;border:2px solid #1B1B1F;border-radius:999px;background:#fff;padding:2px 9px;cursor:pointer">✏️ edit</button></div><div style="padding:0 10px 6px;font:600 13px 'Work Sans',sans-serif">${d.artist ? "✏️ Example · out of competition" : "❤️ " + (Number(d.likes) || 0) + " likes (only you see them)"}</div><label class="ok"><input type="checkbox" data-ok="${esc(d.id)}" ${d.status === "approve" ? "checked" : ""}> Approved</label></div>`).join("");
+  // ✏️ modifica direttamente nella scheda (niente finestre pop-up, che su alcuni telefoni e app non si aprono)
   grid.addEventListener("click", async (e) => {
-    const b = e.target.closest("[data-edit]"); if (!b) return;
-    const t = prompt("Title (in English):", b.dataset.t); if (t === null) return;
-    const n = prompt("Signed by (OpenSea name, empty = a mystery artist):", b.dataset.n); if (n === null) return;
-    const r = await admin({ op: "edit", id: b.dataset.edit, title: t, nick: n });
-    if (!r.ok) { alert("Not saved, try again."); return; }
-    const card = b.closest(".card"); card.querySelector(".t").textContent = "“" + (t.trim() || "Untitled masterpiece") + "”";
+    const b = e.target.closest("[data-edit]");
+    if (b) {
+      const card = b.closest(".card"); if (card.querySelector(".edbox")) return;
+      b.insertAdjacentHTML("afterend", `<div class="edbox" style="display:grid;gap:6px;margin-top:6px"><input class="edT" maxlength="60" placeholder="Title (in English)" style="font:15px 'Work Sans',sans-serif;padding:6px 8px;border:2px solid #1B1B1F;border-radius:8px"><input class="edN" maxlength="30" placeholder="Signed by (empty = a mystery artist)" style="font:15px 'Work Sans',sans-serif;padding:6px 8px;border:2px solid #1B1B1F;border-radius:8px"><div style="display:flex;gap:6px"><button class="edSave" style="font:700 13px 'Work Sans',sans-serif;border:2px solid #1B1B1F;border-radius:999px;background:#FFC93C;padding:4px 12px;cursor:pointer">💾 Save</button><button class="edNo" style="font:700 13px 'Work Sans',sans-serif;border:2px solid #1B1B1F;border-radius:999px;background:#fff;padding:4px 12px;cursor:pointer">Cancel</button></div><div class="edMsg" style="font-size:13px"></div></div>`);
+      card.querySelector(".edT").value = b.dataset.t; card.querySelector(".edN").value = b.dataset.n;
+      return;
+    }
+    const no = e.target.closest(".edNo"); if (no) { no.closest(".edbox").remove(); return; }
+    const sv = e.target.closest(".edSave"); if (!sv) return;
+    const card = sv.closest(".card"), eb = card.querySelector("[data-edit]"), t = card.querySelector(".edT").value, n = card.querySelector(".edN").value;
+    sv.disabled = true; card.querySelector(".edMsg").textContent = "Saving…";
+    const r = await admin({ op: "edit", id: eb.dataset.edit, title: t, nick: n });
+    if (!r.ok) { card.querySelector(".edMsg").textContent = "⚠️ " + (r.error || "Not saved, try again."); sv.disabled = false; return; }
+    card.querySelector(".t").textContent = "“" + (t.trim() || "Untitled masterpiece") + "”";
     card.querySelector(".n").textContent = (n.trim() ? "by " + n.trim() : "by a mystery artist") + (card.querySelector(".n").textContent.match(/ · .*$/) || [""])[0];
-    b.dataset.t = t; b.dataset.n = n;
+    eb.dataset.t = t; eb.dataset.n = n; card.querySelector(".edbox").remove();
   });
   grid.addEventListener("change", async (e) => {
     const c = e.target.closest("[data-ok]"); if (!c) return;
