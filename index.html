@@ -3,554 +3,435 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MetaMuseX &amp; Dolly — NFT Family</title>
-<meta name="description" content="Where muses become pixels. Explore the MetaMuseX and Dolly NFT families on Polygon and Ethereum." />
+<title>Metamusex &amp; Dolly · NFTs with an attitude</title>
+<meta name="description" content="Hand-drawn NFT characters by SilviaCat. Some of them even talk back. Meet the Men, collect the family, play for free." />
+<!-- Anteprima quando si condivide il link (X, Discord, WhatsApp…) -->
+<link rel="canonical" href="https://metamusex.github.io/Metamusex-Dolly-website/" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="Metamusex &amp; Dolly" />
+<meta property="og:url" content="https://metamusex.github.io/Metamusex-Dolly-website/" />
+<meta property="og:title" content="Metamusex &amp; Dolly · NFTs with an attitude" />
+<meta property="og:description" content="Hand-drawn characters by SilviaCat. Some of them even talk back." />
+<meta property="og:image" content="https://metamusex.github.io/Metamusex-Dolly-website/banners/banner4-family.jpg" />
+<meta property="og:image:width" content="1920" />
+<meta property="og:image:height" content="960" />
+<meta property="og:image:alt" content="The Metamusex &amp; Dolly family" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:site" content="@metamusex" />
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Work+Sans:wght@400;500;600;700&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Work+Sans:ital,wght@0,400;0,600;0,700;1,400&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
 <style>
-  /* ==========================================================
-     Stessa identità visiva pop-art/fumetto del Collector Album,
-     per coerenza tra i due siti (ink outlines, halftone dots,
-     ombre "hard shadow", palette primaria a contrasto alto).
-  ========================================================== */
+  /* Stessa identità pop-art/fumetto del Collector Album */
   :root {
-    --ink: #1B1B1F;
-    --paper: #FFF8F0;
-    --panel: #F1ECE2;
-    --pink: #FF3D7F;
-    --blue: #2E6DF2;
-    --yellow: #FFC93C;
-    --grey: #B9B2A4;
-    --radius: 14px;
-    --shadow-hard: 4px 4px 0 var(--ink);
-    --shadow-hard-sm: 2px 2px 0 var(--ink);
+    --ink:#1B1B1F; --paper:#FFF8F0; --panel:#F1ECE2; --pink:#FF3D7F; --blue:#2E6DF2; --yellow:#FFC93C; --grey:#B9B2A4;
+    --radius:14px; --hard:4px 4px 0 var(--ink); --hard-sm:2px 2px 0 var(--ink);
   }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; scroll-padding-top:70px; }
+  body { margin:0; background:var(--paper); color:var(--ink); font:17px/1.55 'Work Sans',sans-serif; }
+  a { color:inherit; }
+  img { max-width:100%; height:auto; display:block; }
+  h1,h2,h3,p { margin:0; }
+  .display,h1,h2,h3 { font-family:'Bangers',cursive; font-weight:400; letter-spacing:.03em; line-height:1; }
+  .mono { font-family:'Space Mono',monospace; }
+  .wrap { max-width:1080px; margin:0 auto; padding:0 20px; }
+  a:focus-visible { outline:4px solid var(--blue); outline-offset:3px; }
 
-  * { box-sizing: border-box; }
+  .btn { display:inline-block; text-decoration:none; font-weight:700; font-size:17px; border:3px solid var(--ink); border-radius:999px; padding:13px 26px; background:var(--paper); color:var(--ink); box-shadow:var(--hard); transition:transform .08s; }
+  .btn:hover { transform:translate(-2px,-2px); }
+  .btn:active { transform:translate(2px,2px); box-shadow:none; }
+  .btn.main { background:var(--pink); font-size:20px; padding:15px 32px; }
+  .btn.yellow { background:var(--yellow); }
+  .btns { display:flex; flex-wrap:wrap; gap:14px; align-items:center; }
 
-  body {
-    margin: 0;
-    background: var(--paper);
-    color: var(--ink);
-    font-family: 'Work Sans', sans-serif;
-    background-image: radial-gradient(var(--grey) 1px, transparent 1px);
-    background-size: 18px 18px;
-    background-attachment: fixed;
-  }
+  /* Menu */
+  nav { position:sticky; top:0; z-index:40; background:var(--paper); border-bottom:3px solid var(--ink); }
+  nav .wrap { display:flex; align-items:center; gap:8px 22px; min-height:56px; }
+  nav a { text-decoration:none; font-weight:700; font-size:15px; padding:8px 0; white-space:nowrap; }
+  nav a:hover { text-decoration:underline; text-decoration-thickness:3px; text-underline-offset:4px; }
+  nav .logo { font-family:'Bangers',cursive; font-weight:400; font-size:23px; letter-spacing:.03em; margin-right:auto; }
+  nav .logo:hover { text-decoration:none; }
+  nav .album { background:var(--yellow); border:2px solid var(--ink); border-radius:999px; padding:5px 14px; }
 
-  .display { font-family: 'Bangers', cursive; letter-spacing: 0.03em; }
-  .mono { font-family: 'Space Mono', monospace; }
-  a { color: inherit; }
-  img { max-width: 100%; display: block; }
+  /* Apertura */
+  .banner { height:min(50vw,54vh); min-height:190px; border-bottom:3px solid var(--ink); overflow:hidden; }
+  .banner img { width:100%; height:100%; object-fit:cover; object-position:center 22%; }
+  .hero { background:var(--yellow); border-bottom:3px solid var(--ink); padding:30px 0 34px; }
+  .hero .wrap { display:flex; flex-wrap:wrap; gap:22px 40px; align-items:center; justify-content:space-between; }
+  .hero h1 { font-size:clamp(38px,6vw,66px); line-height:.98; }
+  .hero h1 span { color:var(--paper); -webkit-text-stroke:2px var(--ink); paint-order:stroke fill; text-shadow:3px 3px 0 var(--ink); }
+  .hero p { margin-top:10px; font-size:18px; max-width:520px; }
 
-  .wrap {
-    max-width: 1040px;
-    margin: 0 auto;
-    padding: 0 20px;
-  }
+  /* Striscia di slogan */
+  .ticker { background:var(--ink); color:var(--paper); overflow:hidden; white-space:nowrap; border-bottom:3px solid var(--ink); }
+  .ticker div { display:inline-block; padding:11px 0; font:700 14px 'Space Mono',monospace; animation:slide 38s linear infinite; }
+  .ticker span { margin:0 18px; }
+  .ticker i { font-style:normal; color:var(--yellow); }
+  @keyframes slide { to { transform:translateX(-50%); } }
 
-  .panel {
-    background: var(--panel);
-    border: 3px solid var(--ink);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-hard);
-  }
+  section { padding:64px 0; border-bottom:3px solid var(--ink); }
+  section h2 { font-size:clamp(38px,6vw,60px); }
+  .lead { font-size:18px; margin:12px 0 28px; max-width:620px; }
 
-  /* ---------- Hero ---------- */
-  .hero {
-    text-align: center;
-    padding: 64px 24px 48px;
-    background: var(--paper);
-    border-bottom: 3px solid var(--ink);
-    background-image: radial-gradient(rgba(27, 27, 31, 0.12) 1.4px, transparent 1.4px);
-    background-size: 16px 16px;
-    background-position: -8px -8px;
-  }
+  /* Tre porte */
+  .doors { background:var(--paper); background-image:radial-gradient(rgba(27,27,31,.14) 1.4px,transparent 1.4px); background-size:16px 16px; }
+  .three { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .door { text-decoration:none; border:3px solid var(--ink); border-radius:var(--radius); box-shadow:var(--hard); padding:24px 22px; transition:transform .08s; display:flex; flex-direction:column; gap:8px; }
+  .door:hover { transform:translate(-3px,-3px) rotate(-.6deg); }
+  .door b { font:400 44px/1 'Bangers',cursive; letter-spacing:.03em; }
+  .door em { font-style:normal; font-weight:700; margin-top:auto; padding-top:8px; }
+  .d1 { background:var(--pink); } .d2 { background:var(--yellow); } .d3 { background:#7FB2FF; }
 
-  .eyebrow {
-    display: inline-block;
-    font-family: 'Space Mono', monospace;
-    font-size: 13px;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    background: var(--yellow);
-    padding: 4px 12px;
-    border-radius: 6px;
-    margin-bottom: 20px;
-  }
+  /* Men parlanti */
+  .men { background:var(--blue); color:#fff; }
+  .four { display:grid; grid-template-columns:repeat(4,1fr); gap:18px; margin-bottom:30px; }
+  .man { background:var(--paper); color:var(--ink); text-decoration:none; border:3px solid var(--ink); border-radius:var(--radius); box-shadow:var(--hard); padding:12px 12px 16px; display:flex; flex-direction:column; transition:transform .08s; }
+  .man:hover { transform:translate(-3px,-3px); }
+  .man img { border:3px solid var(--ink); border-radius:10px; margin-bottom:12px; }
+  .man-name { font-size:28px; }
+  .man-id { font-size:13px; }
+  .man-desc { margin-top:6px; font-size:16px; line-height:1.4; }
+  .man-quote { font-style:italic; font-size:16px; line-height:1.4; margin:10px 0 14px; }
+  .man-go { margin-top:auto; font-weight:700; }
 
-  .hero h1 {
-    font-size: clamp(44px, 9vw, 88px);
-    line-height: 0.95;
-    margin: 0 0 14px;
-    text-shadow: 3px 3px 0 var(--pink);
-  }
+  /* Burn & Evolve */
+  .burn { background:var(--ink); color:var(--paper); }
+  .burn h2 { color:var(--yellow); }
+  .burn .cols { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; }
+  .steps { list-style:none; padding:0; margin:0 0 26px; counter-reset:s; }
+  .steps li { counter-increment:s; display:flex; gap:14px; align-items:center; margin:12px 0; line-height:1.4; }
+  .steps li::before { content:counter(s); font:400 26px/42px 'Bangers',cursive; width:42px; height:42px; flex:none; text-align:center; border-radius:50%; background:var(--pink); color:var(--ink); }
+  .ba { display:grid; grid-template-columns:1fr 1fr; gap:16px; }
+  .ba figure { margin:0; }
+  .ba img { border:3px solid var(--paper); border-radius:12px; }
+  .ba figure + figure img { transform:rotate(2.5deg); border-color:var(--yellow); }
+  .ba figcaption { margin-top:12px; text-align:center; font:700 14px 'Space Mono',monospace; }
+  .stats { display:grid; grid-template-columns:repeat(4,1fr); gap:16px; margin-top:44px; padding-top:28px; border-top:2px dashed #66666e; }
+  .stats b { display:block; font:400 clamp(38px,5vw,56px)/1 'Bangers',cursive; color:var(--pink); }
+  .stats span { font-size:15px; }
 
-  .hero .tagline {
-    max-width: 560px;
-    margin: 0 auto 32px;
-    font-size: 19px;
-    font-style: italic;
-    line-height: 1.5;
-    color: #3a3a3f;
-  }
+  /* Collezioni */
+  .cols3 { display:grid; grid-template-columns:repeat(3,1fr); gap:20px; }
+  .card { background:#fff; text-decoration:none; border:3px solid var(--ink); border-radius:var(--radius); box-shadow:var(--hard); padding:14px 14px 16px; display:flex; flex-direction:column; align-items:flex-start; gap:8px; transition:transform .08s; }
+  .card:hover { transform:translate(-3px,-3px); }
+  .card img { width:100%; aspect-ratio:4/3; object-fit:cover; object-position:center 15%; border:3px solid var(--ink); border-radius:10px; }
+  .card .name { font:400 27px/1.05 'Bangers',cursive; letter-spacing:.03em; margin-top:4px; }
+  .chain-tag { font:12px 'Space Mono',monospace; background:var(--panel); border:2px solid var(--ink); border-radius:999px; padding:1px 10px; }
+  .card .desc { font-size:16px; line-height:1.45; }
+  .card-link { margin-top:auto; padding-top:4px; font-weight:700; }
+  .collections { background:var(--panel); }
+  .peek { display:flex; gap:12px; overflow-x:auto; padding:6px 20px 16px; margin-top:36px; scroll-snap-type:x proximity; scroll-padding:0 20px; }
+  .peek a { flex:0 0 150px; scroll-snap-align:start; }
+  .peek img { border:3px solid var(--ink); border-radius:10px; }
 
-  .cta-row {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    justify-content: center;
-  }
+  /* Gioca */
+  .play { background:#7FB2FF; }
+  .tile { background:var(--paper); text-decoration:none; border:3px solid var(--ink); border-radius:var(--radius); box-shadow:var(--hard); padding:22px; display:flex; flex-direction:column; gap:8px; transition:transform .08s; }
+  .tile:hover { transform:translate(-3px,-3px); }
+  .tile .emoji { font-size:38px; line-height:1; }
+  .tile h3 { font-size:30px; }
+  .tile em { font-style:normal; font-weight:700; margin-top:auto; padding-top:8px; }
 
-  a.btn {
-    display: inline-block;
-    text-decoration: none;
-    font-family: 'Work Sans', sans-serif;
-    font-weight: 700;
-    font-size: 15px;
-    cursor: pointer;
-    border: 3px solid var(--ink);
-    border-radius: 999px;
-    padding: 13px 26px;
-    background: var(--pink);
-    color: var(--ink);
-    box-shadow: var(--shadow-hard);
-    transition: transform 0.08s ease;
-  }
-  a.btn:hover { transform: translate(-2px, -2px); }
-  a.btn:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
+  /* Album */
+  .albumband { background:var(--pink); text-align:center; }
+  .albumband h2 { font-size:clamp(46px,9vw,88px); color:var(--paper); text-shadow:4px 4px 0 var(--ink); }
+  .albumband .lead { margin-inline:auto; }
+  .chips { display:flex; flex-wrap:wrap; justify-content:center; gap:10px; margin:0 0 28px; padding:0; list-style:none; }
+  .chips li { background:var(--paper); border:2px solid var(--ink); border-radius:999px; padding:7px 16px; font-weight:600; font-size:16px; }
+  .trust { margin-top:22px; font-size:15px; font-weight:600; }
 
-  a.btn.secondary { background: var(--paper); }
-  a.btn.blue { background: var(--blue); color: var(--paper); }
-  a.btn.yellow { background: var(--yellow); }
+  /* Artista */
+  .artist { background:var(--yellow); }
+  .founder { display:flex; gap:28px; align-items:center; margin-bottom:32px; }
+  .founder img { width:150px; height:150px; object-fit:cover; border-radius:50%; border:3px solid var(--ink); box-shadow:var(--hard); flex:none; }
+  .founder p { margin:10px 0; max-width:600px; }
 
-  /* ---------- Sections ---------- */
-  .section { padding: 60px 0; }
+  footer { text-align:center; font:13px/1.7 'Space Mono',monospace; padding:28px 20px 90px; }
+  .back-to-top { position:fixed; right:18px; bottom:18px; width:50px; height:50px; display:flex; align-items:center; justify-content:center; background:var(--pink); border:3px solid var(--ink); border-radius:50%; box-shadow:var(--hard-sm); font-size:22px; text-decoration:none; z-index:50; }
 
-  .section-title {
-    font-family: 'Bangers', cursive;
-    font-size: 34px;
-    letter-spacing: 0.02em;
-    margin: 0 0 20px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  @media (max-width:860px) {
+    .four { grid-template-columns:1fr 1fr; }
+    .cols3 { grid-template-columns:1fr 1fr; }
+    .three, .burn .cols { grid-template-columns:1fr; }
+    .stats { grid-template-columns:1fr 1fr; }
+    section { padding:48px 0; }
   }
-  .section-title .bar { flex: 1; height: 3px; background: var(--ink); }
-
-  .about-text {
-    max-width: 760px;
+  @media (max-width:560px) {
+    nav .wrap { gap:14px; padding:0 14px; }
+    nav a { font-size:14px; }
+    nav .logo { font-size:19px; }
+    nav .hide { display:none; }
+    .hero .btn.main { width:100%; text-align:center; }
+    .hero .btns { width:100%; }
+    .four, .cols3 { gap:12px; }
+    .man, .card { padding:9px 9px 13px; }
+    .man-name, .card .name { font-size:23px; }
+    .man-desc, .man-quote, .card .desc { font-size:15px; }
+    .card-link { font-size:14px; white-space:nowrap; letter-spacing:-.02em; }
+    .founder { flex-direction:column; align-items:flex-start; }
   }
-  .about-text p {
-    font-size: 16px;
-    line-height: 1.65;
-    margin: 0 0 14px;
+  @media (prefers-reduced-motion:reduce) {
+    html { scroll-behavior:auto; }
+    * { transition:none !important; animation:none !important; }
   }
-  .about-text p:last-child { margin-bottom: 0; }
-
-  /* ---------- Collections grid ---------- */
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
-    gap: 18px;
-  }
-
-  .card {
-    background: var(--paper);
-    border: 3px solid var(--ink);
-    border-radius: var(--radius);
-    box-shadow: var(--shadow-hard-sm);
-    padding: 20px;
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    transition: transform 0.08s ease;
-  }
-  .card:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-hard); }
-
-  .card .icon { font-size: 34px; }
-  .card .card-img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border: 3px solid var(--ink);
-    border-radius: 10px;
-    background: var(--panel);
-  }
-  .card .icon-tile {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    border: 3px solid var(--ink);
-    border-radius: 10px;
-    background: var(--panel);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 54px;
-  }
-  .card .name { font-weight: 700; font-size: 17px; }
-
-  /* ---------- NFT example gallery ---------- */
-  .gallery {
-    display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(130px, 1fr));
-    gap: 12px;
-  }
-  .gallery a { display: block; text-decoration: none; }
-  .gallery img {
-    width: 100%;
-    aspect-ratio: 1 / 1;
-    object-fit: cover;
-    border: 3px solid var(--ink);
-    border-radius: 10px;
-    box-shadow: var(--shadow-hard-sm);
-    transition: transform 0.08s ease;
-  }
-  .gallery a:hover img { transform: translate(-2px, -2px); box-shadow: var(--shadow-hard); }
-
-  .card .chain-tag {
-    display: inline-block;
-    align-self: flex-start;
-    font-family: 'Space Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    background: var(--panel);
-    border: 2px solid var(--ink);
-    border-radius: 999px;
-    padding: 2px 10px;
-  }
-  .card .desc {
-    font-size: 14px;
-    line-height: 1.5;
-    color: #3a3a3f;
-    flex-grow: 1;
-  }
-  .card a.card-link {
-    text-decoration: none;
-    font-family: 'Space Mono', monospace;
-    font-size: 13px;
-    font-weight: 700;
-    border-top: 2px solid var(--ink);
-    padding-top: 10px;
-    margin-top: 4px;
-  }
-  .card a.card-link:hover { color: var(--pink); }
-
-  /* ---------- Founder ---------- */
-  .founder {
-    display: flex;
-    align-items: center;
-    gap: 24px;
-    padding: 28px 32px;
-    flex-wrap: wrap;
-  }
-  .founder .avatar {
-    width: 84px;
-    height: 84px;
-    border-radius: 50%;
-    border: 3px solid var(--ink);
-    background: var(--yellow);
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 34px;
-    box-shadow: var(--shadow-hard-sm);
-    flex-shrink: 0;
-    overflow: hidden;
-  }
-  .founder .avatar img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-  .founder .name { font-weight: 700; font-size: 18px; }
-  .founder .role { font-size: 14px; color: #3a3a3f; }
-
-  /* ---------- Socials ---------- */
-  .socials {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 14px;
-    justify-content: center;
-  }
-  .social-card {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    background: var(--paper);
-    border: 3px solid var(--ink);
-    border-radius: 999px;
-    padding: 12px 22px;
-    text-decoration: none;
-    font-weight: 700;
-    font-size: 15px;
-    box-shadow: var(--shadow-hard-sm);
-    transition: transform 0.08s ease;
-  }
-  .social-card:hover { transform: translate(-2px, -2px); box-shadow: var(--shadow-hard); }
-  .social-card .emoji { font-size: 20px; }
-
-  footer {
-    text-align: center;
-    font-family: 'Space Mono', monospace;
-    font-size: 12px;
-    color: #8b8b90;
-    padding: 34px 20px 40px;
-    border-top: 3px solid var(--ink);
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; }
-  }
-
-  .header-banner {
-    width: 100%; aspect-ratio: 2 / 1; overflow: hidden; border-bottom: 3px solid var(--ink);
-    position: relative;
-  }
-  .header-banner img {
-    display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top;
-  }
-  .header-banner-title {
-    position: absolute; left: 0; top: 0;
-    padding: 20px 24px 28px 20px;
-    text-align: left;
-    background: linear-gradient(to bottom right, rgba(27,27,31,0.65) 0%, rgba(27,27,31,0.25) 55%, transparent 100%);
-  }
-  .header-banner-title h1 {
-    margin: 0;
-    color: var(--paper);
-    font-size: clamp(28px, 6vw, 56px);
-    line-height: 0.95;
-    text-shadow: 3px 3px 0 var(--pink);
-  }
-
-  /* ---------- Full-width color bands ---------- */
-  .band {
-    border-bottom: 3px solid var(--ink);
-    padding: 56px 0;
-  }
-  .band-panel { background: var(--panel); }
-  .band-pink { background: var(--pink); color: var(--paper); }
-  .band-yellow { background: var(--yellow); }
-  .band .section:first-child { padding-top: 0; }
-  .band .section:last-child { padding-bottom: 0; }
-  html { scroll-behavior: smooth; }
-
-  .back-to-top {
-    position: fixed;
-    right: 20px;
-    bottom: 20px;
-    width: 52px;
-    height: 52px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    background: var(--pink);
-    color: var(--ink);
-    border: 3px solid var(--ink);
-    border-radius: 50%;
-    box-shadow: var(--shadow-hard);
-    font-size: 22px;
-    text-decoration: none;
-    z-index: 50;
-    transition: transform 0.08s ease;
-  }
-  .back-to-top:hover { transform: translate(-2px, -2px); }
-  .back-to-top:active { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink); }
 </style>
 </head>
-<body>
+<body id="top">
 
-  <div id="top"></div>
-
-  <div class="header-banner">
-    <img src="banners/banner4-family.jpg" alt="MetaMuseX &amp; Dolly family banner" />
-    <div class="header-banner-title">
-      <h1 class="display">METAMUSEX<br/>&amp; DOLLY</h1>
-    </div>
-  </div>
-
-  <div class="hero panel" style="border-radius:0; border-left:none; border-right:none; border-top:none;">
-    <span class="eyebrow">NFT Collector Family</span>
-    <h1 class="display">METAMUSEX<br/>&amp; DOLLY</h1>
-    <p class="tagline">Where muses become pixels, and the metaverse finds its inspiration.</p>
-    <div class="cta-row">
-      <a class="btn secondary" href="#about">🖼️ The Collections</a>
-      <a class="btn" href="#collector-album">🏆 Collector Album</a>
-      <a class="btn yellow" href="#artist">🖌️ The Artist</a>
-      <a class="btn secondary" href="https://opensea.io/Metamusex/created?addresses=0xd7ac51b7647110064ff484b1e2961df4ad6c0d7b" target="_blank" rel="noopener noreferrer">🌊 View on OpenSea</a>
-      <a class="btn blue" href="https://discord.gg/metamusex-nft-club-1140231012207575132" target="_blank" rel="noopener noreferrer">💬 Join Discord</a>
-    </div>
-  </div>
-
-  <div class="band band-panel">
+<nav aria-label="Main">
   <div class="wrap">
+    <a class="logo" href="#top">METAMUSEX &amp; DOLLY</a>
+    <a class="hide" href="#men">Meet</a>
+    <a class="hide" href="#collections">Collect</a>
+    <a class="hide" href="#play">Play</a>
+    <a class="hide" href="#artist">The Artist</a>
+    <a class="album" href="collector-album.html">🏆 Album</a>
+  </div>
+</nav>
 
-    <!-- ABOUT -->
-    <div class="section" id="about">
-      <div class="section-title">About the Family <div class="bar"></div></div>
-      <div class="about-text">
-        <p><strong>MetaMuseX</strong> is a multichain, multi-collection NFT universe born from hand-drawn art: a muse and her male counterpart anchor an ecosystem of interacting collections, spanning generative PFPs and fully hand-crafted 1/1 pieces, spread across Polygon and Ethereum.</p>
-        <p>Alongside it lives the <strong>Dolly</strong> universe — its own multichain, multi-collection family built around Dolly, a hand-drawn character reinterpreted across generative farm-life PFPs and further collections on Polygon and Base.</p>
-        <p>Together, MetaMuseX and Dolly form one connected family: shared Discord perks, periodic airdrops, giveaways, and an ever-expanding roster of collections across chains.</p>
+<header>
+  <div class="banner"><img src="banners/banner4-family.jpg" alt="The Metamusex &amp; Dolly family: four hand-drawn characters and a sheep" width="1920" height="960" fetchpriority="high" /></div>
+  <div class="hero">
+    <div class="wrap">
+      <div>
+        <h1>NFTs with an attitude.<br/><span>Some even talk back.</span></h1>
+        <p>A family of hand-drawn characters by SilviaCat: muses, modern men and a very judgmental sheep.</p>
+      </div>
+      <div class="btns"><a class="btn main" href="talents.html">👋 Meet the Men</a></div>
+    </div>
+  </div>
+</header>
+
+<div class="ticker" aria-hidden="true"><div><span>GM MUSERS</span><i>✦</i><span>SOME OF THEM TALK</span><i>✦</i><span>HAND-DRAWN CHARACTERS</span><i>✦</i><span>BURN SOME. EVOLVE THE REST.</span><i>✦</i><span>SHEEP INCLUDED</span><i>✦</i><span>NO WALLET? COME IN ANYWAY</span><i>✦</i><span>GM MUSERS</span><i>✦</i><span>SOME OF THEM TALK</span><i>✦</i><span>HAND-DRAWN CHARACTERS</span><i>✦</i><span>BURN SOME. EVOLVE THE REST.</span><i>✦</i><span>SHEEP INCLUDED</span><i>✦</i><span>NO WALLET? COME IN ANYWAY</span><i>✦</i></div></div>
+
+<main>
+  <section class="doors" id="about">
+    <div class="wrap">
+      <h2>Pick your door</h2>
+      <p class="lead">New here? No homework, no whitepaper. Just choose what you feel like doing.</p>
+      <div class="three">
+        <a class="door d1" href="#men"><b>Meet</b>Chat with NFTs that have better comebacks than you.<em>Who talks? →</em></a>
+        <a class="door d2" href="#collections"><b>Collect</b>Six collections, one family. Find the face that looks like your Monday.<em>See the family →</em></a>
+        <a class="door d3" href="#play"><b>Play</b>Doodles, gossip and 3D galleries. No wallet needed.<em>Let me in →</em></a>
       </div>
     </div>
+  </section>
 
-    <!-- COLLECTIONS -->
-    <div class="section" id="collections">
-      <div class="section-title">The Collections <div class="bar"></div></div>
-      <div class="grid">
-
-        <div class="card">
-          <img class="card-img" src="images/girls-1.png" alt="MetaMuseX Girls PFP" loading="lazy" />
-          <div class="name">MetaMuseX — Girls PFP</div>
-          <span class="chain-tag">Polygon</span>
-          <div class="desc">The original MetaMuseX character — the collection that started it all. Fully minted and now trading on the secondary market.</div>
-          <a class="card-link" href="https://opensea.io/collection/metamusex-pfp" target="_blank" rel="noopener noreferrer">View on OpenSea →</a>
-        </div>
-
-        <div class="card">
-          <img class="card-img" src="images/men-1.png" alt="MetaMuseX Men PFP" loading="lazy" />
-          <div class="name">MetaMuseX — Men PFP</div>
-          <span class="chain-tag">Ethereum</span>
-          <div class="desc">The male counterpart to the MetaMuseX universe, generative PFPs with dedicated rare and special 1-of-1 style variants scattered through the collection.</div>
-          <a class="card-link" href="https://opensea.io/collection/metamusex-men-official" target="_blank" rel="noopener noreferrer">View on OpenSea →</a>
-        </div>
-
-        <div class="card">
-          <img class="card-img" src="images/onefone-1.png" alt="MetaMuseX 1/1" loading="lazy" />
-          <div class="name">MetaMuseX — 1/1</div>
-          <span class="chain-tag">Polygon</span>
-          <div class="desc">Fully unique, hand-crafted reinterpretations of the MetaMuseX characters, organized into thematic series inspired by film, comics, games and more. New drops added over time.</div>
-          <a class="card-link" href="https://opensea.io/collection/metamusex-custom" target="_blank" rel="noopener noreferrer">View on OpenSea →</a>
-        </div>
-
-        <div class="card">
-          <img class="card-img" src="images/summer-vibes-1.png" alt="MetaMuseX Summer Vibes" loading="lazy" />
-          <div class="name">MetaMuseX — Summer Vibes</div>
-          <span class="chain-tag">Robihood</span>
-          <div class="desc">A seasonal chapter of the MetaMuseX universe, bringing a sunny, vacation-themed spin to the family's collections.</div>
-          <a class="card-link" href="https://opensea.io/collection/metamusex-summer-vibes" target="_blank" rel="noopener noreferrer">View on OpenSea →</a>
-        </div>
-
-        <div class="card">
-          <img class="card-img" src="images/dolly-farm-1.jpeg" alt="Dolly's Farm" loading="lazy" />
-          <div class="name">Dolly's Farm</div>
-          <span class="chain-tag">Polygon</span>
-          <div class="desc">1,000 generative NFTs starring Dolly, a lively hand-drawn sheep with a quirky personality — every trait hand-illustrated, then generated into rich rural-life combinations.</div>
-          <a class="card-link" href="https://opensea.io/collection/dolly-s-farm-pol" target="_blank" rel="noopener noreferrer">View on OpenSea →</a>
-        </div>
-
-        <div class="card">
-          <img class="card-img" src="images/crazy-dolly-1.png" alt="Crazy Dolly" loading="lazy" />
-          <div class="name">Crazy Dolly</div>
-          <span class="chain-tag">Base</span>
-          <div class="desc">Another chapter in the Dolly universe, bringing the same playful farm-life spirit to a new collection and community.</div>
-          <a class="card-link" href="https://opensea.io/collection/crazydolly-men" target="_blank" rel="noopener noreferrer">View on OpenSea →</a>
-        </div>
-
+  <section class="men" id="men">
+    <div class="wrap">
+      <h2>These Men talk. A lot.</h2>
+      <p class="lead">Evolved Metamusex Men are AI characters: they chat with their owner, by voice or text, each with his own personality. These four also have a talent.</p>
+      <div class="four">
+        <a class="man" href="men.html?t=5279">
+          <img src="images/home/cover-5279.webp" alt="The Artist, Metamusex Men #5279" width="640" height="640" loading="lazy" />
+          <span class="man-name display">The Artist</span>
+          <span class="man-id mono">#5279</span>
+          <span class="man-desc">Art teacher. A snob, but a kind one.</span>
+          <span class="man-quote">“Your drawing? Bring it here. I'll be gentle.”</span>
+          <span class="man-go">👉 Meet him</span>
+        </a>
+        <a class="man" href="men.html?t=47">
+          <img src="images/home/cover-47.webp" alt="The Hero, Metamusex Men #47" width="640" height="640" loading="lazy" />
+          <span class="man-name display">The Hero</span>
+          <span class="man-id mono">#47</span>
+          <span class="man-desc">Plans your week. Saves the day. Hates meetings.</span>
+          <span class="man-quote">“To do, doing, done. Cape optional.”</span>
+          <span class="man-go">👉 Meet him</span>
+        </a>
+        <a class="man" href="men.html?t=885">
+          <img src="images/home/cover-885.webp" alt="The Panda, Metamusex Men #885" width="640" height="640" loading="lazy" />
+          <span class="man-name display">The Panda</span>
+          <span class="man-id mono">#885</span>
+          <span class="man-desc">Green coach. Good intentions, mostly.</span>
+          <span class="man-quote">“Too rare to care. But please recycle.”</span>
+          <span class="man-go">👉 Meet him</span>
+        </a>
+        <a class="man" href="men.html?t=5">
+          <img src="images/home/cover-5.webp" alt="System Error, Metamusex Men #5" width="640" height="640" loading="lazy" />
+          <span class="man-name display">System Error</span>
+          <span class="man-id mono">#5</span>
+          <span class="man-desc">Teaches online safety, in full panic mode.</span>
+          <span class="man-quote">“Your password is WHAT?!”</span>
+          <span class="man-go">👉 Meet him</span>
+        </a>
+      </div>
+      <div class="btns">
+        <a class="btn yellow" href="talents.html">🎭 See all the talking Men</a>
+        <a class="btn" href="talk-info.html">❓ How it works</a>
       </div>
     </div>
+  </section>
 
-    <!-- GALLERY -->
-    <div class="section">
-      <div class="section-title">A Peek Into the Family <div class="bar"></div></div>
-      <div class="gallery">
-        <a href="https://opensea.io/collection/metamusex-pfp" target="_blank" rel="noopener noreferrer"><img src="images/girls-2.png" alt="MetaMuseX Girls PFP example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/metamusex-pfp" target="_blank" rel="noopener noreferrer"><img src="images/girls-3.png" alt="MetaMuseX Girls PFP example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/metamusex-pfp" target="_blank" rel="noopener noreferrer"><img src="images/girls-4.png" alt="MetaMuseX Girls PFP example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/metamusex-men-official" target="_blank" rel="noopener noreferrer"><img src="images/men-2.png" alt="MetaMuseX Men PFP example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/metamusex-men-official" target="_blank" rel="noopener noreferrer"><img src="images/men-3.png" alt="MetaMuseX Men PFP example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/metamusex-men-official" target="_blank" rel="noopener noreferrer"><img src="images/men-4.png" alt="MetaMuseX Men PFP example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/metamusex-custom" target="_blank" rel="noopener noreferrer"><img src="images/onefone-2.png" alt="MetaMuseX 1/1 example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/metamusex-custom" target="_blank" rel="noopener noreferrer"><img src="images/onefone-3.png" alt="MetaMuseX 1/1 example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/metamusex-custom" target="_blank" rel="noopener noreferrer"><img src="images/onefone-4.png" alt="MetaMuseX 1/1 example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/dolly-s-farm-pol" target="_blank" rel="noopener noreferrer"><img src="images/dolly-farm-2.jpeg" alt="Dolly's Farm example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/dolly-s-farm-pol" target="_blank" rel="noopener noreferrer"><img src="images/dolly-farm-3.jpeg" alt="Dolly's Farm example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/dolly-s-farm-pol" target="_blank" rel="noopener noreferrer"><img src="images/dolly-farm-4.jpeg" alt="Dolly's Farm example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/metamusex-summer-vibes" target="_blank" rel="noopener noreferrer"><img src="images/summer-vibes-2.png" alt="MetaMuseX Summer Vibes example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/metamusex-summer-vibes" target="_blank" rel="noopener noreferrer"><img src="images/summer-vibes-3.png" alt="MetaMuseX Summer Vibes example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/metamusex-summer-vibes" target="_blank" rel="noopener noreferrer"><img src="images/summer-vibes-4.png" alt="MetaMuseX Summer Vibes example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/crazydolly-men" target="_blank" rel="noopener noreferrer"><img src="images/crazy-dolly-2.png" alt="Crazy Dolly example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/crazydolly-men" target="_blank" rel="noopener noreferrer"><img src="images/crazy-dolly-3.png" alt="Crazy Dolly example" loading="lazy" /></a>
-        <a href="https://opensea.io/collection/crazydolly-men" target="_blank" rel="noopener noreferrer"><img src="images/crazy-dolly-4.png" alt="Crazy Dolly example" loading="lazy" /></a>
-        <a href="https://opensea.io/item/polygon/0x7374231da4b07c51480177760c82401c22684b50/3" target="_blank" rel="noopener noreferrer"><img src="images/metamusex-3d-1.jpg" alt="MetaMuseX 3D example" loading="lazy" /></a>
-        <a href="https://opensea.io/item/base/0xf36a84b8af955f8e11c195a4b77392b749ccd9e6/18" target="_blank" rel="noopener noreferrer"><img src="images/dolly3d-1.jpg" alt="Dolly 3D example" loading="lazy" /></a>
-        <a href="https://opensea.io/item/polygon/0x2999855b7224b0566b5ebd7537ca8eb1968e1831/6" target="_blank" rel="noopener noreferrer"><img src="images/dollygenesis-1.jpg" alt="Dolly Genesis example" loading="lazy" /></a>
-      </div>
-    </div>
-
-  </div>
-  </div>
-
-  <!-- COLLECTOR ALBUM CTA -->
-  <div class="band band-pink" id="collector-album">
-  <div class="wrap">
-    <div class="section" style="text-align:center; position:relative; overflow:visible;">
-
-        <img src="images/relax-example.jpg" alt="Relax System customization example" style="position:absolute; top:-42px; right:-42px; width:260px; height:260px; object-fit:cover; border-radius:18px; border:5px solid var(--paper); box-shadow:8px 8px 0 rgba(27,27,31,0.35); transform:rotate(14deg); z-index:2;" />
-
-        <span class="eyebrow" style="background:var(--yellow); color:var(--ink);">🔥 The Community's Favorite</span>
-        <h2 class="display" style="font-size:clamp(42px,8.5vw,80px); margin:16px 0 14px; text-shadow:4px 4px 0 var(--blue); line-height:0.95;">THE COLLECTOR<br/>ALBUM</h2>
-        <p style="max-width:560px;margin:0 auto 28px;font-size:18px;line-height:1.6;">Connect your wallet and watch your MetaMuseX &amp; Dolly collection come to life: see what you own, hunt down the pieces you're missing, and unlock badges as you complete the family.</p>
-
-        <div style="display:flex; gap:14px; justify-content:center; flex-wrap:wrap; margin-bottom:28px;">
-          <div style="background:rgba(255,248,240,0.12); border:2px solid var(--paper); border-radius:12px; padding:16px 20px; max-width:170px;">
-            <div style="font-size:30px;">🧩</div>
-            <div style="font-weight:700; font-size:15px; margin-top:8px;">See what you already own</div>
-          </div>
-          <div style="background:rgba(255,248,240,0.12); border:2px solid var(--paper); border-radius:12px; padding:16px 20px; max-width:170px;">
-            <div style="font-size:30px;">💎</div>
-            <div style="font-weight:700; font-size:15px; margin-top:8px;">Track your rarest pieces</div>
-          </div>
-          <div style="background:rgba(255,248,240,0.12); border:2px solid var(--paper); border-radius:12px; padding:16px 20px; max-width:170px;">
-            <div style="font-size:30px;">🏅</div>
-            <div style="font-weight:700; font-size:15px; margin-top:8px;">Unlock exclusive badges</div>
-          </div>
-          <div style="background:rgba(255,248,240,0.12); border:2px solid var(--paper); border-radius:12px; padding:16px 20px; max-width:170px;">
-            <div style="font-size:30px;">🎨</div>
-            <div style="font-weight:700; font-size:15px; margin-top:8px;">Customize your NFTs with the Relax System</div>
-          </div>
-        </div>
-
-        <!-- Aggiorna questo link con l'URL dove ospiterai il collector album -->
-        <a class="btn yellow" href="collector-album.html" style="font-size:16px; padding:14px 30px;">🏆 Open the Collector Album</a>
-    </div>
-  </div>
-  </div>
-
-  <!-- FOUNDER + SOCIALS -->
-  <div class="band band-yellow">
-  <div class="wrap">
-    <div class="section" id="artist">
-      <div class="section-title">The Artist <div class="bar"></div></div>
-      <div class="panel founder">
-        <div class="avatar"><img src="images/founder.jpg" alt="Silvia CatArt" loading="lazy" /></div>
+  <section class="burn" id="burn">
+    <div class="wrap">
+      <div class="cols">
         <div>
-          <div class="name">Silvia CatArt</div>
-          <div class="role">Founder of MetaMuseX &amp; Dolly · In the NFT world since 2023 · Art &amp; Image teacher in Milan's public schools · Painter, graduated from the Accademia di Belle Arti</div>
-          <a class="card-link" href="https://silviacat.kred/" target="_blank" rel="noopener noreferrer" style="display:inline-block; margin-top:10px; text-decoration:none; font-family:'Space Mono', monospace; font-size:13px; font-weight:700; border-bottom: 2px solid var(--ink);">Full artist profile →</a>
+          <h2>Burn some.<br/>Evolve the rest.</h2>
+          <p class="lead">Burn &amp; Evolve is our event for Metamusex Men. Fewer Men, better Men.</p>
+          <ol class="steps">
+            <li><span><b>Burn</b> a few Men during the event. It's forever, so choose wisely.</span></li>
+            <li><span><b>Collect points.</b> One Men burned, one point.</span></li>
+            <li><span><b>Evolve</b> another of your Men with new, rare traits. Then he starts talking.</span></li>
+          </ol>
+          <a class="btn yellow" href="collector-album.html">🔥 See it in the Album</a>
+        </div>
+        <div class="ba">
+          <figure><img src="images/home/evolve-before.webp" alt="A Metamusex Men before evolving" width="480" height="480" loading="lazy" /><figcaption>Before</figcaption></figure>
+          <figure><img src="images/home/evolve-after.webp" alt="The same Men after evolving, with an octopus tentacle holding a GM coffee mug" width="480" height="480" loading="lazy" /><figcaption>After coffee</figcaption></figure>
         </div>
       </div>
-    </div>
-
-    <!-- SOCIALS -->
-    <div class="section">
-      <div class="section-title">Follow the Family <div class="bar"></div></div>
-      <div class="socials">
-        <a class="social-card" href="https://discord.gg/metamusex-nft-club-1140231012207575132" target="_blank" rel="noopener noreferrer"><span class="emoji">💬</span> Discord</a>
-        <a class="social-card" href="https://x.com/metamusex" target="_blank" rel="noopener noreferrer"><span class="emoji">𝕏</span> X / Twitter</a>
-        <a class="social-card" href="https://opensea.io/Metamusex/created?addresses=0xd7ac51b7647110064ff484b1e2961df4ad6c0d7b" target="_blank" rel="noopener noreferrer"><span class="emoji">🌊</span> OpenSea</a>
+      <div class="stats">
+        <div><b id="nBurned">169</b><span>Men burned</span></div>
+        <div><b>35</b><span>Men evolved</span></div>
+        <div><b id="nLeft">5,831</b><span>Men left</span></div>
+        <div><b>Soon</b><span>Next event. Keep your Men close.</span></div>
       </div>
     </div>
+  </section>
 
-  </div>
-  </div>
+  <section class="collections" id="collections">
+    <div class="wrap">
+      <h2>One big weird family</h2>
+      <p class="lead">Six collections, four chains, zero normal people.</p>
+      <div class="cols3">
+        <a class="card" href="https://opensea.io/collection/metamusex-pfp" target="_blank" rel="noopener noreferrer">
+          <img src="images/home/girls-1.webp" alt="Metamusex Girls" width="560" height="560" loading="lazy" />
+          <span class="name">Metamusex Girls</span>
+          <span class="chain-tag">Polygon</span>
+          <span class="desc">Where it all started. One pose, endless attitude.</span>
+          <span class="card-link">View on OpenSea →</span>
+        </a>
+        <a class="card" href="https://opensea.io/collection/metamusex-men-official" target="_blank" rel="noopener noreferrer">
+          <img src="images/home/men-4.webp" alt="Metamusex Men" width="560" height="560" loading="lazy" />
+          <span class="name">Metamusex Men</span>
+          <span class="chain-tag">Ethereum</span>
+          <span class="desc">The modern man, with all his issues. The evolved ones talk.</span>
+          <span class="card-link">View on OpenSea →</span>
+        </a>
+        <a class="card" href="https://opensea.io/collection/metamusex-custom" target="_blank" rel="noopener noreferrer">
+          <img src="images/home/onefone-2.webp" alt="Metamusex 1/1" width="560" height="560" loading="lazy" />
+          <span class="name">Metamusex 1/1</span>
+          <span class="chain-tag">Polygon</span>
+          <span class="desc">One of each, never two. Film, comics, games and art history, crashed by a muse.</span>
+          <span class="card-link">View on OpenSea →</span>
+        </a>
+        <a class="card" href="https://opensea.io/collection/metamusex-summer-vibes" target="_blank" rel="noopener noreferrer">
+          <img src="images/home/summer-vibes-3.webp" alt="Summer Vibes" width="560" height="560" loading="lazy" />
+          <span class="name">Summer Vibes</span>
+          <span class="chain-tag">Robinhood Chain</span>
+          <span class="desc">Permanent holiday. Sunscreen not included.</span>
+          <span class="card-link">View on OpenSea →</span>
+        </a>
+        <a class="card" href="https://opensea.io/collection/dolly-s-farm-pol" target="_blank" rel="noopener noreferrer">
+          <img src="images/home/dolly-farm-4.webp" alt="Dolly's Farm" width="560" height="560" loading="lazy" />
+          <span class="name">Dolly's Farm</span>
+          <span class="chain-tag">Polygon</span>
+          <span class="desc">1,000 sheep with opinions. Counting them won't help you sleep.</span>
+          <span class="card-link">View on OpenSea →</span>
+        </a>
+        <a class="card" href="https://opensea.io/collection/crazydolly-men" target="_blank" rel="noopener noreferrer">
+          <img src="images/home/crazy-dolly-4.webp" alt="Crazy Dolly" width="560" height="560" loading="lazy" />
+          <span class="name">Crazy Dolly</span>
+          <span class="chain-tag">Base</span>
+          <span class="desc">Same sheep. Less supervision.</span>
+          <span class="card-link">View on OpenSea →</span>
+        </a>
+      </div>
+    </div>
+    <div class="wrap" style="padding:0">
+      <div class="peek" tabindex="0" role="region" aria-label="More pieces from the family">
+        <a href="https://opensea.io/collection/metamusex-custom" target="_blank" rel="noopener noreferrer"><img src="images/home/onefone-1.webp" alt="Metamusex 1/1 example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/dolly-s-farm-pol" target="_blank" rel="noopener noreferrer"><img src="images/home/dolly-farm-1.webp" alt="Dolly's Farm example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/metamusex-men-official" target="_blank" rel="noopener noreferrer"><img src="images/home/men-2.webp" alt="Metamusex Men example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/item/polygon/0x7374231da4b07c51480177760c82401c22684b50/3" target="_blank" rel="noopener noreferrer"><img src="images/home/metamusex-3d-1.webp" alt="Metamusex 3D example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/metamusex-pfp" target="_blank" rel="noopener noreferrer"><img src="images/home/girls-2.webp" alt="Metamusex Girls example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/crazydolly-men" target="_blank" rel="noopener noreferrer"><img src="images/home/crazy-dolly-1.webp" alt="Crazy Dolly example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/metamusex-custom" target="_blank" rel="noopener noreferrer"><img src="images/home/onefone-3.webp" alt="Metamusex 1/1 example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/metamusex-summer-vibes" target="_blank" rel="noopener noreferrer"><img src="images/home/summer-vibes-1.webp" alt="Summer Vibes example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/item/base/0xf36a84b8af955f8e11c195a4b77392b749ccd9e6/18" target="_blank" rel="noopener noreferrer"><img src="images/home/dolly3d-1.webp" alt="Dolly 3D example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/metamusex-pfp" target="_blank" rel="noopener noreferrer"><img src="images/home/girls-3.webp" alt="Metamusex Girls example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/metamusex-men-official" target="_blank" rel="noopener noreferrer"><img src="images/home/men-3.webp" alt="Metamusex Men example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/dolly-s-farm-pol" target="_blank" rel="noopener noreferrer"><img src="images/home/dolly-farm-2.webp" alt="Dolly's Farm example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/metamusex-custom" target="_blank" rel="noopener noreferrer"><img src="images/home/onefone-4.webp" alt="Metamusex 1/1 example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/crazydolly-men" target="_blank" rel="noopener noreferrer"><img src="images/home/crazy-dolly-2.webp" alt="Crazy Dolly example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/metamusex-summer-vibes" target="_blank" rel="noopener noreferrer"><img src="images/home/summer-vibes-2.webp" alt="Summer Vibes example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/item/polygon/0x2999855b7224b0566b5ebd7537ca8eb1968e1831/6" target="_blank" rel="noopener noreferrer"><img src="images/home/dollygenesis-1.webp" alt="Dolly Genesis example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/metamusex-pfp" target="_blank" rel="noopener noreferrer"><img src="images/home/girls-4.webp" alt="Metamusex Girls example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/dolly-s-farm-pol" target="_blank" rel="noopener noreferrer"><img src="images/home/dolly-farm-3.webp" alt="Dolly's Farm example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/metamusex-summer-vibes" target="_blank" rel="noopener noreferrer"><img src="images/home/summer-vibes-4.webp" alt="Summer Vibes example" width="320" height="320" loading="lazy" /></a>
+        <a href="https://opensea.io/collection/crazydolly-men" target="_blank" rel="noopener noreferrer"><img src="images/home/crazy-dolly-3.webp" alt="Crazy Dolly example" width="320" height="320" loading="lazy" /></a>
+      </div>
+    </div>
+  </section>
 
-  <footer>MetaMuseX &amp; Dolly &middot; Fan-made collector hub &middot; Not affiliated with OpenSea</footer>
+  <section class="play" id="play">
+    <div class="wrap">
+      <h2>Come in and play</h2>
+      <p class="lead">Free, and open to everyone. No wallet needed.</p>
+      <div class="three">
+        <a class="tile" href="doodles.html"><span class="emoji">🖍️</span><h3>Doodle Challenge</h3>One squiggle, three minutes. Turn it into something and hang it on the wall.<em>Grab a marker →</em></a>
+        <a class="tile" href="gossip.html"><span class="emoji">🗣️</span><h3>The Gossip Room</h3>Every Friday the Men spill the tea about each other. You just listen.<em>What did he do? →</em></a>
+        <a class="tile" href="galleries.html"><span class="emoji">🏛️</span><h3>3D Galleries</h3>Walk through the collections of real collectors, room by room.<em>Start walking →</em></a>
+      </div>
+    </div>
+  </section>
 
-  <a class="back-to-top" href="#top" aria-label="Back to top">↑</a>
+  <section class="albumband" id="collector-album">
+    <div class="wrap">
+      <h2>The Collector Album</h2>
+      <p class="lead">Already own one of us? Your album is waiting.</p>
+      <ul class="chips"><li>🧩 See what you own</li><li>💎 Find your rarest</li><li>🏅 Unlock badges</li><li>🏛️ Build your 3D gallery</li><li>🪪 Share your Holder Card</li></ul>
+      <a class="btn main yellow" href="collector-album.html">🏆 Open the Album</a>
+      <p class="trust">Free. No transactions, no signatures. We will never ask for your seed phrase.</p>
+    </div>
+  </section>
 
+  <section class="artist" id="artist">
+    <div class="wrap">
+      <div class="founder">
+        <img src="images/founder.jpg" alt="SilviaCat, the artist" width="360" height="360" loading="lazy" />
+        <div>
+          <h2>The artist</h2>
+          <p><b>SilviaCat</b> is a painter with an Accademia di Belle Arti degree. She teaches art in Milan's public schools and has been making NFTs since 2023. Yes, she draws the sheep too.</p>
+          <a href="https://silviacat.kred/" target="_blank" rel="noopener noreferrer"><b>Full artist profile →</b></a>
+        </div>
+      </div>
+      <div class="btns">
+        <a class="btn" href="https://x.com/metamusex" target="_blank" rel="noopener noreferrer">𝕏 Follow on X</a>
+        <a class="btn" href="https://discord.gg/metamusex-nft-club-1140231012207575132" target="_blank" rel="noopener noreferrer">💬 Join Discord</a>
+        <a class="btn" href="https://opensea.io/Metamusex/created?addresses=0xd7ac51b7647110064ff484b1e2961df4ad6c0d7b" target="_blank" rel="noopener noreferrer">🌊 All on OpenSea</a>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>The official home of Metamusex &amp; Dolly<br/>Created by SilviaCat · Not affiliated with OpenSea</footer>
+<a class="back-to-top" href="#top" aria-label="Back to top">↑</a>
+
+<script>
+// Numeri dei burn: una sola richiesta per visita, e solo quando la sezione sta per comparire.
+// Se OpenSea non risponde restano i numeri scritti nella pagina.
+(function () {
+  const START = 6000, box = document.getElementById("burn");
+  const show = (left) => {
+    document.getElementById("nLeft").textContent = left.toLocaleString("en-US");
+    document.getElementById("nBurned").textContent = (START - left).toLocaleString("en-US");
+  };
+  const load = async () => {
+    try {
+      let n = +sessionStorage.getItem("mmx_men_left");
+      if (!n) {
+        const j = await (await fetch("https://metamusex-proxy.metamusex.workers.dev/api/v2/collections/metamusex-men-official")).json();
+        n = +j.total_supply;
+      }
+      if (n > 0 && n <= START) { show(n); sessionStorage.setItem("mmx_men_left", n); }
+    } catch (e) {}
+  };
+  if (!("IntersectionObserver" in window)) return;
+  const io = new IntersectionObserver((en) => { if (en.some((x) => x.isIntersecting)) { io.disconnect(); load(); } }, { rootMargin: "300px" });
+  io.observe(box);
+})();
+</script>
 </body>
 </html>
