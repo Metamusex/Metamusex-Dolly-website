@@ -693,6 +693,107 @@
     #albumGrid .stamp { top: 13px; right: 13px; font-size: 10px; padding: 2px 6px; }
     .no-nft button { width: 100%; }
   }
+  /* ---------- 29/12/2026 (2) - pagine interne ---------- */
+  .album-head { padding: 24px; gap: 28px; min-height: 0; }
+  .album-head .header-banner { border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-hard); }
+  .hero { border-left: 0; padding: 0 10px 0 0; }
+  body.is-in .album-head { padding: 14px 24px; }
+  body.is-in .header-banner { width: 210px; border-right: 3px solid var(--ink); }
+  body.is-in .hero { padding: 0; }
+
+  .page-nav-buttons .nav-break { display: none; flex-basis: 100%; text-align: center; font: 700 12px 'Space Mono', monospace; padding-top: 4px; }
+  .page-nav-buttons:has(#menStudioBtn:not([style*="none"])) .nav-break { display: block; }
+  .page-nav-buttons #eventAdminBtn, .page-nav-buttons #menStudioBtn { background: var(--yellow); border-style: dashed; }
+
+  .trait-page { margin-top: 0; }
+  .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; min-height: 250px; border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-hard); padding: 0 36px 0 32px; margin-bottom: 32px; overflow: hidden;
+    background-image: radial-gradient(rgba(27,27,31,.16) 1.6px, transparent 1.6px) !important; background-size: 14px 14px !important; }
+  .page-head-txt { align-self: center; padding: 26px 0; max-width: 560px; }
+  .page-head h2 { font: 400 clamp(42px, 6vw, 72px)/.95 'Bangers', cursive; letter-spacing: .03em; margin: 0 0 10px; }
+  .page-head p { margin: 0; font-size: 18px; line-height: 1.45; }
+  .page-head .back-link { font-family: 'Work Sans', sans-serif; margin-bottom: 20px; padding: 6px 14px; }
+  .page-head-img { height: 236px; width: auto; max-width: 42%; object-fit: contain; object-position: bottom; flex: none; align-self: flex-end; display: block; }
+  .page-head .mini-bar { height: 14px; margin: 12px 0 0; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: #fff; max-width: 320px; }
+  .page-head .mini-bar i { display: block; height: 100%; background: var(--pink); }
+  .page-head-link { display: inline-block; margin-top: 14px; font-weight: 700; }
+  .page-head-frame { align-self: center; flex: none; width: 200px; height: 200px; margin: 22px 10px; border: 4px solid var(--ink); border-radius: 12px; overflow: hidden; background: #fff; box-shadow: var(--shadow-hard); transform: rotate(4deg); }
+  .page-head-frame .thumb { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .page-head-frame .thumb-fallback { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 70px; }
+
+  /* testi lunghi: carattere leggibile al posto di quello da macchina da scrivere */
+  .trait-page div.mono, .trait-page span.mono { font-family: 'Work Sans', sans-serif; line-height: 1.55; }
+  .trait-page .burn-addr { font-family: 'Space Mono', monospace; }
+  .back-link { font-family: 'Work Sans', sans-serif; }
+
+  /* blocchi apribili come schede */
+  .trait-block { background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-hard-sm); padding: 16px 18px; margin-bottom: 14px; }
+  .trait-block-header { align-items: center; margin-bottom: 0; }
+  .trait-block-title { font: 400 23px/1.1 'Bangers', cursive; letter-spacing: .03em; }
+  .trait-progress-bar { margin: 12px 0 0; }
+  .trait-block.expanded .trait-block-content { margin-top: 14px; }
+  .trait-block:hover { background: #FFF6DC; }
+  .trait-chip { background: var(--paper); }
+  .trait-block .guide-card, .trait-block .panel { box-shadow: none; }
+
+  /* numeri del profilo */
+  .stat-cards { gap: 16px; }
+  .stat-card { box-shadow: var(--shadow-hard); padding: 20px 10px; }
+  .stat-value { font-size: 52px; color: var(--ink); }
+  .stat-label { font: 700 13px 'Work Sans', sans-serif; }
+  .stat-card:nth-child(1) { background: var(--yellow); } .stat-card:nth-child(2) { background: #7FB2FF; } .stat-card:nth-child(3) { background: #FF9EC4; } .stat-card:nth-child(4) { background: #9BE08A; }
+
+  /* pezzi */
+  .owned-items-grid, .airdrop-grid { grid-template-columns: repeat(auto-fill, minmax(165px, 1fr)); gap: 18px; }
+  .owned-item-card, .airdrop-item-card { background: #fff; box-shadow: var(--shadow-hard); transition: transform .08s; }
+  .owned-item-card:hover, .airdrop-item-card:hover { transform: translate(-3px, -3px) rotate(-.8deg); }
+
+  /* tabelle e podio */
+  .table-scroll { overflow-x: auto; padding: 0 5px 6px 0; }
+  .leaderboard-table { background: #fff; border-collapse: separate; border-spacing: 0; box-shadow: var(--shadow-hard); }
+  .leaderboard-table th { background: var(--ink); color: var(--paper); font: 700 13px 'Work Sans', sans-serif; text-transform: none; letter-spacing: 0; }
+  .leaderboard-table tbody tr:nth-child(even):not(.leaderboard-row-you) td { background: #FFF8EA; }
+  .leaderboard-table tr.leaderboard-row-you td { background: var(--yellow); font-weight: 700; }
+  .podium { display: flex; justify-content: center; align-items: flex-end; gap: 14px; margin: 8px auto 0; max-width: 620px; }
+  .podium-step { flex: 1; min-width: 0; text-align: center; }
+  .podium-step > img, .podium-step > span { width: 70px !important; height: 70px !important; font-size: 36px !important; margin: 0 auto; border-width: 3px !important; background: #fff !important; }
+  .podium-name { font-weight: 700; margin: 8px 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .podium-block { border: 3px solid var(--ink); border-bottom: 0; border-radius: 12px 12px 0 0; padding-top: 12px; }
+  .podium-block b { display: block; font: 400 54px/1 'Bangers', cursive; }
+  .podium-block span { font-weight: 700; }
+  .p1 .podium-block { background: var(--yellow); height: 170px; } .p2 .podium-block { background: #D9D5CB; height: 130px; } .p3 .podium-block { background: #E9A265; height: 104px; }
+  .podium-cap { border-top: 3px solid var(--ink); text-align: center; font-weight: 600; padding: 10px 0; margin-bottom: 22px; }
+
+  .badge-row { padding: 26px 16px 28px; }
+  #dollyGameLeaderboardBox { padding: 16px 18px; }
+  .airdrop-grid > .mono { grid-column: 1 / -1; }
+  .badge:not(.locked) .medal { box-shadow: var(--shadow-hard); }
+  .badge:not(.locked):hover .medal { transform: rotate(-8deg) scale(1.08); }
+  .badge .medal { transition: transform .12s; }
+
+  @media (max-width: 1000px) {
+    .album-head { padding: 0; gap: 0; }
+    .album-head .header-banner { border: 0; border-bottom: 3px solid var(--ink); border-radius: 0; box-shadow: none; }
+    .hero { padding: 26px 20px 30px; }
+    body.is-in .album-head { padding: 0; }
+    body.is-in .hero { padding: 12px 20px; }
+  }
+  @media (max-width: 560px) {
+    .page-nav-buttons .nav-break { grid-column: 1 / -1; }
+    .page-head { padding: 0 0 0 16px; gap: 6px; min-height: 0; margin-bottom: 24px; }
+    .page-head-txt { padding: 16px 0 18px; }
+    .page-head h2 { font-size: 36px; }
+    .page-head p { font-size: 15px; }
+    .page-head-img { height: 170px; max-width: 40%; }
+    .page-head-frame { width: 104px; height: 104px; margin: 14px 18px 14px 0; border-width: 3px; }
+    .owned-items-grid, .airdrop-grid { grid-template-columns: 1fr 1fr; gap: 12px; }
+    .trait-block-title { font-size: 20px; }
+    .stat-cards { grid-template-columns: 1fr 1fr; }
+    .stat-value { font-size: 42px; }
+    .podium-block b { font-size: 42px; }
+    .podium-name { font-size: 14px; }
+    .trait-page > .leaderboard-table { display: block; overflow-x: auto; }
+    .leaderboard-table th, .leaderboard-table td { padding: 9px 10px; font-size: 14px; }
+  }
   @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
@@ -791,10 +892,6 @@
       <button type="button" class="secondary" onclick="window.open('galleries.html' + (currentAddress ? '?w=' + currentAddress : ''), '_blank');">🏛️ 3D Galleries</button>
       <!-- 17/12/2026 - Men-agente: i Men evoluti parlano (talk.html). Finché TALK_PUBLIC è false lo vede solo il founder (prova); poi tutti -->
       <button type="button" id="talkMenBtn" class="secondary" style="display:none;" onclick="window.open('talk.html', '_blank');">🗣️ Talk to your Men</button>
-      <!-- 28/09/2026 - pagina di gestione della mostra d'artista: visibile SOLO col wallet del founder (vedi updatePreviewNavVisibility) -->
-      <button type="button" id="eventAdminBtn" class="secondary" style="display:none;" onclick="window.open('event-admin.html', '_blank');">🎉 Manage exhibition</button>
-      <!-- 28/12/2026 - Studio dei Men (storie, gossip, diario, segreti): visibile SOLO col wallet del founder -->
-      <button type="button" id="menStudioBtn" class="secondary" style="display:none;" onclick="window.open('men-studio.html', '_blank');">🛠️ Men Studio</button>
       <!-- 18/11/2026 - "Create Your Custom" spento (vedi RELAX_PAGE_ENABLED); al suo posto l'Evolution Lab -->
       <button type="button" id="relaxGalleryBtn" class="secondary" style="display:none;">🎨 Create Your Custom</button>
       <button type="button" id="evoLabBtn" class="secondary" style="display:none;">🔥 Burn &amp; Evolve</button>
@@ -817,6 +914,12 @@
            updatePreviewNavVisibility() più sotto) - founder sempre,
            chiunque altro solo dal 1° settembre 2026 (lancio). -->
       <button type="button" id="fase6Btn" class="secondary" style="display:none;">💰 Points & Rewards</button>
+      <!-- 29/12/2026 - pagine di gestione: sempre per ultime, visibili solo al founder -->
+      <span class="nav-break" aria-hidden="true">Artist only</span>
+      <!-- 28/09/2026 - pagina di gestione della mostra d'artista: visibile SOLO col wallet del founder (vedi updatePreviewNavVisibility) -->
+      <button type="button" id="eventAdminBtn" class="secondary" style="display:none;" onclick="window.open('event-admin.html', '_blank');">🎉 Manage exhibition</button>
+      <!-- 28/12/2026 - Studio dei Men (storie, gossip, diario, segreti): visibile SOLO col wallet del founder -->
+      <button type="button" id="menStudioBtn" class="secondary" style="display:none;" onclick="window.open('men-studio.html', '_blank');">🛠️ Men Studio</button>
     </div>
 
     <div id="mainView">
@@ -4427,6 +4530,24 @@ function groupCoverHtml(group, items) {
     ? `<div class="cover"><img src="images/home/${GROUP_COVERS[group.key]}.webp" alt="" loading="lazy" /></div>`
     : `<div class="cover"><div class="thumb-fallback">${group.icon}</div></div>`;
 }
+// 29/12/2026 - apertura colorata delle pagine interne (personaggi in images/album/)
+const PAGE_HEADS = {
+  guide:       { title: "The Guide",         sub: "Badges, ranks and rules, explained by a man with a lightbulb in his mouth.", color: "#FFC93C", img: "guide" },
+  profile:     { title: "Collector Profile", sub: "You, but in numbers. Way more flattering than a selfie.",                    color: "#FF3D7F", img: "profile" },
+  leaderboard: { title: "Leaderboard",       sub: "Friendly competition. Mostly.",                                             color: "#7FB2FF", img: "leaderboard" },
+  burn:        { title: "Burn & Evolve",     sub: "Fewer Men, better Men.",                                                    color: "#FF9F4A", img: "burn" },
+  airdrop:     { title: "Airdrop",           sub: "Free pieces for people who showed up. Were you there?",                     color: "#9BE08A", img: "airdrop" },
+  game:        { title: "Dolly's Adventure", sub: "27 levels, one sheep, zero patience for wolves.",                           color: "#B79CFF", img: "game" },
+};
+const GROUP_COLORS = { girls: "#FF9EC4", men: "#7FB2FF", summer: "#FFC93C", onefone: "#B79CFF", "3dbase": "#FF9F4A", farm: "#9BE08A", crazy: "#7FE3E0", dolly3d: "#FF9EC4", dollygenesis: "#B79CFF" };
+function pageHead(key) {
+  const h = PAGE_HEADS[key];
+  return `<div class="page-head" style="background:${h.color};"><div class="page-head-txt"><span class="back-link" onclick="hideTraitPages()">&larr; Back to album</span><h2>${escapeHtml(h.title)}</h2><p>${h.sub}</p></div><img class="page-head-img" src="images/album/${h.img}.webp" alt="" onerror="this.remove()" /></div>`;
+}
+function groupHead(group, items, data) {
+  const pct = data ? groupCompletionPct(data, group) : null;
+  return `<div class="page-head" style="background:${GROUP_COLORS[group.key] || "#FFC93C"};"><div class="page-head-txt"><span class="back-link" data-back="${group.key}">&larr; Back to album</span><h2>${escapeHtml(group.label)}</h2><p><b>${items.length} owned</b>${pct !== null ? ` · ${pct}% complete` : ""}</p>${pct !== null ? `<div class="mini-bar"><i style="width:${Math.min(100, pct)}%"></i></div>` : ""}<a class="page-head-link" href="${openSeaCollectionUrl(group.slug)}" target="_blank" rel="noopener noreferrer">View collection on OpenSea &rarr;</a></div><div class="page-head-frame">${itemThumbHtml(items[0], group.icon)}</div></div>`;
+}
 // Anteprima delle collezioni per chi non ha ancora fatto l'accesso
 (function () {
   const box = document.getElementById("previewGrid");
@@ -4689,9 +4810,8 @@ function renderGroupPages(byGroup, traitsMeta, badgeData) {
     page.className = "trait-page";
     page.id = `group-${group.key}`;
     page.innerHTML = `
-      <span class="back-link" data-back="${group.key}">&larr; Back to album</span>
-      <div class="section-title">${group.icon} ${group.label} — ${items.length} owned <div class="bar"></div></div>
-      <a class="collection-buy-link" href="${openSeaCollectionUrl(group.slug)}" target="_blank" rel="noopener noreferrer">View collection on OpenSea &rarr;</a>
+      ${groupHead(group, items, badgeData)}
+      <div class="section-title" style="margin-top:32px;">Your pieces <div class="bar"></div></div>
       <div class="owned-items-grid">${itemsHtml}</div>
       ${curatedHtml}
       ${autoHtml}
@@ -5217,8 +5337,7 @@ function buildStatsPageHtml(data) {
   const rankTitle = getCollectorRank(rankPct).title;
 
   return `
-    <span class="back-link" onclick="hideTraitPages()">&larr; Back to album</span>
-    <div class="section-title">Collector Profile <div class="bar"></div></div>
+    ${pageHead("profile")}
     <div class="panel profile-header">
       <div class="profile-avatar" id="profileAvatarBtn" title="Change avatar">${avatarHtml}</div>
       <div style="flex:1; min-width:200px;">
@@ -5678,7 +5797,7 @@ function initHolderCard(data) {
 function showStatsPage() {
   statsPage.innerHTML = lastBadgeData
     ? buildStatsPageHtml(lastBadgeData)
-    : `<span class="back-link" onclick="hideTraitPages()">&larr; Back to album</span><div class="section-title">Collector Profile <div class="bar"></div></div><div class="mono">Connect your wallet to see your stats.</div>`;
+    : `${pageHead("profile")}<div class="mono">Connect your wallet to see your stats.</div>`;
   mainView.style.display = "none";
   document.querySelectorAll(".trait-page").forEach((p) => p.classList.remove("active"));
   statsPage.classList.add("active");
@@ -6655,8 +6774,8 @@ let evoRenderSeq = 0;
 async function renderEvolutionLab() {
   const seq = ++evoRenderSeq;
   const stale = () => seq !== evoRenderSeq;
-  const back = `<span class="back-link" onclick="hideTraitPages()">&larr; Back to album</span>`;
-  const title = `<div class="section-title">🔥 Burn &amp; Evolve <div class="bar"></div></div>`;
+  const back = "";
+  const title = pageHead("burn");
   const isFounder = isFounderWallet(currentAddress);
   const tabBtn = (key, label) => `<button class="secondary ${evoState.tab === key ? "evo-tab-on" : ""}" onclick="evoState.tab='${key}';renderEvolutionLab()">${label}</button>`;
   const tabs = `<div class="evo-tabs">${tabBtn("rules", "📖 How it works")}${tabBtn("lab", "🔮 Evolve")}${tabBtn("burners", "🏆 Burners")}${tabBtn("past", "🏛️ Past seasons")}${isFounder ? tabBtn("admin", "🛠️ Claims (artist)") : ""}</div>`;
@@ -7128,24 +7247,24 @@ const LEADERBOARD_METRICS = [
 let leaderboardEntries = [];
 
 async function loadLeaderboardData() {
-  leaderboardPage.innerHTML = `<span class="back-link" onclick="hideTraitPages()">&larr; Back to album</span><div class="section-title">Leaderboard <div class="bar"></div></div><div class="mono">Loading leaderboard...</div>`;
+  leaderboardPage.innerHTML = `${pageHead("leaderboard")}<div class="mono">Loading leaderboard...</div>`;
 
   if (!LEADERBOARD_API_URL) {
-    leaderboardPage.innerHTML = `<span class="back-link" onclick="hideTraitPages()">&larr; Back to album</span><div class="section-title">Leaderboard <div class="bar"></div></div><div class="mono">Leaderboard not configured yet — set LEADERBOARD_API_URL to your Google Apps Script Web App URL (see apps-script.gs).</div>`;
+    leaderboardPage.innerHTML = `${pageHead("leaderboard")}<div class="mono">Leaderboard not configured yet — set LEADERBOARD_API_URL to your Google Apps Script Web App URL (see apps-script.gs).</div>`;
     leaderboardEntries = [];
     return;
   }
 
   const entries = await fetchLeaderboardEntries();
   if (entries === null) {
-    leaderboardPage.innerHTML = `<span class="back-link" onclick="hideTraitPages()">&larr; Back to album</span><div class="section-title">Leaderboard <div class="bar"></div></div><div class="mono">Couldn't load the leaderboard right now — please try again later.</div>`;
+    leaderboardPage.innerHTML = `${pageHead("leaderboard")}<div class="mono">Couldn't load the leaderboard right now — please try again later.</div>`;
     leaderboardEntries = [];
     return;
   }
 
   leaderboardEntries = entries;
   if (leaderboardEntries.length === 0) {
-    leaderboardPage.innerHTML = `<span class="back-link" onclick="hideTraitPages()">&larr; Back to album</span><div class="section-title">Leaderboard <div class="bar"></div></div><div class="mono">No wallets registered yet — the leaderboard fills up as people connect to the album.</div>`;
+    leaderboardPage.innerHTML = `${pageHead("leaderboard")}<div class="mono">No wallets registered yet — the leaderboard fills up as people connect to the album.</div>`;
     return;
   }
   renderLeaderboardPage("totalBadges");
@@ -7203,11 +7322,18 @@ function renderLeaderboardPage(sortKey) {
     return `<tr class="${rowClass}"><td>${rankLabel}</td><td>${walletCell}</td><td class="mono">${e.totalBadges}</td><td class="mono">${e.totalItems}</td><td class="mono">${e.collectionsOwned}/${ALBUM_GROUPS.length}</td><td class="mono">${e.collectionsCompleted}</td><td class="mono">${e.albumPct}%</td><td>${getCollectorRank(e.albumPct).title}</td>${RELAX_ANY_ENABLED ? `<td>${restingCell}</td>` : ""}</tr>`;
   }).join("");
 
+  const metric = LEADERBOARD_METRICS.find((m) => m.key === sortKey);
+  const podium = sorted.length < 3 ? "" : `<div class="podium">${[1, 0, 2].map((i) => {
+    const e = sorted[i], raw = e.username || OS_NAME_CACHE.get(e.address) || "";
+    const name = raw && !containsBlockedWord(raw) ? escapeHtml(raw) : shortAddress(e.address);
+    return `<div class="podium-step p${i + 1}">${leaderboardAvatarHtml(e)}<div class="podium-name">${name}</div><div class="podium-block"><b>${i + 1}</b><span>${e[sortKey]}${sortKey === "albumPct" ? "%" : ""}</span></div></div>`;
+  }).join("")}</div><div class="podium-cap">Top 3 by ${escapeHtml(metric ? metric.label : "")}</div>`;
+
   leaderboardPage.innerHTML = `
-    <span class="back-link" onclick="hideTraitPages()">&larr; Back to album</span>
-    <div class="section-title">Leaderboard <div class="bar"></div></div>
+    ${pageHead("leaderboard")}
+    ${podium}
     <div class="mono" style="margin-bottom:14px; color:var(--ink);">${leaderboardEntries.length} registered wallet${leaderboardEntries.length === 1 ? "" : "s"} (users who've connected to the album, not every on-chain holder). Sorted by: <select id="leaderboardSort" class="mono">${options}</select></div>
-    <table class="leaderboard-table"><thead><tr><th></th><th>Collector</th><th>Badges</th><th>NFTs</th><th>Collections</th><th>Completed</th><th>Rank %</th><th>Collector Rank</th>${RELAX_ANY_ENABLED ? "<th>Resting</th>" : ""}</tr></thead><tbody>${rows}</tbody></table>
+    <div class="table-scroll"><table class="leaderboard-table"><thead><tr><th></th><th>Collector</th><th>Badges</th><th>NFTs</th><th>Collections</th><th>Completed</th><th>Rank %</th><th>Collector Rank</th>${RELAX_ANY_ENABLED ? "<th>Resting</th>" : ""}</tr></thead><tbody>${rows}</tbody></table></div>
     <span class="back-link bottom" onclick="hideTraitPages()">&larr; Back to album</span>
   `;
   document.getElementById("leaderboardSort").addEventListener("change", (e) => renderLeaderboardPage(e.target.value));
@@ -7472,8 +7598,7 @@ function showRelaxGalleryPage() {
 
 function showBadgeGuidePage() {
   badgeGuidePage.innerHTML = `
-    <span class="back-link" onclick="hideTraitPages()">&larr; Back to album</span>
-    <div class="section-title">Guide <div class="bar"></div></div>
+    ${pageHead("guide")}
     <div class="trait-block">
       <div class="trait-block-header"><span class="trait-block-title">How do I reach 100% Collector Rank?</span><span class="trait-block-pct mono">Tap to expand <span class="trait-block-chevron">▾</span></span></div>
       <div class="trait-block-content">${buildCollectorRankGuideHtml()}</div>
@@ -7682,8 +7807,7 @@ function renderDollyGamePage() {
           style="width:100%; aspect-ratio:960/540; border:0; display:block; background:#87CEEB;"></iframe>
       </div>`;
   dollyGamePage.innerHTML = `
-    <span class="back-link" onclick="hideTraitPages()">&larr; Back to album</span>
-    <div class="section-title">🎮 Dolly's Adventure <div class="bar"></div></div>
+    ${pageHead("game")}
 
     <div class="trait-block expanded" style="margin-bottom:16px;">
       <div class="trait-block-header"><span class="trait-block-title">📖 How to play</span><span class="trait-block-pct mono">Tap to collapse <span class="trait-block-chevron">▾</span></span></div>
@@ -8205,7 +8329,7 @@ function showAirdropPage() {
 }
 
 async function loadAirdropData() {
-  airdropPage.innerHTML = `<span class="back-link" onclick="hideTraitPages()">&larr; Back to album</span><div class="section-title">Airdrop <div class="bar"></div></div><div class="mono">Loading airdrop collections...</div>`;
+  airdropPage.innerHTML = `${pageHead("airdrop")}<div class="mono">Loading airdrop collections...</div>`;
 
   const myAddress = currentAddress ? currentAddress.toLowerCase() : null;
   const sectionsHtml = [];
@@ -8251,8 +8375,7 @@ async function loadAirdropData() {
   }
 
   airdropPage.innerHTML = `
-    <span class="back-link" onclick="hideTraitPages()">&larr; Back to album</span>
-    <div class="section-title">Airdrop <div class="bar"></div></div>
+    ${pageHead("airdrop")}
     <div class="panel" style="padding:18px 20px; margin-bottom:8px;">
       <div style="font-weight:700; margin-bottom:8px;">About the Airdrop Collections</div>
       <div style="font-size:15px; line-height:1.5;">The NFTs featured in this section were distributed free of charge to the MetaMuseX community. They were either sent as airdrops or earned through community games, contests, special events, and giveaways. These collections were created to reward and thank supporters for their participation and continued engagement.</div>
