@@ -562,6 +562,138 @@
   .header-banner img {
     display: block; width: 100%; height: 100%; object-fit: cover; object-position: center top;
   }
+  /* ==========================================================
+     29/12/2026 - RESTYLING (stessa grafica della nuova home).
+     Tutto in questo blocco: per tornare alla grafica di prima basta toglierlo.
+  ========================================================== */
+  html { scroll-padding-top: 70px; }
+  body { background-image: radial-gradient(rgba(27,27,31,.13) 1.3px, transparent 1.3px); background-size: 16px 16px; font-size: 16px; line-height: 1.5; }
+  .wrap { max-width: 1120px; padding: 28px 20px 90px; }
+  .panel { background: #fff; }
+  button { box-shadow: var(--shadow-hard); }
+  button:active { box-shadow: none; }
+  button:disabled { box-shadow: var(--shadow-hard-sm); }
+  a:focus-visible, button:focus-visible { outline: 4px solid var(--blue); outline-offset: 3px; }
+
+  .topbar { position: sticky; top: 0; z-index: 60; background: var(--paper); border-bottom: 3px solid var(--ink); }
+  .topbar div { max-width: 1120px; margin: 0 auto; padding: 0 20px; min-height: 56px; display: flex; align-items: center; gap: 22px; }
+  .topbar a { text-decoration: none; font-weight: 700; font-size: 15px; white-space: nowrap; }
+  .topbar a:hover { text-decoration: underline; text-decoration-thickness: 3px; text-underline-offset: 4px; }
+  .topbar .logo { font-family: 'Bangers', cursive; font-weight: 400; font-size: 23px; letter-spacing: .03em; margin-right: auto; }
+  .topbar .home { background: var(--yellow); border: 2px solid var(--ink); border-radius: 999px; padding: 5px 14px; }
+
+  /* Apertura: banner intero a sinistra, accesso a destra */
+  .album-head { display: grid; grid-template-columns: 62% 1fr; min-height: 31vw; background: var(--pink); border-bottom: 3px solid var(--ink); }
+  .header-banner { grid-column: 1; align-self: center; border-bottom: 0; }
+  .hero { grid-column: 2; background: var(--pink); border: 0; border-left: 3px solid var(--ink); clip-path: none; text-align: left; padding: 14px clamp(18px, 2.2vw, 52px); display: flex; flex-direction: column; justify-content: center; }
+  .hero h1 { font-size: clamp(42px, 4.5vw, 88px); line-height: .92; color: var(--paper); text-shadow: 3px 3px 0 var(--ink); margin: 0 0 12px; }
+  .hero h1 .when-in { display: none; }
+  .hero p { color: var(--ink); text-shadow: none; margin: 0 0 18px; font-size: clamp(16px, 1.2vw, 20px); max-width: 480px; }
+  .hero .connect-options { justify-content: flex-start; gap: 12px; }
+  .hero button { padding: 9px 16px; font-size: 15px; }
+  .hero #connectBtn { background: var(--yellow); }
+  .hero .login-trust { font-family: 'Work Sans', sans-serif; font-size: 14px; line-height: 1.45; font-weight: 600; margin: 14px 0 0; opacity: 1; }
+  .hero .wallet-trust { margin: 10px 0 0; width: 100%; box-shadow: none; }
+  .hero .wallet-trust summary { padding: 7px 14px; }
+  .wallet-trust summary { font-family: 'Work Sans', sans-serif; }
+
+  /* Dopo l'accesso: intestazione piccola, si arriva subito all'album */
+  body.is-in .album-head { grid-template-columns: auto 1fr; min-height: 0; align-items: center; }
+  body.is-in .header-banner { width: 300px; border-right: 3px solid var(--ink); }
+  body.is-in .hero { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-start; gap: 10px 18px; border-left: 0; padding: 14px 24px; }
+  body.is-in .hero h1 { font-size: clamp(30px, 3.6vw, 50px); margin: 0 auto 0 0; }
+  body.is-in .hero h1 .when-in { display: inline; }
+  body.is-in .hero h1 .when-out, body.is-in .hero > p, body.is-in .hero .wallet-trust, body.is-in #connectMobileBtn { display: none; }
+  body.is-in .hero #walletChip { order: 2; }
+  body.is-in .hero .connect-options { order: 3; }
+  body.is-in .wallet-chip { margin-top: 0; }
+  body.is-in .hero #connectBtn { background: var(--paper); padding: 7px 16px; font-size: 14px; box-shadow: var(--shadow-hard-sm); }
+  .os-chip-note { color: var(--ink); }
+
+  /* Menu */
+  .page-nav-buttons { position: sticky; top: 59px; z-index: 50; margin: -28px 0 30px; padding: 12px 0; gap: 6px; }
+  .page-nav-buttons::before { content: ""; position: absolute; z-index: -1; top: 0; bottom: 0; left: 50%; width: 100vw; margin-left: -50vw; background: var(--paper); border-bottom: 3px solid var(--ink); }
+  body { overflow-x: clip; }
+  .page-nav-buttons button { padding: 7px 10px; font-size: 14px; border-width: 2px; white-space: nowrap; box-shadow: none; background: #fff; }
+  .page-nav-buttons button:hover { background: var(--panel); transform: none; }
+  .page-nav-buttons button[aria-current="page"] { background: var(--ink); color: var(--paper); }
+
+  /* Titoli */
+  .section-title { font-size: clamp(32px, 4vw, 44px); line-height: 1; color: var(--ink); text-shadow: none; background: none; border: 0; border-radius: 0; clip-path: none; padding: 0; margin: 48px 0 20px; gap: 16px; }
+  .section-title .bar { display: block; flex: 1; height: 3px; background: var(--ink); }
+  .panel-accent-top::before { background: var(--pink); }
+
+  /* Rango */
+  #mainView .progress-section { display: grid; grid-template-columns: 150px 1fr; column-gap: 26px; align-items: center; text-align: left; padding: 24px 28px; background: var(--yellow); }
+  #mainView .progress-section > * { grid-column: 2; justify-self: start; }
+  #mainView .progress-percent { grid-column: 1; grid-row: 1 / span 9; justify-self: center; width: 136px; height: 136px; line-height: 128px; font-size: 56px; text-align: center; background: var(--pink); color: var(--paper); text-shadow: 2px 2px 0 var(--ink); }
+  #mainView .progress-label { grid-row: 1; margin: 0; }
+  #mainView #collectorRankTitle { grid-row: 2; font-size: clamp(30px, 4vw, 44px) !important; line-height: 1; color: var(--ink) !important; text-shadow: none !important; margin: 2px 0 10px !important; }
+  #mainView .ticket-strip { grid-row: 3; width: 100%; max-width: none; margin: 0 0 12px; background: #fff; }
+  #mainView .curator-narrative { max-width: 640px; margin: 6px 0 8px; text-align: left; font-family: 'Work Sans', sans-serif; font-style: normal; font-size: 16px; color: var(--ink); }
+
+  /* Collezioni: con i disegni veri */
+  #albumGrid, #previewGrid { grid-template-columns: repeat(3, 1fr); gap: 20px; }
+  #albumGrid .card, #previewGrid .card { background: #fff; padding: 12px 12px 14px; box-shadow: var(--shadow-hard); color: var(--ink); }
+  .card .cover { aspect-ratio: 4 / 3; border: 3px solid var(--ink); border-radius: 10px; overflow: hidden; background: var(--panel); margin-bottom: 12px; }
+  .card .cover img, .card .cover video { width: 100%; height: 100%; object-fit: cover; object-position: center 15%; display: block; }
+  .card .cover .thumb-fallback { height: 100%; display: flex; align-items: center; justify-content: center; font-size: 60px; }
+  #albumGrid .name, #previewGrid .name { font: 400 26px/1.05 'Bangers', cursive; letter-spacing: .03em; }
+  #albumGrid .count, #previewGrid .count { font: 400 15px/1.4 'Work Sans', sans-serif; }
+  #albumGrid .stamp { top: 18px; right: 18px; transform: rotate(5deg); background: var(--yellow); color: var(--ink); border: 2px solid var(--ink); border-radius: 6px; padding: 3px 10px; opacity: 1; }
+  .card .mini-bar { height: 10px; margin-top: 10px; border: 2px solid var(--ink); border-radius: 999px; overflow: hidden; background: var(--panel); }
+  .card .mini-bar i { display: block; height: 100%; background: var(--pink); }
+  #albumGrid .card.missing { filter: none; opacity: 1; background: var(--panel); box-shadow: none; border-style: dashed; }
+  #albumGrid .card.missing .cover { filter: grayscale(1); opacity: .5; }
+  #albumGrid .card.missing:hover .cover { filter: none; opacity: 1; }
+
+  /* Prima dell'accesso */
+  .empty-state#emptyState { text-align: left; padding: 0; font: inherit; }
+  .inside { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; }
+  .inside div { background: #fff; border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-hard); padding: 18px; }
+  .inside span { font-size: 34px; line-height: 1; }
+  .inside h3 { font: 400 25px/1.05 'Bangers', cursive; letter-spacing: .03em; margin: 8px 0 6px; }
+  .no-nft { display: flex; flex-wrap: wrap; gap: 14px 24px; align-items: center; margin-top: 44px; background: #7FB2FF; border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-hard); padding: 22px 24px; }
+  .no-nft p { margin: 0 auto 0 0; font-size: 17px; max-width: 520px; }
+  .no-nft b { font: 400 30px/1 'Bangers', cursive; letter-spacing: .03em; display: block; margin-bottom: 6px; }
+
+  footer { border-top: 3px solid var(--ink); background: var(--paper); }
+
+  @media (max-width: 1000px) {
+    .album-head { grid-template-columns: 1fr; min-height: 0; }
+    .header-banner, .hero { grid-column: 1; }
+    .header-banner { border-bottom: 3px solid var(--ink); }
+    .hero { border-left: 0; padding: 26px 20px 30px; }
+    body.is-in .album-head { grid-template-columns: 1fr; }
+    body.is-in .header-banner { display: none !important; }
+    body.is-in .hero { padding: 12px 20px; }
+    .inside, #albumGrid, #previewGrid { grid-template-columns: 1fr 1fr; }
+    .page-nav-buttons { position: relative; top: 0; z-index: 1; }
+  }
+  @media (max-width: 560px) {
+    .topbar div { padding: 0 14px; gap: 14px; }
+    .topbar .logo { font-size: 19px; }
+    .topbar .hide { display: none; }
+    .hero .connect-options { flex-direction: column; align-items: stretch; width: 100%; }
+    body.is-in .hero .connect-options { width: auto; }
+    body.is-in .hero h1 { width: 100%; }
+    .page-nav-buttons { display: grid; grid-template-columns: 1fr 1fr; }
+    .page-nav-buttons button { padding: 10px 6px; }
+    #mainView .progress-section { grid-template-columns: 1fr; padding: 20px 18px; }
+    #mainView .progress-section > * { grid-column: 1; grid-row: auto !important; }
+    #mainView .progress-percent { width: 104px; height: 104px; line-height: 97px; font-size: 44px; justify-self: start; margin-bottom: 12px; order: -3; }
+    #mainView .progress-label { order: -2; }
+    #mainView #collectorRankTitle { order: -1; }
+    #previewGrid .count { font-size: 14px; white-space: nowrap; letter-spacing: -.02em; }
+    .hero button { padding: 12px 16px; font-size: 16px; }
+    .inside, #albumGrid, #previewGrid { gap: 12px; }
+    .inside div { padding: 14px; }
+    #albumGrid .card, #previewGrid .card { padding: 9px 9px 12px; }
+    #albumGrid .name, #previewGrid .name, .inside h3 { font-size: 22px; }
+    #albumGrid .stamp { top: 13px; right: 13px; font-size: 10px; padding: 2px 6px; }
+    .no-nft button { width: 100%; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 </style>
 </head>
 <body>
@@ -584,20 +716,28 @@
   })();
 </script>
 
+<nav class="topbar" aria-label="Site"><div>
+  <a class="logo" href="index.html">METAMUSEX &amp; DOLLY</a>
+  <a class="hide" href="index.html#men">Meet</a>
+  <a class="hide" href="index.html#collections">Collect</a>
+  <a class="hide" href="index.html#play">Play</a>
+  <a class="home" href="index.html">🏠 Home</a>
+</div></nav>
+
+<div class="album-head">
 <div id="headerBanner" class="header-banner" style="display:none;">
   <img id="headerBannerImg" alt="MetaMuseX banner" />
 </div>
 
-<div class="hero panel" style="border-radius: var(--radius) var(--radius) 0 0;">
-  <span class="eyebrow">Collector Edition</span>
-  <h1 class="display">METAMUSEX/DOLLY<br/>COLLECTOR ALBUM</h1>
-  <p>Connect your wallet to see which MetaMuseX families you've already collected — and which ones you still need to complete the album.</p>
+<div class="hero">
+  <h1 class="display"><span class="when-out">The Collector<br/>Album</span><span class="when-in">Your Collector Album</span></h1>
+  <p>Every piece you own, every piece you're missing, and a few bragging rights.</p>
   <div class="connect-options">
     <button id="connectBtn">Connect Wallet</button>
     <button id="connectMobileBtn" class="secondary">📱 Connect via Mobile</button>
     <button id="openseaLoginBtn" class="secondary">🌊 Sign in with OpenSea — no wallet</button>
   </div>
-  <p class="login-trust mono">Free · no transaction · no signature. We will never DM you first and we will never ask for your seed phrase or private key.</p>
+  <p class="login-trust mono">Free. No transactions, no signatures. We will never ask for your seed phrase.</p>
   <details class="wallet-trust">
     <summary>🔒 Why connect a wallet?</summary>
     <div class="wallet-trust-body">
@@ -606,19 +746,30 @@
         <li>We only check which MetaMuseX NFTs your address <strong>publicly</strong> holds, via the OpenSea API.</li>
         <li>Your keys and funds are never touched — we can't move or access anything.</li>
         <li>Disconnect anytime with one click, no lingering permissions.</li>
+        <li>We will <strong>never DM you first</strong> and never ask for your seed phrase or private key.</li>
         <li><strong>Prefer not to connect a wallet?</strong> Use "Sign in with OpenSea": you just paste a short code in your OpenSea bio. Note: this way only the <strong>main wallet</strong> of your OpenSea account is loaded.</li>
       </ul>
     </div>
   </details>
   <div id="walletChip"></div>
 </div>
+</div>
 
 <div class="wrap">
 
   <div id="emptyState" class="empty-state">
-    No wallet connected. Click <strong>Connect Wallet</strong> to see your album.
-    <div style="margin-top:14px;">
-      <button type="button" class="secondary hw-play-btn" onclick="window.open('dolly-game.html?maxLevel=1', '_blank');">🎮 Play Dolly's Adventure — level 1 is free</button>
+    <div class="section-title" style="margin-top:16px;">What's inside <div class="bar"></div></div>
+    <div class="inside">
+      <div><span>💎</span><h3>Your rarest pieces</h3>Find out which one to show off first.</div>
+      <div><span>🏅</span><h3>Badges</h3>Some are easy, some are secret, some are just rude.</div>
+      <div><span>🪪</span><h3>Holder Card</h3>Your collection on one card, ready to post.</div>
+      <div><span>🏛️</span><h3>3D gallery</h3>Hang your pieces and invite people in.</div>
+    </div>
+    <div class="section-title">Nine spots to fill <div class="bar"></div></div>
+    <div class="grid" id="previewGrid"></div>
+    <div class="no-nft">
+      <p><b>Nothing to show yet?</b>Pick your first piece above, or warm up with Dolly: level 1 is free, no wallet needed.</p>
+      <button type="button" class="secondary hw-play-btn" onclick="window.open('dolly-game.html?maxLevel=1', '_blank');">🎮 Play Dolly's Adventure</button>
     </div>
   </div>
 
@@ -669,7 +820,7 @@
     </div>
 
     <div id="mainView">
-      <div class="progress-section panel" style="margin-top: 0;">
+      <div class="progress-section panel">
         <div class="progress-label mono">Collector Rank</div>
         <div class="ticket-strip" id="ticketStrip"></div>
         <div class="progress-percent mono" id="progressPercent">0%</div>
@@ -679,7 +830,7 @@
         <div id="loyaltyChip"></div>
         <div style="margin-top: 10px;"><span class="mono" style="font-size: 13px; text-decoration: underline; cursor: pointer; color: var(--ink);" onclick="showBadgeGuidePage()">How is this calculated?</span></div>
       </div>
-      <div class="section-title">MetaMuseX Album <div class="bar"></div></div>
+      <div class="section-title">Your collections <div class="bar"></div></div>
       <div class="grid" id="albumGrid"></div>
 
       <div class="section-title">Badges <div class="bar"></div></div>
@@ -1591,7 +1742,7 @@ connectMobileBtn.addEventListener("click", connectWalletMobile);
 // Controllo silenzioso "ero già autorizzato?" — vedi tryAutoReconnect() più
 // sotto per i dettagli su perché è sicuro (nessun popup, nessun nuovo
 // permesso, solo lettura di autorizzazioni già concesse in passato).
-tryAutoReconnect();
+setTimeout(tryAutoReconnect, 0);
 statsBtn.addEventListener("click", showStatsPage);
 // ==========================================================
 // 16/11/2026 - ACCESSO CON OPENSEA (senza wallet)
@@ -1869,6 +2020,7 @@ async function onWalletConnected(address, silent) {
   try { localStorage.setItem("mmx_wallet_address", String(address).toLowerCase()); } catch (e) {}
   walletChip.innerHTML = `<div class="wallet-chip"><span class="dot"></span>${shortAddress(currentAddress)}</div>`;
   connectBtn.textContent = "Disconnect";
+  document.body.classList.add("is-in"); // intestazione compatta dopo l'accesso
   { const ob = document.getElementById("openseaLoginBtn"); if (ob) ob.style.display = "none"; }
   const isFirstEverConnect = recordFirstConnect(address);
   if (typeof gtag === "function") {
@@ -1896,6 +2048,7 @@ function resetWalletUI() {
   try { localStorage.removeItem("mmx_wallet_address"); } catch (e) {}
   connectBtn.disabled = false;
   connectBtn.textContent = "Connect Wallet";
+  document.body.classList.remove("is-in");
   walletChip.innerHTML = "";
   { const ob = document.getElementById("openseaLoginBtn"); if (ob) ob.style.display = ""; }
   emptyState.style.display = "";
@@ -4263,16 +4416,47 @@ function hideBadgeUnlockPopup() {
   document.getElementById("badgeUnlockOverlay").style.display = "none";
 }
 
+// 29/12/2026 - copertine leggere delle collezioni (già sul sito per la home), usate per quelle che non si possiedono
+const GROUP_COVERS = {
+  girls: "girls-1", men: "men-4", summer: "summer-vibes-3", onefone: "onefone-2", "3dbase": "metamusex-3d-1",
+  farm: "dolly-farm-4", crazy: "crazy-dolly-4", dolly3d: "dolly3d-1", dollygenesis: "dollygenesis-1",
+};
+function groupCoverHtml(group, items) {
+  if (items && items.length) return `<div class="cover">${itemThumbHtml(items[0], group.icon)}</div>`;
+  return GROUP_COVERS[group.key]
+    ? `<div class="cover"><img src="images/home/${GROUP_COVERS[group.key]}.webp" alt="" loading="lazy" /></div>`
+    : `<div class="cover"><div class="thumb-fallback">${group.icon}</div></div>`;
+}
+// Anteprima delle collezioni per chi non ha ancora fatto l'accesso
+(function () {
+  const box = document.getElementById("previewGrid");
+  if (box) box.innerHTML = ALBUM_GROUPS.map((g) => `<a class="card" href="${openSeaCollectionUrl(g.slug)}" target="_blank" rel="noopener noreferrer">${groupCoverHtml(g)}<div class="name">${g.label}</div><div class="count">See it on OpenSea →</div></a>`).join("");
+})();
+// Menu: evidenzia la pagina aperta (guarda quale pagina è attiva, senza toccare le funzioni che le aprono)
+(function () {
+  const map = { statsPage: "statsBtn", leaderboardPage: "leaderboardBtn", badgeGuidePage: "badgeGuideBtn", relaxGalleryPage: "relaxGalleryBtn", evoLabPage: "evoLabBtn", airdropPage: "airdropBtn", dollyGamePage: "dollyGameBtn", fase6Page: "fase6Btn" };
+  const mark = () => {
+    const open = Object.keys(map).find((id) => { const p = document.getElementById(id); return p && p.classList.contains("active"); });
+    const on = open ? map[open] : "albumBtn";
+    document.querySelectorAll("#pageNavButtons button").forEach((b) => { if (b.id === on) b.setAttribute("aria-current", "page"); else b.removeAttribute("aria-current"); });
+  };
+  const ob = new MutationObserver(mark);
+  Object.keys(map).forEach((id) => { const p = document.getElementById(id); if (p) ob.observe(p, { attributes: true, attributeFilter: ["class"] }); });
+  mark();
+})();
+
 function renderAlbumGrid(byGroup) {
   albumGrid.innerHTML = "";
   ALBUM_GROUPS.forEach((group) => {
     const items = byGroup[group.key] || [];
     const owned = items.length > 0;
+    const pct = owned && lastBadgeData ? groupCompletionPct(lastBadgeData, group) : null;
     const inner = `
       ${owned ? `<div class="stamp">COLLECTED</div>` : ""}
-      <div class="icon">${group.icon}</div>
+      ${groupCoverHtml(group, items)}
       <div class="name">${group.label}</div>
-      <div class="count">${owned ? items.length + " owned" : "not owned — tap to buy"}</div>
+      <div class="count">${owned ? items.length + " owned" + (pct !== null ? ` · ${pct}% complete` : "") : "Empty spot. Find one on OpenSea →"}</div>
+      ${pct !== null ? `<div class="mini-bar"><i style="width:${Math.min(100, pct)}%"></i></div>` : ""}
     `;
     if (owned) {
       const card = document.createElement("div");
