@@ -647,7 +647,7 @@ async function send(message, opening, opts) {
     if (out.galleryLink) el.insertAdjacentHTML("beforeend", `<div class="tools"><a target="_blank" rel="noopener" href="${esc(out.galleryLink)}">🏛️ Open your 3D Gallery</a></div>`);
     if (out.wallpaper) makeWallpaper(el, out.wallpaper);
     if (out.debug) el.insertAdjacentHTML("beforeend", `<div class="foot">⏱️ ${esc(out.debug)}${!out.audio && voice && voice.info ? " · " + esc(voice.info) : ""}</div>`);
-    if (opts.done && photo) wallOffer(el, photo, out.doodleTitle || "");
+    if (opts.done && photo) wallOffer(el, photo, out.doodleTitle || "", out.text || "");
     if (out.storySaved) el.insertAdjacentHTML("beforeend", `<div class="foot">📝 Sent to the artist for approval.</div>`);
     NO_REAL_VOICE = !(voice && voice.ok);
     // la domanda sui nomi si ripete alle prossime aperture finché i nomi non sono salvati (al massimo 3 volte, per non insistere)
@@ -755,7 +755,35 @@ function closeDoodle() { clearInterval(dTimer); dTimer = null; $("doodle").class
   };
 })();
 // 📌 dopo il commento: "lo vuoi sul Doodle Wall?" (solo se lo scegli; lo controlla l'artista prima di pubblicarlo)
-function wallOffer(el, photo, title) {
+// 📤 condividi il disegno: un'immagine 1200×675 con il disegno, il titolo e il commento di #5279, più il link alla challenge
+async function shareDoodle(photo, title, comment) {
+  const W = 1200, H = 675, cv = document.createElement("canvas"); cv.width = W; cv.height = H; const g = cv.getContext("2d");
+  g.fillStyle = "#7FB2FF"; g.fillRect(0, 0, W, H);
+  g.fillStyle = "rgba(27,27,31,.14)"; for (let y = 10; y < H; y += 22) for (let x = 10; x < W; x += 22) { g.beginPath(); g.arc(x, y, 2, 0, 7); g.fill(); }
+  const im = await new Promise((res) => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = photo.url; });
+  g.fillStyle = "#1B1B1F"; g.fillRect(58, 70, 540, 540); g.fillStyle = "#fff"; g.fillRect(48, 60, 540, 540);
+  if (im) g.drawImage(im, 58, 70, 520, 520);
+  g.fillStyle = "#FFC93C"; g.save(); g.translate(318, 58); g.rotate(-0.05); g.fillRect(-60, -14, 120, 28); g.restore();
+  const wrap = (txt, maxW, font) => { g.font = font; const w = String(txt).split(/\s+/), out = []; let c = ""; w.forEach((x) => { const t2 = c ? c + " " + x : x; if (g.measureText(t2).width > maxW && c) { out.push(c); c = x; } else c = t2; }); if (c) out.push(c); return out; };
+  g.fillStyle = "#1B1B1F"; g.font = "700 22px 'Work Sans', sans-serif"; g.fillText("🎨 DOODLE CHALLENGE", 640, 110);
+  let y = 175; wrap("“" + (title || "Untitled masterpiece") + "”", 520, "400 54px Bangers, 'Work Sans', sans-serif").slice(0, 3).forEach((l) => { g.fillText(l, 640, y); y += 58; });
+  const c = String(comment || "").replace(/\s+/g, " ").trim();
+  if (c) { y += 8; g.font = "italic 24px 'Work Sans', sans-serif"; wrap(c.length > 230 ? c.slice(0, 227) + "…" : c, 520, "italic 24px 'Work Sans', sans-serif").slice(0, 6).forEach((l) => { g.fillText(l, 640, y); y += 33; }); g.font = "700 20px 'Work Sans', sans-serif"; g.fillText("— #5279, the Artist's Proof", 640, y + 8); }
+  g.font = "700 22px 'Work Sans', sans-serif"; g.fillText("Your turn: one squiggle, 3 minutes. Free.", 640, 600);
+  g.font = "16px 'Space Mono', monospace"; g.fillText("metamusex.github.io/Metamusex-Dolly-website", 640, 630);
+  const blob = await new Promise((r) => cv.toBlob(r, "image/png")), link = `${SITE}/talk.html?t=5279&doodle=1`;
+  const text = `I got a surprise squiggle and 3 minutes. #5279 called it "${title || "a masterpiece"}" 🎨\n\nYour turn, it's free:`;
+  const file = new File([blob], "my-doodle.png", { type: "image/png" });
+  try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: text + " " + link }); return; } } catch (e) { if (e && e.name === "AbortError") return; }
+  // computer: scarica l'immagine e apre X con il testo pronto (l'immagine si allega a mano)
+  const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "my-doodle.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+  window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}`, "_blank", "noopener");
+}
+function wallOffer(el, photo, title, comment) {
+  const sh = document.createElement("div"); sh.className = "tools";
+  sh.innerHTML = `<button class="shareD" style="background:var(--yellow)">📤 Share my doodle</button><span class="foot" style="text-align:left">On a computer the image downloads: attach it to your post.</span>`;
+  sh.querySelector(".shareD").onclick = () => shareDoodle(photo, title, comment);
+  el.appendChild(sh);
   const box = document.createElement("div"); box.className = "pass"; box.style.background = "#fff";
   box.innerHTML = `<div class="display" style="font-size:22px">📌 Put it on the Doodle Wall?</div>
     <div style="display:flex;gap:10px;align-items:flex-start;margin:6px 0"><img src="${photo.url}" alt="" style="width:90px;height:90px;object-fit:cover;border:2px solid var(--ink);border-radius:8px">
