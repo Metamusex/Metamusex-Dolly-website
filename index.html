@@ -55,13 +55,14 @@
   nav .album { background:var(--yellow); border:2px solid var(--ink); border-radius:999px; padding:5px 14px; }
 
   /* Apertura */
-  .banner { height:min(50vw,54vh); min-height:190px; border-bottom:3px solid var(--ink); overflow:hidden; }
-  .banner img { width:100%; height:100%; object-fit:cover; object-position:center 22%; }
-  .hero { background:var(--yellow); border-bottom:3px solid var(--ink); padding:30px 0 34px; }
-  .hero .wrap { display:flex; flex-wrap:wrap; gap:22px 40px; align-items:center; justify-content:space-between; }
-  .hero h1 { font-size:clamp(38px,6vw,66px); line-height:.98; }
+  /* Banner sempre intero (2:1), mai tagliato: testo accanto su computer, sotto su telefono */
+  header { display:grid; grid-template-columns:62% 1fr; background:var(--yellow); border-bottom:3px solid var(--ink); }
+  .banner { border-right:3px solid var(--ink); }
+  .banner img { width:100%; height:auto; }
+  .hero { display:flex; flex-direction:column; justify-content:center; align-items:flex-start; gap:clamp(14px,2vw,30px); padding:20px clamp(20px,2.6vw,56px); }
+  .hero h1 { font-size:clamp(34px,3.4vw,84px); line-height:.98; }
   .hero h1 span { color:var(--paper); -webkit-text-stroke:2px var(--ink); paint-order:stroke fill; text-shadow:3px 3px 0 var(--ink); }
-  .hero p { margin-top:10px; font-size:18px; max-width:520px; }
+  .hero p { margin-top:14px; font-size:clamp(16px,1.35vw,22px); line-height:1.45; max-width:520px; }
 
   /* Striscia di slogan */
   .ticker { background:var(--ink); color:var(--paper); overflow:hidden; white-space:nowrap; border-bottom:3px solid var(--ink); }
@@ -133,6 +134,11 @@
   .tile h3 { font-size:30px; }
   .tile em { font-style:normal; font-weight:700; margin-top:auto; padding-top:8px; }
 
+  .game { flex-direction:row; align-items:center; gap:28px; padding:16px; margin-bottom:20px; }
+  .game img { width:46%; border:3px solid var(--ink); border-radius:10px; }
+  .game-txt { display:flex; flex-direction:column; gap:10px; flex:1; font-size:18px; }
+  .game h3 { font-size:clamp(34px,4.5vw,48px); }
+
   /* Album */
   .albumband { background:var(--pink); text-align:center; }
   .albumband h2 { font-size:clamp(46px,9vw,88px); color:var(--paper); text-shadow:4px 4px 0 var(--ink); }
@@ -150,11 +156,19 @@
   footer { text-align:center; font:13px/1.7 'Space Mono',monospace; padding:28px 20px 90px; }
   .back-to-top { position:fixed; right:18px; bottom:18px; width:50px; height:50px; display:flex; align-items:center; justify-content:center; background:var(--pink); border:3px solid var(--ink); border-radius:50%; box-shadow:var(--hard-sm); font-size:22px; text-decoration:none; z-index:50; }
 
+  @media (max-width:1100px) {
+    header { grid-template-columns:1fr; }
+    .banner { border-right:0; border-bottom:3px solid var(--ink); }
+    .hero { padding:26px 20px 30px; gap:20px; }
+    .hero h1 { font-size:clamp(37px,6vw,60px); }
+  }
   @media (max-width:860px) {
     .four { grid-template-columns:1fr 1fr; }
     .cols3 { grid-template-columns:1fr 1fr; }
     .three, .burn .cols { grid-template-columns:1fr; }
     .stats { grid-template-columns:1fr 1fr; }
+    .game { flex-direction:column; align-items:stretch; gap:14px; }
+    .game img { width:100%; }
     section { padding:48px 0; }
   }
   @media (max-width:560px) {
@@ -193,13 +207,11 @@
 <header>
   <div class="banner"><img src="banners/banner4-family.jpg" alt="The Metamusex &amp; Dolly family: four hand-drawn characters and a sheep" width="1920" height="960" fetchpriority="high" /></div>
   <div class="hero">
-    <div class="wrap">
       <div>
         <h1>NFTs with an attitude.<br/><span>Some even talk back.</span></h1>
         <p>A family of hand-drawn characters by SilviaCat: muses, modern men and a very judgmental sheep.</p>
       </div>
       <div class="btns"><a class="btn main" href="talents.html">👋 Meet the Men</a></div>
-    </div>
   </div>
 </header>
 
@@ -213,7 +225,7 @@
       <div class="three">
         <a class="door d1" href="#men"><b>Meet</b>Chat with NFTs that have better comebacks than you.<em>Who talks? →</em></a>
         <a class="door d2" href="#collections"><b>Collect</b>Six collections, one family. Find the face that looks like your Monday.<em>See the family →</em></a>
-        <a class="door d3" href="#play"><b>Play</b>Doodles, gossip and 3D galleries. No wallet needed.<em>Let me in →</em></a>
+        <a class="door d3" href="#play"><b>Play</b>A video game, doodles, gossip and 3D galleries. No wallet needed.<em>Let me in →</em></a>
       </div>
     </div>
   </section>
@@ -369,6 +381,11 @@
     <div class="wrap">
       <h2>Come in and play</h2>
       <p class="lead">Free, and open to everyone. No wallet needed.</p>
+      <!-- Il link resta con maxLevel=1: livello 1 gratis per tutti, gli altri si sbloccano dall'album -->
+      <a class="tile game" href="dolly-game.html?maxLevel=1">
+        <img src="images/home/dolly-game.webp" alt="Dolly the sheep jumping for apples on her farm, in the video game" width="684" height="467" loading="lazy" />
+        <div class="game-txt"><h3>Dolly's Adventure</h3>She's a sheep. She jumps. The wolf is not amused. Level 1 is free for everyone; Dolly collectors unlock more of the 27 levels in the Album.<em>🎮 Play level 1 →</em></div>
+      </a>
       <div class="three">
         <a class="tile" href="doodles.html"><span class="emoji">🖍️</span><h3>Doodle Challenge</h3>One squiggle, three minutes. Turn it into something and hang it on the wall.<em>Grab a marker →</em></a>
         <a class="tile" href="gossip.html"><span class="emoji">🗣️</span><h3>The Gossip Room</h3>Every Friday the Men spill the tea about each other. You just listen.<em>What did he do? →</em></a>
