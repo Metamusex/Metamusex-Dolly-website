@@ -12006,9 +12006,35 @@ const SPRITES_B64 = {"dolly_sleep":"data:image/webp;base64,UklGRnZwAABXRUJQVlA4W
     }
     renderLevelSelect();
   }
+  // 29/12/2026 - gioco aperto DA SOLO (dalla home o dal pulsante "level 1 is
+  // free", fuori dall'iframe dell'album): qui non c'e' nessun "Back to album"
+  // intorno, quindi i tre pulsanti Close delle schermate diventano "Back to
+  // the site" ed escono davvero. La X in alto durante la partita e tutto cio'
+  // che succede dentro l'album restano come prima (scelta livello).
+  const STANDALONE_ON_SITE = window.self === window.top && /^https?:$/.test(location.protocol);
+  function backToSite() {
+    // aperto in una scheda nuova dall'album: si chiude e si ritrova l'album
+    if (window.opener && history.length <= 1) {
+      window.close();
+      setTimeout(() => { location.href = "index.html#play"; }, 300);   // se il browser non la chiude
+      return;
+    }
+    location.href = "index.html#play";
+  }
   for (const id of ["btnExit", "btnExitLevelSelect", "btnExitGameOver", "btnExitWin"]) {
     const btn = document.getElementById(id);
-    if (btn) btn.addEventListener("click", exitGame);
+    if (!btn) continue;
+    if (STANDALONE_ON_SITE && id !== "btnExit") {
+      btn.textContent = "\u2190 Back to the site";
+      btn.title = "Back to the Metamusex & Dolly site";
+      btn.addEventListener("click", backToSite);
+      if (id === "btnExitLevelSelect") {
+        // era in fondo, sotto 27 livelli: ora e' in alto a sinistra, sempre visibile
+        btn.textContent = "\u2190 Exit";
+        btn.style.cssText = "position:absolute; top:12px; left:12px; margin:0; padding:7px 14px; font-size:13px; background:#FFF8F0; color:#1B1B1F; z-index:2;";
+        btn.parentElement.prepend(btn);
+      }
+    } else btn.addEventListener("click", exitGame);
   }
 
   // ---------- musichetta chiptune procedurale (nessun file audio esterno) ----------
