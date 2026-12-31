@@ -140,7 +140,7 @@ form button,.btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--i
 </div></nav>
 <div class="wrap">
   <header>
-    <nav><a class="back" id="allMen" href="talk.html" style="display:none;background:var(--yellow)">👥 My Men</a><a class="back" href="gossip.html">🗣️ Gossip Room</a><a class="back" href="doodles.html">🖍️ Doodle Wall</a><a class="back" href="talents.html">🎭 Meet the Men</a><a class="back" href="talk-info.html">ℹ️ How it works</a></nav>
+    <nav><a class="back" id="allMen" href="talk.html" style="display:none;background:var(--yellow)">👥 My Men</a><a class="back" href="gossip.html">🗣️ Gossip Room</a><a class="back" href="doodles.html">🖍️ Doodle Wall</a><a class="back" href="talents.html">🎭 Meet the Men</a><a class="back" href="talk-info.html">ℹ️ How it works</a><button type="button" class="back" id="recBtn" style="display:none;background:var(--pink);color:#fff;cursor:pointer">🎬 Record</button></nav>
   </header>
 
   <!-- elenco dei Men (quando non c'è ?t=) -->
@@ -850,6 +850,33 @@ async function start() {
     unlockAudio(); $("wake").classList.add("hidden"); $("bar").classList.remove("hidden"); $("menCard").classList.remove("hidden"); renderMenCard(); if (T === TRIAL) $("doodleStart").classList.remove("hidden"); if (DOODLE_LINK) openDoodle(); else send("__open__", true);
   }, { once: true });
 }
+// 🎬 REGISTRAZIONE (solo artista, 31/12/2026): registra questa scheda del browser con l'audio (voce dei Men compresa) e scarica il video.
+// Niente server, niente richieste: lo fa il browser. Chrome o Edge: nella finestra scegli "Questa scheda" e "Condividi anche l'audio della scheda".
+(function setupRecorder() {
+  const b = $("recBtn"); if (!ADMIN || !b || !navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !window.MediaRecorder) return;
+  b.style.display = "";
+  let rec = null, chunks = [], stream = null;
+  const types = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
+  const stop = () => { try { rec && rec.state !== "inactive" && rec.stop(); } catch (e) {} };
+  b.onclick = async () => {
+    if (rec && rec.state === "recording") return stop();
+    try { stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: { suppressLocalAudioPlayback: false }, preferCurrentTab: true, selfBrowserSurface: "include", systemAudio: "include" }); }
+    catch (e) { return; }
+    if (!stream.getAudioTracks().length) alert("⚠️ No sound: next time tick \"Also share tab audio\" in the window.");
+    const type = types.find((t) => MediaRecorder.isTypeSupported(t)) || "";
+    chunks = []; rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 6000000 } : {});
+    rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+    rec.onstop = () => {
+      stream.getTracks().forEach((t) => t.stop());
+      const mp4 = /mp4/.test(rec.mimeType || type), blob = new Blob(chunks, { type: mp4 ? "video/mp4" : "video/webm" });
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `metamusex-men-${T || "talk"}-${today()}.${mp4 ? "mp4" : "webm"}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+      b.textContent = "🎬 Record"; b.style.background = "var(--pink)";
+      if (!mp4) alert("Saved as .webm: X wants .mp4. Send it to Claude and it will be converted.");
+    };
+    stream.getVideoTracks()[0].onended = stop; // se fermi la condivisione dalla barra del browser
+    rec.start(1000); b.textContent = "⏹ Stop recording"; b.style.background = "#D7263D";
+  };
+})();
 start();
 // 💡 "Did you know?": al massimo un pop-up al giorno, sempre diverso
 const TIPS = [
