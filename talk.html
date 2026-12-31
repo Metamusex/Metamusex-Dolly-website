@@ -130,8 +130,7 @@ form button,.btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--i
   @media(max-width:560px){.wrap{padding:0 14px 170px}.grid{grid-template-columns:1fr 1fr;gap:12px}.card{padding:9px}.card span{font-size:21px}.msg{font-size:16px}header a.back{font-size:13.5px;padding:6px 11px}.bar .foot{font-size:12px;line-height:1.35}}
   @media(max-width:700px){.topbar .wide{display:none}}
   /* 31/12: su schermi bassi il palco (NFT + scheda) sta tutto sopra la barra della chat, con la striscia Record visibile */
-  @media(min-width:821px){#room .avatar{width:clamp(240px,calc(100vh - 380px),380px);height:clamp(240px,calc(100vh - 380px),380px)}#menCard{max-height:clamp(240px,calc(100vh - 400px),520px);overflow:auto}#room .hero{padding:18px 26px}}
-  @media(max-width:700px){#cardBits{border-left:0!important;padding-left:0!important;border-top:2px dashed var(--ink);padding-top:10px;width:100%}}
+  @media(min-width:821px){#room .avatar{width:clamp(240px,calc(100vh - 440px),380px);height:clamp(240px,calc(100vh - 440px),380px)}#menCard{max-height:clamp(240px,calc(100vh - 460px),520px);overflow:auto}#room .hero{padding:18px 26px}}
 </style>
 </head>
 <body>
@@ -182,11 +181,13 @@ form button,.btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--i
     <!-- 🎬 registra (sempre) · 🎉 video cartolina (solo nei giorni di festa) -->
     <div id="recBox" class="panel" style="display:none;margin-top:14px;padding:12px 16px;align-items:center;gap:10px 14px;flex-wrap:wrap">
       <button type="button" class="btn" id="recBtn" style="background:var(--pink);color:#fff">🎬 Record</button>
-      <span id="recHint" class="foot" style="text-align:left;margin:0;flex:1;min-width:200px">Record your chat as a video: only your Men and his voice. Tap ⏹ Stop to download it.</span>
-      <span id="cardBits" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;border-left:3px solid var(--ink);padding-left:14px">
+      <span id="recHint" class="foot" style="text-align:left;margin:0;flex:1;min-width:200px">Any chat, as a video: only your Men and his voice. ⏹ Stop to download.</span>
+      <span id="cardBits" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;width:100%;border-top:2px dashed var(--ink);padding-top:10px">
         <b class="display" style="font-size:20px">🎉 Video card</b>
         <select id="recDecor" aria-label="Decorations" style="font:700 14px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:7px 10px;background:#fff"></select>
+        <button type="button" class="btn" id="recCard" style="background:var(--pink);color:#fff;font-size:14px;padding:7px 12px">🎬 Record the card</button>
         <button type="button" class="btn" id="recAsk" style="background:#fff;font-size:14px;padding:7px 12px">💬 Ask for wishes</button>
+        <span class="foot" style="text-align:left;margin:0;width:100%">Pick the decorations → 🎬 Record the card → 💬 Ask for wishes → ⏹ Stop → post it 📤</span>
       </span>
     </div>
     <div id="doodle" class="panel hidden">
@@ -938,11 +939,11 @@ async function start() {
     $("recDecor").innerHTML = keys.map((k) => `<option value="${k}">${DECOR[k].label}</option>`).join("");
     $("recDecor").value = keys[0];
     $("recDecor").onchange = () => { parts = []; bursts = []; };
-    if (keys.length > 1) { $("cardBits").style.display = "flex"; $("recHint").textContent = "Record your chat as a video. For a holiday card: pick the decorations, tap 🎬 Record, then 💬 Ask for wishes, then ⏹ Stop and post it."; } }
-  let parts = [], bursts = [];
+    if (keys.length > 1) { $("cardBits").style.display = "flex";  } }
+  let parts = [], bursts = [], REC_DECOR = "none", btn = null;
   $("recAsk").onclick = () => { if (busy) return; unlockAudio(); stopAudio(); send((DECOR[$("recDecor").value] || DECOR.none).wish, false, { videoCard: true }); };
   function decor(g, S, now) {
-    const d = DECOR[$("recDecor").value]; if (!d || d.none) return;
+    const d = DECOR[REC_DECOR]; if (!d || d.none) return;
     const cols = d.colors || ["#FFC93C", "#FF3D7F", "#2E6DF2", "#2E9E5B", "#fff"];
     if (!parts.length) for (let i = 0; i < (d.emoji ? 45 : 110); i++) parts.push({ x: Math.random() * S, y: Math.random() * S, v: 1.5 + Math.random() * 3, r: Math.random() * 6, s: 6 + Math.random() * 10, c: cols[i % cols.length], e: d.emoji ? d.emoji[i % d.emoji.length] : "" });
     parts.forEach((p) => {
@@ -973,7 +974,7 @@ async function start() {
     cancelAnimationFrame(raf); if (extra) extra.getTracks().forEach((t) => t.stop()); extra = null;
     const mp4 = /mp4/.test(mime), blob = new Blob(chunks, { type: mp4 ? "video/mp4" : "video/webm" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `metamusex-men-${T || "talk"}-${today()}.${mp4 ? "mp4" : "webm"}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    b.textContent = "🎬 Record"; b.style.background = "var(--pink)"; parts = []; bursts = [];
+    b.textContent = "🎬 Record"; $("recCard").textContent = "🎬 Record the card"; [b, $("recCard")].forEach((x) => { x.style.background = "var(--pink)"; x.disabled = false; x.style.opacity = 1; }); parts = []; bursts = [];
     if (!mp4) alert("Saved as .webm: X wants .mp4. Send it to Claude and it will be converted.");
   }
   function startRec(stream) {
@@ -981,9 +982,12 @@ async function start() {
     chunks = []; rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 6000000 } : {});
     rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
     rec.onstop = () => finish(rec.mimeType || type);
-    rec.start(1000); b.textContent = "⏹ Stop recording"; b.style.background = "#D7263D";
+    rec.start(1000); btn.textContent = "⏹ Stop recording"; btn.style.background = "#D7263D"; const other = btn === b ? $("recCard") : b; other.disabled = true; other.style.opacity = 0.4;
   }
-  b.onclick = async () => {
+  $("recCard").onclick = () => go("card", $("recCard"));
+  b.onclick = () => go("plain", b);
+  async function go(kind, el) {
+    if (!(rec && rec.state === "recording")) { REC_DECOR = kind === "card" ? $("recDecor").value : "none"; btn = el; parts = []; bursts = []; }
     if (rec && rec.state === "recording") { rec.stop(); return; }
     unlockAudio(); if (!ctx) return; OUT();
     img = img || await load(AVATAR_IMG);
@@ -1025,7 +1029,7 @@ async function start() {
     try { const tr = extra.getVideoTracks()[0]; if (window.CropTarget && tr.cropTo) await tr.cropTo(await CropTarget.fromElement($("avatar"))); } catch (e) {}
     extra.getVideoTracks()[0].onended = () => { try { rec && rec.state !== "inactive" && rec.stop(); } catch (e) {} };
     startRec(extra);
-  };
+  }
 })();
 start();
 // 💡 "Did you know?": al massimo un pop-up al giorno, sempre diverso
