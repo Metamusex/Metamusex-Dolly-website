@@ -185,9 +185,11 @@ form button,.btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--i
       <span id="cardBits" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;width:100%;border-top:2px dashed var(--ink);padding-top:10px">
         <b class="display" style="font-size:20px">🎉 Video card</b>
         <select id="recDecor" aria-label="Decorations" style="font:700 14px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:7px 10px;background:#fff"></select>
+        <input id="bdayName" maxlength="16" placeholder="Their nickname (optional)" aria-label="Birthday nickname" style="display:none;font:600 14px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:7px 12px;width:200px">
+        <input id="cardWords" maxlength="200" placeholder="✍️ Your own words (optional)" title="Write your own wishes and your Men will say them" aria-label="Your own wishes" style="font:600 14px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:7px 12px;flex:1;min-width:240px">
         <button type="button" class="btn" id="recCard" style="background:var(--pink);color:#fff;font-size:14px;padding:7px 12px">🎬 Record the card</button>
-        <button type="button" class="btn" id="recAsk" style="background:#fff;font-size:14px;padding:7px 12px">💬 Ask for wishes</button>
-        <span class="foot" style="text-align:left;margin:0;width:100%">Pick the decorations → 🎬 Record the card → 💬 Ask for wishes → ⏹ Stop → post it 📤</span>
+        <button type="button" class="btn" id="recAsk" style="background:#fff;font-size:14px;padding:7px 12px">💬 Ask for wishes again</button>
+        <span class="foot" style="text-align:left;margin:0;width:100%">Pick the decorations (and, if you like, write your own words) and tap 🎬 Record the card: your Men says the wishes, the video stops by itself and downloads. Then post it 📤</span>
       </span>
     </div>
     <div id="doodle" class="panel hidden">
@@ -254,7 +256,7 @@ $("lang").addEventListener("change", () => { LANG = $("lang").value; try { local
 const WHO = ADMIN ? "artist" : PASS ? "pass:" + PASS : ADDRESS || "trial";
 const HKEY = `mmx_talk:${T}:${WHO}`;
 let history = ls.get(HKEY, []);
-let info = null, busy = false, NO_REAL_VOICE = false;
+let info = null, busy = false, NO_REAL_VOICE = false, NAMES_ASKED = false;
 const NKEY = "mmx_talk_callme"; // come vuole essere chiamato: resta SOLO su questo dispositivo
 function showName(nick) { $("name").innerHTML = `${TYPE_ICON[info.type] || "🤠"} Men #${T}${nick ? `<div style="font-size:.55em;opacity:.85">"${esc(nick)}"</div>` : ""}`; }
 
@@ -633,10 +635,11 @@ async function send(message, opening, opts) {
   if (NO_REAL_VOICE) payload.noRealVoice = true;
   if (opening && birthdayToday()) payload.birthdayToday = true;
   const nk = raw(NKEY); if (nk) payload.userNick = nk;
-  if (opening && !raw(`mmx_talk_names:${T}:${WHO}`) && Number(raw(`mmx_talk_nameask:${T}:${WHO}`) || 0) < 3) payload.firstTime = true; // anche chi aveva già chiacchierato: la domanda sui nomi arriva una volta
+  if (!opening && !opts.videoCard && !opts.doodle && !NAMES_ASKED && !raw(`mmx_talk_names:${T}:${WHO}`) && Number(raw(`mmx_talk_nameask:${T}:${WHO}`) || 0) < 3) { payload.firstTime = true; NAMES_ASKED = true; } // la domanda sui nomi arriva dopo il saluto, al primo messaggio // anche chi aveva già chiacchierato: la domanda sui nomi arriva una volta
   if (opening) { const lv = raw(`mmx_talk_last:${T}:${WHO}`); if (lv) payload.daysAway = Math.floor((Date.now() - Number(lv)) / 86400000); try { localStorage.setItem(`mmx_talk_last:${T}:${WHO}`, String(Date.now())); } catch (e) {} }
   if (PASS) payload.pass = PASS;
   if (opts.videoCard) payload.videoCard = true;
+  if (opts.sayThis) payload.sayThis = opts.sayThis;
   if (opts.doodle) { payload.doodle = true; if (opts.start) payload.doodleStart = true; if (opts.done) payload.doodleDone = true; }
   if (opening && ADDRESS) {
     try {
@@ -674,7 +677,7 @@ async function send(message, opening, opts) {
     if (out.storySaved) el.insertAdjacentHTML("beforeend", `<div class="foot">📝 Sent to the artist for approval.</div>`);
     NO_REAL_VOICE = !(voice && voice.ok);
     // la domanda sui nomi si ripete alle prossime aperture finché i nomi non sono salvati (al massimo 3 volte, per non insistere)
-    if (opening && payload.firstTime) { try { localStorage.setItem(`mmx_talk_nameask:${T}:${WHO}`, String(Number(raw(`mmx_talk_nameask:${T}:${WHO}`) || 0) + 1)); } catch (e) {} }
+    if (payload.firstTime) { try { localStorage.setItem(`mmx_talk_nameask:${T}:${WHO}`, String(Number(raw(`mmx_talk_nameask:${T}:${WHO}`) || 0) + 1)); } catch (e) {} }
     if (out.userNick !== undefined || out.menNick !== undefined) { try { localStorage.setItem(`mmx_talk_names:${T}:${WHO}`, "1"); } catch (e) {} }
     if (out.userNick !== undefined) { try { out.userNick ? localStorage.setItem(NKEY, out.userNick) : localStorage.removeItem(NKEY); } catch (e) {} }
     if (out.menNick !== undefined) { showName(out.menNick); if (out.menNick) stat((s) => { s.named = true; }); }
@@ -931,17 +934,24 @@ async function start() {
     thanks: { on: thanks >= -3 && thanks <= 1, label: "🦃 Thanksgiving", text: "HAPPY THANKSGIVING!", emoji: ["🦃", "🥧", "🍂", "🌽"], wish: "Make a funny, warm Thanksgiving wish in your style, saying what you are thankful for this year: max 3 sentences, ready for a video card." },
     hanukkah: { on: near(["2027-12-24", "2028-12-12", "2029-12-01", "2030-12-20"], 1, 8), label: "🕎 Happy Hanukkah", text: "HAPPY HANUKKAH!", emoji: ["🕎", "✨", "⭐", "🍩"], wish: "Make a short, warm and respectful Happy Hanukkah wish (the festival of lights) for my friends who celebrate, in your style, light and kind: max 3 sentences, ready for a video card." },
     xmas: { on: md >= 1201 && md <= 1226, label: "🎄 Merry Christmas", text: "MERRY CHRISTMAS!", colors: ["#fff"], fx: "snow", wish: "Wish a merry Christmas to all my friends in your style: short and funny, max 3 sentences, ready for a video card." },
-    bday: { on: birthdayToday(), label: "🎂 Happy Birthday", text: "HAPPY BIRTHDAY!", colors: ["#FFC93C", "#FF3D7F", "#8B5CF6", "#2E9E5B"], fx: "confetti", wish: "Wish a happy birthday to my friend in your style: short and funny, max 3 sentences, ready for a video card." },
+    bday: { on: true, label: "🎂 Birthday card", text: "HAPPY BIRTHDAY!", colors: ["#FFC93C", "#FF3D7F", "#8B5CF6", "#2E9E5B"], fx: "confetti", wish: "Wish a happy birthday to my friend in your style: short and funny, max 3 sentences, ready for a video card." },
     none: { on: true, label: "No decorations", none: true, wish: "Say hi to my friends in your style: short and funny, max 3 sentences, ready for a video card." },
   };
   // la video cartolina compare SOLO se oggi c'è una festa (o il compleanno salvato); altrimenti resta il semplice 🎬 Record
   { const keys = Object.keys(DECOR).filter((k) => DECOR[k].on);
     $("recDecor").innerHTML = keys.map((k) => `<option value="${k}">${DECOR[k].label}</option>`).join("");
-    $("recDecor").value = keys[0];
-    $("recDecor").onchange = () => { parts = []; bursts = []; };
+    $("recDecor").value = birthdayToday() ? "bday" : keys[0];
+    if (birthdayToday()) $("bdayName").placeholder = "Empty = wishes for YOU 🎂, or a friend's nickname";
+    const showName = () => { $("bdayName").style.display = $("recDecor").value === "bday" ? "" : "none"; };
+    $("recDecor").onchange = () => { parts = []; bursts = []; showName(); }; showName();
     if (keys.length > 1) { $("cardBits").style.display = "flex";  } }
   let parts = [], bursts = [], REC_DECOR = "none", btn = null;
-  $("recAsk").onclick = () => { if (busy) return; unlockAudio(); stopAudio(); send((DECOR[$("recDecor").value] || DECOR.none).wish, false, { videoCard: true }); };
+  $("recAsk").onclick = () => { if (busy) return; unlockAudio(); stopAudio(); const k = $("recDecor").value, nm = bdayNick(), own = String($("cardWords").value || "").replace(/https?:\/\/\S+|www\.\S+/gi, "").replace(/\s+/g, " ").trim().slice(0, 200);
+    if (own) return send(`Say my own wishes for the video card: "${own}"`, false, { videoCard: true, sayThis: own });
+    // 🎂 se oggi è il compleanno di chi usa la pagina (e non ha scritto il nome di un amico), il Men fa gli auguri a LUI
+    if (k === "bday" && !nm && birthdayToday()) { const me = raw(NKEY); return send(`Today is MY birthday! Wish ME a happy birthday${me ? " (call me " + me + ")" : ""} in your style, speaking to me: short, funny and warm, max 3 sentences, ready for a video card.`, false, { videoCard: true }); }
+    send(k === "bday" && nm ? `Wish a happy birthday to my friend ${nm} in your style: short and funny, max 3 sentences, ready for a video card.` : (DECOR[k] || DECOR.none).wish, false, { videoCard: true }); };
+  function bdayNick() { return String($("bdayName").value || "").replace(/[^\p{L}\p{N} '\-.]/gu, "").trim().slice(0, 16); }
   function decor(g, S, now) {
     const d = DECOR[REC_DECOR]; if (!d || d.none) return;
     const cols = d.colors || ["#FFC93C", "#FF3D7F", "#2E6DF2", "#2E9E5B", "#fff"];
@@ -963,6 +973,7 @@ async function start() {
     }
     g.textAlign = "center"; g.font = "400 96px Bangers, 'Work Sans', sans-serif"; g.lineJoin = "round"; g.lineWidth = 14; g.strokeStyle = "#1B1B1F"; g.fillStyle = "#FFC93C";
     { let fs = 96; while (fs > 50 && g.measureText(d.text).width > S - 80) { fs -= 6; g.font = `400 ${fs}px Bangers, 'Work Sans', sans-serif`; } }
+    if (REC_DECOR === "bday" && bdayNick()) { const t2 = "HAPPY BIRTHDAY, " + bdayNick().toUpperCase() + "!"; let fs = 96; g.font = `400 ${fs}px Bangers, 'Work Sans', sans-serif`; while (fs > 50 && g.measureText(t2).width > S - 80) { fs -= 6; g.font = `400 ${fs}px Bangers, 'Work Sans', sans-serif`; } g.strokeText(t2, S / 2, 112); g.fillText(t2, S / 2, 112); return; }
     g.strokeText(d.text, S / 2, 112); g.fillText(d.text, S / 2, 112);
   }
   function stamp(g, S) { g.textAlign = "center"; g.font = "700 28px 'Work Sans', sans-serif"; g.lineWidth = 6; g.strokeStyle = "#1B1B1F"; g.fillStyle = "#fff"; const t = "Metamusex Men #" + T + " · talk to your Men on metamusex.github.io"; g.strokeText(t, S / 2, S - 28); g.fillText(t, S / 2, S - 28); }
@@ -986,7 +997,21 @@ async function start() {
   }
   $("recCard").onclick = () => go("card", $("recCard"));
   b.onclick = () => go("plain", b);
+  // 🎉 dopo 1 secondo di video il Men fa gli auguri; quando ha finito di parlare (2 secondi di silenzio) il video si chiude e si scarica
+  let autoT = null;
+  function autoWish() {
+    clearInterval(autoT);
+    setTimeout(() => { $("recAsk").click(); }, 1000);
+    let spoke = false, quiet = 0, t0 = Date.now();
+    autoT = setInterval(() => {
+      if (!(rec && rec.state === "recording")) { clearInterval(autoT); return; }
+      const talking = $("avatar").classList.contains("talk");
+      if (talking) { spoke = true; quiet = 0; } else if (!busy && Date.now() - t0 > 3000) quiet += 250;
+      if ((spoke && quiet >= 2000) || (!spoke && quiet >= 6000) || Date.now() - t0 > 90000) { clearInterval(autoT); rec.stop(); }
+    }, 250);
+  }
   async function go(kind, el) {
+    if (rec && rec.state === "recording") clearInterval(autoT);
     if (!(rec && rec.state === "recording")) { REC_DECOR = kind === "card" ? $("recDecor").value : "none"; btn = el; parts = []; bursts = []; }
     if (rec && rec.state === "recording") { rec.stop(); return; }
     unlockAudio(); if (!ctx) return; OUT();
@@ -1021,14 +1046,14 @@ async function start() {
       };
       draw();
       const stream = cv.captureStream(30); REC_DEST.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
-      try { startRec(stream); return; } catch (e) { cancelAnimationFrame(raf); }
+      try { startRec(stream); if (kind === "card") autoWish(); return; } catch (e) { cancelAnimationFrame(raf); }
     }
     // 2) riserva: registrazione della scheda (il browser chiede quale scheda e l'audio)
     if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) return alert("This browser can't record. Use Chrome or Edge on a computer.");
     try { extra = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true, preferCurrentTab: true }); } catch (e) { return; }
     try { const tr = extra.getVideoTracks()[0]; if (window.CropTarget && tr.cropTo) await tr.cropTo(await CropTarget.fromElement($("avatar"))); } catch (e) {}
     extra.getVideoTracks()[0].onended = () => { try { rec && rec.state !== "inactive" && rec.stop(); } catch (e) {} };
-    startRec(extra);
+    startRec(extra); if (kind === "card") autoWish();
   }
 })();
 start();
