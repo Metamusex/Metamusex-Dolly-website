@@ -129,6 +129,9 @@ form button,.btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--i
   @media(max-width:820px){.hero{padding:20px 16px}.hero .side{width:100%}}
   @media(max-width:560px){.wrap{padding:0 14px 170px}.grid{grid-template-columns:1fr 1fr;gap:12px}.card{padding:9px}.card span{font-size:21px}.msg{font-size:16px}header a.back{font-size:13.5px;padding:6px 11px}.bar .foot{font-size:12px;line-height:1.35}}
   @media(max-width:700px){.topbar .wide{display:none}}
+  /* 31/12: su schermi bassi il palco (NFT + scheda) sta tutto sopra la barra della chat, con la striscia Record visibile */
+  @media(min-width:821px){#room .avatar{width:clamp(240px,calc(100vh - 380px),380px);height:clamp(240px,calc(100vh - 380px),380px)}#menCard{max-height:clamp(240px,calc(100vh - 400px),520px);overflow:auto}#room .hero{padding:18px 26px}}
+  @media(max-width:700px){#cardBits{border-left:0!important;padding-left:0!important;border-top:2px dashed var(--ink);padding-top:10px;width:100%}}
 </style>
 </head>
 <body>
@@ -164,7 +167,6 @@ form button,.btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--i
       <div class="side info">
         <h1 id="name" class="display">Men</h1>
         <div id="tags"></div>
-        <div id="recBox" style="display:none;margin-top:12px"><select id="recDecor" aria-label="Decorations" style="font:700 14px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:8px 10px;background:#fff;margin-right:6px"></select><button type="button" class="btn" id="recBtn" style="background:var(--pink);color:#fff">🎬 Record a video card</button><button type="button" class="btn" id="recAsk" style="margin-top:6px;background:#fff;font-size:13px;padding:6px 12px">💬 Ask for wishes</button><div class="foot" style="text-align:inherit;margin-top:4px">1. 🎬 Record · 2. 💬 Ask for wishes · 3. ⏹ Stop · 4. post it 📤</div></div>
       </div>
       <div id="avatar" class="avatar"></div>
       <div class="side">
@@ -176,6 +178,16 @@ form button,.btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--i
         <div id="doodleStart" class="hidden" style="margin-bottom:10px"><button class="btn big" id="doodleBtn" style="font-size:20px;padding:12px 20px">🎨 Doodle Challenge</button><div class="foot" style="text-align:inherit">Free for everyone · 5 minutes · doesn't use your messages</div></div>
         <div id="menCard" class="hidden"></div>
       </div>
+    </div>
+    <!-- 🎬 registra (sempre) · 🎉 video cartolina (solo nei giorni di festa) -->
+    <div id="recBox" class="panel" style="display:none;margin-top:14px;padding:12px 16px;align-items:center;gap:10px 14px;flex-wrap:wrap">
+      <button type="button" class="btn" id="recBtn" style="background:var(--pink);color:#fff">🎬 Record</button>
+      <span id="recHint" class="foot" style="text-align:left;margin:0;flex:1;min-width:200px">Record your chat as a video: only your Men and his voice. Tap ⏹ Stop to download it.</span>
+      <span id="cardBits" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;border-left:3px solid var(--ink);padding-left:14px">
+        <b class="display" style="font-size:20px">🎉 Video card</b>
+        <select id="recDecor" aria-label="Decorations" style="font:700 14px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:7px 10px;background:#fff"></select>
+        <button type="button" class="btn" id="recAsk" style="background:#fff;font-size:14px;padding:7px 12px">💬 Ask for wishes</button>
+      </span>
     </div>
     <div id="doodle" class="panel hidden">
       <div class="dtop"><div class="display" style="font-size:26px">🎨 Doodle Challenge</div><div id="dTimer">3:00</div></div>
@@ -434,7 +446,7 @@ function newBelow(el) {
   let chip = $("newChip");
   if (!chip) {
     chip = document.createElement("button"); chip.id = "newChip"; chip.className = "btn";
-    chip.style.cssText = "position:fixed;left:50%;transform:translateX(-50%);bottom:130px;z-index:5;font-size:13px;padding:6px 14px;background:#fff";
+    chip.style.cssText = "position:fixed;right:16px;bottom:130px;z-index:5;font-size:13px;padding:6px 14px;background:#fff";
     chip.textContent = "💬 Read the chat ↓";
     chip.onclick = () => { $("chat").lastElementChild && $("chat").lastElementChild.scrollIntoView({ behavior: "smooth", block: "end" }); chip.remove(); };
     document.body.appendChild(chip);
@@ -890,38 +902,66 @@ async function start() {
 // Niente server e niente richieste. Se l'immagine non si può disegnare (blocco del sito delle immagini), usa la registrazione della scheda.
 (function setupRecorder() {
   const b = $("recBtn"); if (!(ADMIN || ADDRESS || T === TRIAL) || !b || !window.MediaRecorder) return;
-  $("recBox").style.display = "";
+  $("recBox").style.display = "flex";
   // 🗓️ le decorazioni delle feste compaiono solo nei loro giorni e spariscono quando la festa finisce; il compleanno c'è sempre
-  { const d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate();
-    const opts = [[md >= 1227 || md <= 106, "newyear", "🎆 Happy New Year"], [md >= 1201 && md <= 1226, "xmas", "🎄 Merry Christmas"], [md >= 207 && md <= 214, "love", "💘 Valentine's Day"], [md >= 1025 && md <= 1031, "halloween", "🎃 Halloween"], [true, "bday", "🎂 Happy Birthday"], [true, "none", "No decorations"]].filter((o) => o[0]);
-    $("recDecor").innerHTML = opts.map((o) => `<option value="${o[1]}">${o[2]}</option>`).join("");
-    $("recDecor").value = birthdayToday() ? "bday" : opts[0][1]; }
-  // 🎉 decori a tema disegnati sopra il video (coriandoli, fuochi, neve, cuori + scritta)
+  // Feste con data che cambia ogni anno: tabelle fino al 2030 (poi vanno aggiunte). Pasqua e Carnevale si calcolano.
   const YEAR = (() => { const d = new Date(); return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(); })();
-  const DECOR = { newyear: { text: "HAPPY " + YEAR + "!", colors: ["#FFC93C", "#FF3D7F", "#2E6DF2", "#2E9E5B", "#fff"], fx: "confetti", fire: true },
-    xmas: { text: "MERRY CHRISTMAS!", colors: ["#fff"], fx: "snow" }, bday: { text: "HAPPY BIRTHDAY!", colors: ["#FFC93C", "#FF3D7F", "#8B5CF6", "#2E9E5B"], fx: "confetti" },
-    love: { text: "HAPPY VALENTINE'S!", colors: ["#FF3D7F", "#FF9EC4", "#fff"], fx: "hearts" }, halloween: { text: "HAPPY HALLOWEEN!", colors: ["#FF9F4A", "#8B5CF6"], fx: "pumpkins" }, none: null };
+  const DAY = 864e5, NOW = new Date(), TODAY = new Date(NOW.getFullYear(), NOW.getMonth(), NOW.getDate());
+  const near = (list, before, after) => list.some((x) => { const t = new Date(x + "T00:00:00"), k = Math.round((TODAY - t) / DAY); return k >= -before && k <= after; });
+  const easter = (y) => { const a = y % 19, b = Math.floor(y / 100), c = y % 100, d = Math.floor(b / 4), e = b % 4, f = Math.floor((b + 8) / 25), g = Math.floor((b - f + 1) / 3), h = (19 * a + b - d - g + 15) % 30, i = Math.floor(c / 4), k = c % 4, l = (32 + 2 * e + 2 * i - h - k) % 7, m = Math.floor((a + 11 * h + 22 * l) / 451), mo = Math.floor((h + l - 7 * m + 114) / 31), da = ((h + l - 7 * m + 114) % 31) + 1; return new Date(y, mo - 1, da); };
+  const fromEaster = Math.round((TODAY - easter(NOW.getFullYear())) / DAY);
+  const thanks = (() => { const y = NOW.getFullYear(), first = new Date(y, 10, 1), th = 1 + ((4 - first.getDay() + 7) % 7) + 21; return Math.round((TODAY - new Date(y, 10, th)) / DAY); })();
+  const md = (NOW.getMonth() + 1) * 100 + NOW.getDate();
+  const DECOR = {
+    newyear: { on: md >= 1227 || md <= 102, label: "🎆 Happy New Year", text: "HAPPY " + YEAR + "!", colors: ["#FFC93C", "#FF3D7F", "#2E6DF2", "#2E9E5B", "#fff"], fx: "confetti", fire: true, wish: `Wish a happy ${YEAR} to all my friends in your style: short and funny, max 3 sentences, ready for a video card.` },
+    befana: { on: md >= 102 && md <= 106, label: "🧹 Befana (Epiphany)", text: "HAPPY BEFANA!", emoji: ["🧹", "🍬", "🧦", "⭐"], wish: "Make a funny wish for the Befana, the Italian Epiphany witch who flies on a broom on 6 January and brings sweets to good kids and coal to naughty ones, in your style: max 3 sentences, ready for a video card." },
+    lunar: { on: near(["2027-02-06", "2028-01-26", "2029-02-13", "2030-02-03"], 3, 7), label: "🧧 Lunar New Year", text: "HAPPY LUNAR NEW YEAR!", emoji: ["🧧", "🏮", "🐉", "✨"], fire: true, wish: "Wish a happy Lunar New Year to all my friends in your style: short, warm and funny, max 3 sentences, ready for a video card." },
+    eid: { on: near(["2027-03-09", "2028-02-26", "2029-02-14", "2030-02-04"], 1, 3), label: "🌙 Eid Mubarak", text: "EID MUBARAK!", emoji: ["🌙", "✨", "⭐", "🏮"], wish: "Make a short, warm and respectful Eid Mubarak wish for my friends who celebrate, in your style (light and kind, no jokes about the faith): max 3 sentences, ready for a video card." },
+    love: { on: md >= 207 && md <= 214, label: "💘 Valentine's Day", text: "HAPPY VALENTINE'S!", colors: ["#FF3D7F", "#FF9EC4", "#fff"], fx: "hearts", wish: "Make a sweet, funny Valentine's wish in your style: short, max 3 sentences, ready for a video card." },
+    carnival: { on: fromEaster >= -60 && fromEaster <= -47, label: "🎭 Carnival", text: "HAPPY CARNIVAL!", emoji: ["🎭", "🎉", "🎊", "🤡"], fx2: "confetti", wish: "Make a funny Carnival wish in your style, with your dream costume for this year: max 3 sentences, ready for a video card." },
+    women: { on: md === 308, label: "🌼 Women's Day", text: "HAPPY WOMEN'S DAY!", emoji: ["🌼", "💛", "🌸"], wish: "Make a short, sincere and kind Women's Day wish to all the women watching (with a little thanks to the Metamusex Girls), in your style, never cheesy about looks: max 3 sentences, ready for a video card." },
+    patrick: { on: md >= 314 && md <= 317, label: "☘️ St. Patrick's Day", text: "HAPPY ST. PATRICK'S!", emoji: ["☘️", "🍀", "🌈", "🪙"], wish: "Make a funny St. Patrick's Day wish in your style (green, luck and four-leaf clovers, no alcohol): max 3 sentences, ready for a video card." },
+    fools: { on: md === 401, label: "🤡 April Fools", text: "APRIL FOOLS!", emoji: ["🤡", "😜", "🎈"], wish: "Make a funny April Fools' video card in your style: start with an obviously fake, harmless 'big news' and then reveal it's a joke: max 3 sentences, never about prices, mints or airdrops." },
+    easter: { on: fromEaster >= -3 && fromEaster <= 1, label: "🐣 Happy Easter", text: "HAPPY EASTER!", emoji: ["🐣", "🥚", "🐰", "🌷"], wish: "Wish a happy Easter to all my friends in your style (chocolate eggs, surprises, spring): short and funny, max 3 sentences, ready for a video card." },
+    earth: { on: md === 422, label: "🌍 Earth Day", text: "HAPPY EARTH DAY!", emoji: ["🌍", "🌱", "🐼", "🌳"], wish: "Make a short, funny Earth Day wish in your style, with one tiny easy green tip: max 3 sentences, ready for a video card." },
+    summer: { on: md >= 621 && md <= 831, label: "☀️ Summer vibes", text: "HAPPY SUMMER!", emoji: ["☀️", "🏖️", "🍉", "🕶️"], wish: "Make a sunny, funny summer holiday wish for my friends in your style: max 3 sentences, ready for a video card." },
+    halloween: { on: md >= 1025 && md <= 1031, label: "🎃 Halloween", text: "HAPPY HALLOWEEN!", colors: ["#FF9F4A", "#8B5CF6"], fx: "pumpkins", wish: "Make a short, funny (never scary for kids) Halloween wish for my friends in your style, max 3 sentences, ready for a video card." },
+    diwali: { on: near(["2027-10-29", "2028-10-17", "2029-11-05", "2030-10-26"], 2, 2), label: "🪔 Happy Diwali", text: "HAPPY DIWALI!", emoji: ["🪔", "✨", "🎆"], fire: true, wish: "Make a short, warm and respectful Happy Diwali wish (the festival of lights) for my friends who celebrate, in your style, light and kind: max 3 sentences, ready for a video card." },
+    thanks: { on: thanks >= -3 && thanks <= 1, label: "🦃 Thanksgiving", text: "HAPPY THANKSGIVING!", emoji: ["🦃", "🥧", "🍂", "🌽"], wish: "Make a funny, warm Thanksgiving wish in your style, saying what you are thankful for this year: max 3 sentences, ready for a video card." },
+    hanukkah: { on: near(["2027-12-24", "2028-12-12", "2029-12-01", "2030-12-20"], 1, 8), label: "🕎 Happy Hanukkah", text: "HAPPY HANUKKAH!", emoji: ["🕎", "✨", "⭐", "🍩"], wish: "Make a short, warm and respectful Happy Hanukkah wish (the festival of lights) for my friends who celebrate, in your style, light and kind: max 3 sentences, ready for a video card." },
+    xmas: { on: md >= 1201 && md <= 1226, label: "🎄 Merry Christmas", text: "MERRY CHRISTMAS!", colors: ["#fff"], fx: "snow", wish: "Wish a merry Christmas to all my friends in your style: short and funny, max 3 sentences, ready for a video card." },
+    bday: { on: birthdayToday(), label: "🎂 Happy Birthday", text: "HAPPY BIRTHDAY!", colors: ["#FFC93C", "#FF3D7F", "#8B5CF6", "#2E9E5B"], fx: "confetti", wish: "Wish a happy birthday to my friend in your style: short and funny, max 3 sentences, ready for a video card." },
+    none: { on: true, label: "No decorations", none: true, wish: "Say hi to my friends in your style: short and funny, max 3 sentences, ready for a video card." },
+  };
+  // la video cartolina compare SOLO se oggi c'è una festa (o il compleanno salvato); altrimenti resta il semplice 🎬 Record
+  { const keys = Object.keys(DECOR).filter((k) => DECOR[k].on);
+    $("recDecor").innerHTML = keys.map((k) => `<option value="${k}">${DECOR[k].label}</option>`).join("");
+    $("recDecor").value = keys[0];
+    $("recDecor").onchange = () => { parts = []; bursts = []; };
+    if (keys.length > 1) { $("cardBits").style.display = "flex"; $("recHint").textContent = "Record your chat as a video. For a holiday card: pick the decorations, tap 🎬 Record, then 💬 Ask for wishes, then ⏹ Stop and post it."; } }
   let parts = [], bursts = [];
-  const WISH = { halloween: "Make a short, funny (never scary for kids) Halloween wish for my friends in your style, max 3 sentences, ready for a video card.", newyear: `Wish a happy ${YEAR} to all my friends in your style: short and funny, max 3 sentences, ready for a video card.`, xmas: "Wish a merry Christmas to all my friends in your style: short and funny, max 3 sentences, ready for a video card.", bday: "Wish a happy birthday to my friend in your style: short and funny, max 3 sentences, ready for a video card.", love: "Make a sweet, funny Valentine's wish in your style: short, max 3 sentences, ready for a video card.", none: "Say hi to my friends in your style: short and funny, max 3 sentences, ready for a video card." };
-  $("recAsk").onclick = () => { if (busy) return; unlockAudio(); stopAudio(); send(WISH[$("recDecor").value] || WISH.none, false, { videoCard: true }); };
+  $("recAsk").onclick = () => { if (busy) return; unlockAudio(); stopAudio(); send((DECOR[$("recDecor").value] || DECOR.none).wish, false, { videoCard: true }); };
   function decor(g, S, now) {
-    const d = DECOR[$("recDecor").value]; if (!d) return;
-    if (!parts.length) for (let i = 0; i < 110; i++) parts.push({ x: Math.random() * S, y: Math.random() * S, v: 1.5 + Math.random() * 3, r: Math.random() * 6, s: 6 + Math.random() * 10, c: d.colors[i % d.colors.length] });
+    const d = DECOR[$("recDecor").value]; if (!d || d.none) return;
+    const cols = d.colors || ["#FFC93C", "#FF3D7F", "#2E6DF2", "#2E9E5B", "#fff"];
+    if (!parts.length) for (let i = 0; i < (d.emoji ? 45 : 110); i++) parts.push({ x: Math.random() * S, y: Math.random() * S, v: 1.5 + Math.random() * 3, r: Math.random() * 6, s: 6 + Math.random() * 10, c: cols[i % cols.length], e: d.emoji ? d.emoji[i % d.emoji.length] : "" });
     parts.forEach((p) => {
       p.y += p.v; p.r += 0.05; p.x += Math.sin(now / 700 + p.s) * 0.6; if (p.y > S + 20) { p.y = -20; p.x = Math.random() * S; }
       g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = d.fx === "snow" ? "rgba(255,255,255,.9)" : p.c;
       if (d.fx === "snow") { g.beginPath(); g.arc(0, 0, p.s / 2.5, 0, 7); g.fill(); }
       else if (d.fx === "hearts") { g.font = (p.s * 2.4) + "px serif"; g.fillText("♥", 0, 0); }
+      else if (p.e) { g.rotate(-p.r * 0.85); g.font = (p.s * 3.2) + "px serif"; g.fillText(p.e, 0, 0); }
       else if (d.fx === "pumpkins") { g.font = (p.s * 2.6) + "px serif"; g.fillText(p.s > 11 ? "🎃" : "🦇", 0, 0); }
       else g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
       g.restore();
     });
     if (d.fire) {
-      if (Math.random() < 0.03) { const bx = 120 + Math.random() * (S - 240), by = 90 + Math.random() * 220, c = d.colors[Math.floor(Math.random() * 4)]; bursts.push({ x: bx, y: by, t: now, c }); }
+      if (Math.random() < 0.03) { const bx = 120 + Math.random() * (S - 240), by = 90 + Math.random() * 220, c = cols[Math.floor(Math.random() * Math.min(4, cols.length))]; bursts.push({ x: bx, y: by, t: now, c }); }
       bursts = bursts.filter((u) => now - u.t < 1400);
       bursts.forEach((u) => { const k = (now - u.t) / 1400; g.strokeStyle = u.c; g.globalAlpha = 1 - k; g.lineWidth = 5; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, r0 = k * 90, r1 = r0 + 26; g.beginPath(); g.moveTo(u.x + Math.cos(a) * r0, u.y + Math.sin(a) * r0); g.lineTo(u.x + Math.cos(a) * r1, u.y + Math.sin(a) * r1); g.stroke(); } g.globalAlpha = 1; });
     }
     g.textAlign = "center"; g.font = "400 96px Bangers, 'Work Sans', sans-serif"; g.lineJoin = "round"; g.lineWidth = 14; g.strokeStyle = "#1B1B1F"; g.fillStyle = "#FFC93C";
+    { let fs = 96; while (fs > 50 && g.measureText(d.text).width > S - 80) { fs -= 6; g.font = `400 ${fs}px Bangers, 'Work Sans', sans-serif`; } }
     g.strokeText(d.text, S / 2, 112); g.fillText(d.text, S / 2, 112);
   }
   function stamp(g, S) { g.textAlign = "center"; g.font = "700 28px 'Work Sans', sans-serif"; g.lineWidth = 6; g.strokeStyle = "#1B1B1F"; g.fillStyle = "#fff"; const t = "Metamusex Men #" + T + " · talk to your Men on metamusex.github.io"; g.strokeText(t, S / 2, S - 28); g.fillText(t, S / 2, S - 28); }
@@ -933,7 +973,7 @@ async function start() {
     cancelAnimationFrame(raf); if (extra) extra.getTracks().forEach((t) => t.stop()); extra = null;
     const mp4 = /mp4/.test(mime), blob = new Blob(chunks, { type: mp4 ? "video/mp4" : "video/webm" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `metamusex-men-${T || "talk"}-${today()}.${mp4 ? "mp4" : "webm"}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    b.textContent = "🎬 Record a video card"; b.style.background = "var(--pink)"; parts = []; bursts = [];
+    b.textContent = "🎬 Record"; b.style.background = "var(--pink)"; parts = []; bursts = [];
     if (!mp4) alert("Saved as .webm: X wants .mp4. Send it to Claude and it will be converted.");
   }
   function startRec(stream) {
