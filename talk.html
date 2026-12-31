@@ -67,6 +67,7 @@ form button,.btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--i
 .dcol{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);cursor:pointer;padding:0}
 .dcol.on{outline:3px solid var(--pink);outline-offset:2px}
 .drow{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0}
+.avatar.talk{box-shadow:6px 6px 0 var(--ink),0 0 34px 12px rgba(255,255,255,.75)!important}
 @keyframes wakePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 
   /* ===== 29/12/2026 - stessa grafica della home e dell'album ===== */
@@ -252,6 +253,12 @@ async function nftImage(id) {
 
 // ---------- audio (voce di Gemini: PCM 16 bit) ----------
 let ctx = null, current = null;
+// tutto l'audio passa da qui: altoparlanti + (durante la registrazione) il video
+let MASTER = null, REC_DEST = null, ANALYSER = null;
+function OUT() { if (!MASTER) { MASTER = ctx.createGain(); MASTER.connect(ctx.destination); REC_DEST = ctx.createMediaStreamDestination(); MASTER.connect(REC_DEST); ANALYSER = ctx.createAnalyser(); ANALYSER.fftSize = 512; MASTER.connect(ANALYSER); } return MASTER; }
+// quanto è forte la voce in questo momento (0…1): fa pulsare alone e linee
+const LV = new Uint8Array(512); let lvSmooth = 0;
+function voiceLevel() { if (!ANALYSER) return 0; ANALYSER.getByteTimeDomainData(LV); let sum = 0; for (let i = 0; i < LV.length; i++) { const v = (LV[i] - 128) / 128; sum += v * v; } const r = Math.min(1, Math.sqrt(sum / LV.length) * 4); lvSmooth = lvSmooth * 0.7 + r * 0.3; return lvSmooth; }
 function unlockAudio() { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === "suspended") ctx.resume(); } catch (e) {} }
 // effetto "glitch" per System Error: piccoli scatti ripetuti e suono un po' digitale
 function glitchify(src, rate) {
@@ -274,7 +281,7 @@ function playPcm(b64, rate) {
   for (let i = 0; i < n0; i++) { let v = bin.charCodeAt(2 * i) | (bin.charCodeAt(2 * i + 1) << 8); if (v > 32767) v -= 65536; data[i] = v / 32768; }
   if (info && info.type === "System Error") data = glitchify(data, rate || 24000);
   const n = data.length, buf = ctx.createBuffer(1, n, rate || 24000), ch = buf.getChannelData(0); ch.set(data);
-  const src = ctx.createBufferSource(); src.buffer = buf; src.connect(ctx.destination);
+  const src = ctx.createBufferSource(); src.buffer = buf; src.connect(OUT());
   $("avatar").classList.add("talk");
   if (SCENE && !amb) amb = ambience(SCENE);
   const delay = amb ? 0.6 : 0;
@@ -333,7 +340,7 @@ function noiseBuf(kind) {
 }
 function ambience(scene) {
   if (!ctx || !scene) return null;
-  const out = ctx.createGain(); out.gain.value = 0; out.connect(ctx.destination);
+  const out = ctx.createGain(); out.gain.value = 0; out.connect(OUT());
   const nodes = [], timers = [];
   const loop = (kind, type, freq, q, vol) => { const s = ctx.createBufferSource(); s.buffer = noiseBuf(kind); s.loop = true; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q || 0.7; const g = ctx.createGain(); g.gain.value = vol; s.connect(f); f.connect(g); g.connect(out); s.start(); nodes.push(s); return g; };
   const hum = (freq, vol) => { const o = ctx.createOscillator(); o.frequency.value = freq; const g = ctx.createGain(); g.gain.value = vol; o.connect(g); g.connect(out); o.start(); nodes.push(o); };
@@ -377,7 +384,7 @@ function playFiller() {
   if (fillerCount >= 3 && fillerGap < 2) return;
   fillerCount++; fillerGap = 0;
   let i = Math.floor(Math.random() * FILLERS.length); if (FILLERS.length > 1 && i === lastFiller) i = (i + 1) % FILLERS.length; lastFiller = i;
-  try { const f = FILLERS[i]; const s = ctx.createBufferSource(); s.buffer = pcmBuffer(f.data, f.rate); const g = ctx.createGain(); g.gain.value = 0.6; s.connect(g); g.connect(ctx.destination); s.start(); fillerSrc = s; $("avatar").classList.add("talk"); s.onended = () => { if (fillerSrc === s) { fillerSrc = null; if (!current) $("avatar").classList.remove("talk"); } }; } catch (e) {}
+  try { const f = FILLERS[i]; const s = ctx.createBufferSource(); s.buffer = pcmBuffer(f.data, f.rate); const g = ctx.createGain(); g.gain.value = 0.6; s.connect(g); g.connect(OUT()); s.start(); fillerSrc = s; $("avatar").classList.add("talk"); s.onended = () => { if (fillerSrc === s) { fillerSrc = null; if (!current) $("avatar").classList.remove("talk"); } }; } catch (e) {}
 }
 async function speak(ticket, el) {
   if (!ticket) return;
@@ -850,31 +857,71 @@ async function start() {
     unlockAudio(); $("wake").classList.add("hidden"); $("bar").classList.remove("hidden"); $("menCard").classList.remove("hidden"); renderMenCard(); if (T === TRIAL) $("doodleStart").classList.remove("hidden"); if (DOODLE_LINK) openDoodle(); else send("__open__", true);
   }, { once: true });
 }
-// 🎬 REGISTRAZIONE (solo artista, 31/12/2026): registra questa scheda del browser con l'audio (voce dei Men compresa) e scarica il video.
-// Niente server, niente richieste: lo fa il browser. Chrome o Edge: nella finestra scegli "Questa scheda" e "Condividi anche l'audio della scheda".
+// 🎬 REGISTRAZIONE (solo artista, 31/12/2026): un clic e parte, nessun permesso da dare.
+// Il browser disegna un video quadrato 1080×1080 con SOLO l'NFT (che dondola quando parla) e la sua voce, poi lo scarica.
+// Niente server e niente richieste. Se l'immagine non si può disegnare (blocco del sito delle immagini), usa la registrazione della scheda.
 (function setupRecorder() {
-  const b = $("recBtn"); if (!ADMIN || !b || !navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia || !window.MediaRecorder) return;
+  const b = $("recBtn"); if (!ADMIN || !b || !window.MediaRecorder) return;
   b.style.display = "";
-  let rec = null, chunks = [], stream = null;
   const types = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
-  const stop = () => { try { rec && rec.state !== "inactive" && rec.stop(); } catch (e) {} };
-  b.onclick = async () => {
-    if (rec && rec.state === "recording") return stop();
-    try { stream = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: { suppressLocalAudioPlayback: false }, preferCurrentTab: true, selfBrowserSurface: "include", systemAudio: "include" }); }
-    catch (e) { return; }
-    if (!stream.getAudioTracks().length) alert("⚠️ No sound: next time tick \"Also share tab audio\" in the window.");
+  let rec = null, chunks = [], raf = 0, extra = null, img = null;
+  const COLORS = { "Hero": "#FF7A6B", "Endangered": "#9BE08A", "System Error": "#B79CFF", "Artist Proof": "#7FB2FF", "Coffee Octopus": "#FF9F4A", "Metamusex Beanie": "#7FE3E0", "Teddy Boy": "#E9B27A", "Rainbow Boy": "#FF9EC4" };
+  const load = (url) => new Promise((res) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => res(null); i.src = url; });
+  function finish(mime) {
+    cancelAnimationFrame(raf); if (extra) extra.getTracks().forEach((t) => t.stop()); extra = null;
+    const mp4 = /mp4/.test(mime), blob = new Blob(chunks, { type: mp4 ? "video/mp4" : "video/webm" });
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `metamusex-men-${T || "talk"}-${today()}.${mp4 ? "mp4" : "webm"}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
+    b.textContent = "🎬 Record"; b.style.background = "var(--pink)";
+    if (!mp4) alert("Saved as .webm: X wants .mp4. Send it to Claude and it will be converted.");
+  }
+  function startRec(stream) {
     const type = types.find((t) => MediaRecorder.isTypeSupported(t)) || "";
     chunks = []; rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 6000000 } : {});
     rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
-    rec.onstop = () => {
-      stream.getTracks().forEach((t) => t.stop());
-      const mp4 = /mp4/.test(rec.mimeType || type), blob = new Blob(chunks, { type: mp4 ? "video/mp4" : "video/webm" });
-      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `metamusex-men-${T || "talk"}-${today()}.${mp4 ? "mp4" : "webm"}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-      b.textContent = "🎬 Record"; b.style.background = "var(--pink)";
-      if (!mp4) alert("Saved as .webm: X wants .mp4. Send it to Claude and it will be converted.");
-    };
-    stream.getVideoTracks()[0].onended = stop; // se fermi la condivisione dalla barra del browser
+    rec.onstop = () => finish(rec.mimeType || type);
     rec.start(1000); b.textContent = "⏹ Stop recording"; b.style.background = "#D7263D";
+  }
+  b.onclick = async () => {
+    if (rec && rec.state === "recording") { rec.stop(); return; }
+    unlockAudio(); if (!ctx) return; OUT();
+    img = img || await load(AVATAR_IMG);
+    // 1) senza permessi: video disegnato dal browser
+    const S = 1080, cv = document.createElement("canvas"); cv.width = S; cv.height = S; const g = cv.getContext("2d");
+    let ok = !!img; try { if (img) { g.drawImage(img, 0, 0, 1, 1); g.getImageData(0, 0, 1, 1); } } catch (e) { ok = false; }
+    if (ok && cv.captureStream) {
+      const bg = COLORS[info && info.type] || "#FFC93C", t0 = performance.now();
+      const draw = () => {
+        g.fillStyle = bg; g.fillRect(0, 0, S, S);
+        g.fillStyle = "rgba(27,27,31,.16)"; for (let y = 10; y < S; y += 26) for (let x = 10; x < S; x += 26) { g.beginPath(); g.arc(x, y, 3, 0, 7); g.fill(); }
+        // dondolio quando parla (come nella pagina: su e giù con una piccola rotazione)
+        const talking = $("avatar").classList.contains("talk"), k = talking ? (Math.sin((performance.now() - t0) / 350 * Math.PI) + 1) / 2 : 0;
+        const box = 760, x0 = (S - box) / 2, y0 = (S - box) / 2, lv = talking ? Math.max(0.15, voiceLevel()) : voiceLevel() * 0.5, now = performance.now();
+        // ✨ alone luminoso che respira con la voce
+        if (lv > 0.02) { const rg = g.createRadialGradient(S / 2, S / 2, box * 0.45, S / 2, S / 2, box * 0.62 + lv * 160); rg.addColorStop(0, "rgba(255,255,255," + (0.55 + lv * 0.4).toFixed(2) + ")"); rg.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = rg; g.fillRect(0, 0, S, S); }
+        // 💥 linee dinamiche da fumetto attorno al Men, più lunghe quando la voce è più forte
+        if (lv > 0.05) {
+          g.strokeStyle = "#1B1B1F"; g.lineCap = "round";
+          for (let i = 0; i < 28; i++) {
+            const a = (i / 28) * Math.PI * 2 + Math.sin(now / 900 + i) * 0.05, flick = 0.55 + 0.45 * Math.abs(Math.sin(now / 120 + i * 1.7));
+            const r0 = box * 0.53, r1 = r0 + (25 + lv * 110) * flick;
+            g.lineWidth = 5 + 4 * flick; g.beginPath(); g.moveTo(S / 2 + Math.cos(a) * r0, S / 2 + Math.sin(a) * r0); g.lineTo(S / 2 + Math.cos(a) * r1, S / 2 + Math.sin(a) * r1); g.stroke();
+          }
+        }
+        g.save(); g.translate(S / 2, S / 2 - k * 10); g.rotate(-k * 1.5 * Math.PI / 180); g.translate(-S / 2, -S / 2);
+        g.fillStyle = "#1B1B1F"; g.fillRect(x0 + 16, y0 + 16, box, box); g.fillRect(x0 - 10, y0 - 10, box + 20, box + 20);
+        g.drawImage(img, x0, y0, box, box); g.restore();
+        raf = requestAnimationFrame(draw);
+      };
+      draw();
+      const stream = cv.captureStream(30); REC_DEST.stream.getAudioTracks().forEach((t) => stream.addTrack(t));
+      try { startRec(stream); return; } catch (e) { cancelAnimationFrame(raf); }
+    }
+    // 2) riserva: registrazione della scheda (il browser chiede quale scheda e l'audio)
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getDisplayMedia) return alert("This browser can't record. Use Chrome or Edge on a computer.");
+    try { extra = await navigator.mediaDevices.getDisplayMedia({ video: { frameRate: 30 }, audio: true, preferCurrentTab: true }); } catch (e) { return; }
+    try { const tr = extra.getVideoTracks()[0]; if (window.CropTarget && tr.cropTo) await tr.cropTo(await CropTarget.fromElement($("avatar"))); } catch (e) {}
+    extra.getVideoTracks()[0].onended = () => { try { rec && rec.state !== "inactive" && rec.stop(); } catch (e) {} };
+    startRec(extra);
   };
 })();
 start();
