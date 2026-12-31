@@ -67,7 +67,8 @@ form button,.btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--i
 .dcol{width:34px;height:34px;border-radius:50%;border:3px solid var(--ink);cursor:pointer;padding:0}
 .dcol.on{outline:3px solid var(--pink);outline-offset:2px}
 .drow{display:flex;gap:8px;justify-content:center;align-items:center;flex-wrap:wrap;margin:6px 0}
-.avatar.talk{box-shadow:6px 6px 0 var(--ink),0 0 34px 12px rgba(255,255,255,.75)!important}
+#fxCanvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none;z-index:0}
+#room .hero{position:relative}#room .hero>*{position:relative;z-index:1}#room .hero>#fxCanvas{position:absolute;z-index:0}
 @keyframes wakePulse{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
 
   /* ===== 29/12/2026 - stessa grafica della home e dell'album ===== */
@@ -141,7 +142,7 @@ form button,.btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--i
 </div></nav>
 <div class="wrap">
   <header>
-    <nav><a class="back" id="allMen" href="talk.html" style="display:none;background:var(--yellow)">👥 My Men</a><a class="back" href="gossip.html">🗣️ Gossip Room</a><a class="back" href="doodles.html">🖍️ Doodle Wall</a><a class="back" href="talents.html">🎭 Meet the Men</a><a class="back" href="talk-info.html">ℹ️ How it works</a><button type="button" class="back" id="recBtn" style="display:none;background:var(--pink);color:#fff;cursor:pointer">🎬 Record</button></nav>
+    <nav><a class="back" id="allMen" href="talk.html" style="display:none;background:var(--yellow)">👥 My Men</a><a class="back" href="gossip.html">🗣️ Gossip Room</a><a class="back" href="doodles.html">🖍️ Doodle Wall</a><a class="back" href="talents.html">🎭 Meet the Men</a><a class="back" href="talk-info.html">ℹ️ How it works</a></nav>
   </header>
 
   <!-- elenco dei Men (quando non c'è ?t=) -->
@@ -163,6 +164,7 @@ form button,.btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--i
       <div class="side info">
         <h1 id="name" class="display">Men</h1>
         <div id="tags"></div>
+        <div id="recBox" style="display:none;margin-top:12px"><select id="recDecor" aria-label="Decorations" style="font:700 14px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:8px 10px;background:#fff;margin-right:6px"></select><button type="button" class="btn" id="recBtn" style="background:var(--pink);color:#fff">🎬 Record a video card</button><button type="button" class="btn" id="recAsk" style="margin-top:6px;background:#fff;font-size:13px;padding:6px 12px">💬 Ask for wishes</button><div class="foot" style="text-align:inherit;margin-top:4px">1. 🎬 Record · 2. 💬 Ask for wishes · 3. ⏹ Stop · 4. post it 📤</div></div>
       </div>
       <div id="avatar" class="avatar"></div>
       <div class="side">
@@ -621,6 +623,7 @@ async function send(message, opening, opts) {
   if (opening && !raw(`mmx_talk_names:${T}:${WHO}`) && Number(raw(`mmx_talk_nameask:${T}:${WHO}`) || 0) < 3) payload.firstTime = true; // anche chi aveva già chiacchierato: la domanda sui nomi arriva una volta
   if (opening) { const lv = raw(`mmx_talk_last:${T}:${WHO}`); if (lv) payload.daysAway = Math.floor((Date.now() - Number(lv)) / 86400000); try { localStorage.setItem(`mmx_talk_last:${T}:${WHO}`, String(Date.now())); } catch (e) {} }
   if (PASS) payload.pass = PASS;
+  if (opts.videoCard) payload.videoCard = true;
   if (opts.doodle) { payload.doodle = true; if (opts.start) payload.doodleStart = true; if (opts.done) payload.doodleDone = true; }
   if (opening && ADDRESS) {
     try {
@@ -857,12 +860,71 @@ async function start() {
     unlockAudio(); $("wake").classList.add("hidden"); $("bar").classList.remove("hidden"); $("menCard").classList.remove("hidden"); renderMenCard(); if (T === TRIAL) $("doodleStart").classList.remove("hidden"); if (DOODLE_LINK) openDoodle(); else send("__open__", true);
   }, { once: true });
 }
+// ✨ EFFETTI NELLA PAGINA: quando il Men parla, alone luminoso e linee da fumetto intorno all'NFT, al ritmo della voce.
+// Gira solo mentre parla (poi si spegne da solo: niente lavoro inutile per il computer).
+(function pageFx() {
+  const av = $("avatar"), hero = document.querySelector("#room .hero"); if (!av || !hero) return;
+  const cv = document.createElement("canvas"); cv.id = "fxCanvas"; hero.insertBefore(cv, hero.firstChild);
+  const g = cv.getContext("2d"); let raf = 0, fade = 0;
+  function frame() {
+    const dpr = window.devicePixelRatio || 1, W = hero.clientWidth, H = hero.clientHeight;
+    if (cv.width !== Math.round(W * dpr) || cv.height !== Math.round(H * dpr)) { cv.width = Math.round(W * dpr); cv.height = Math.round(H * dpr); }
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const talking = av.classList.contains("talk"); fade = talking ? Math.min(1, fade + 0.15) : Math.max(0, fade - 0.06);
+    if (!fade) { raf = 0; return; }
+    const hr = hero.getBoundingClientRect(), ar = av.getBoundingClientRect(), cx = ar.left - hr.left + ar.width / 2, cy = ar.top - hr.top + ar.height / 2, half = ar.width / 2;
+    const lv = Math.max(talking ? 0.15 : 0, voiceLevel()) * fade, now = performance.now();
+    const rg = g.createRadialGradient(cx, cy, half * 0.9, cx, cy, half * 1.25 + lv * 70); rg.addColorStop(0, "rgba(255,255,255," + (0.6 * fade + lv * 0.35).toFixed(2) + ")"); rg.addColorStop(1, "rgba(255,255,255,0)"); g.fillStyle = rg; g.fillRect(0, 0, W, H);
+    g.strokeStyle = "rgba(27,27,31," + fade.toFixed(2) + ")"; g.lineCap = "round";
+    for (let i = 0; i < 28; i++) {
+      const a = (i / 28) * Math.PI * 2 + Math.sin(now / 900 + i) * 0.05, flick = 0.55 + 0.45 * Math.abs(Math.sin(now / 120 + i * 1.7));
+      const r0 = half * 1.08, r1 = r0 + (12 + lv * 55) * flick;
+      g.lineWidth = 2.5 + 2 * flick; g.beginPath(); g.moveTo(cx + Math.cos(a) * r0, cy + Math.sin(a) * r0); g.lineTo(cx + Math.cos(a) * r1, cy + Math.sin(a) * r1); g.stroke();
+    }
+    raf = requestAnimationFrame(frame);
+  }
+  new MutationObserver(() => { if (av.classList.contains("talk") && !raf) raf = requestAnimationFrame(frame); }).observe(av, { attributes: true, attributeFilter: ["class"] });
+})();
 // 🎬 REGISTRAZIONE (solo artista, 31/12/2026): un clic e parte, nessun permesso da dare.
 // Il browser disegna un video quadrato 1080×1080 con SOLO l'NFT (che dondola quando parla) e la sua voce, poi lo scarica.
 // Niente server e niente richieste. Se l'immagine non si può disegnare (blocco del sito delle immagini), usa la registrazione della scheda.
 (function setupRecorder() {
-  const b = $("recBtn"); if (!ADMIN || !b || !window.MediaRecorder) return;
-  b.style.display = "";
+  const b = $("recBtn"); if (!(ADMIN || ADDRESS || T === TRIAL) || !b || !window.MediaRecorder) return;
+  $("recBox").style.display = "";
+  // 🗓️ le decorazioni delle feste compaiono solo nei loro giorni e spariscono quando la festa finisce; il compleanno c'è sempre
+  { const d = new Date(), md = (d.getMonth() + 1) * 100 + d.getDate();
+    const opts = [[md >= 1227 || md <= 106, "newyear", "🎆 Happy New Year"], [md >= 1201 && md <= 1226, "xmas", "🎄 Merry Christmas"], [md >= 207 && md <= 214, "love", "💘 Valentine's Day"], [md >= 1025 && md <= 1031, "halloween", "🎃 Halloween"], [true, "bday", "🎂 Happy Birthday"], [true, "none", "No decorations"]].filter((o) => o[0]);
+    $("recDecor").innerHTML = opts.map((o) => `<option value="${o[1]}">${o[2]}</option>`).join("");
+    $("recDecor").value = birthdayToday() ? "bday" : opts[0][1]; }
+  // 🎉 decori a tema disegnati sopra il video (coriandoli, fuochi, neve, cuori + scritta)
+  const YEAR = (() => { const d = new Date(); return d.getMonth() === 11 ? d.getFullYear() + 1 : d.getFullYear(); })();
+  const DECOR = { newyear: { text: "HAPPY " + YEAR + "!", colors: ["#FFC93C", "#FF3D7F", "#2E6DF2", "#2E9E5B", "#fff"], fx: "confetti", fire: true },
+    xmas: { text: "MERRY CHRISTMAS!", colors: ["#fff"], fx: "snow" }, bday: { text: "HAPPY BIRTHDAY!", colors: ["#FFC93C", "#FF3D7F", "#8B5CF6", "#2E9E5B"], fx: "confetti" },
+    love: { text: "HAPPY VALENTINE'S!", colors: ["#FF3D7F", "#FF9EC4", "#fff"], fx: "hearts" }, halloween: { text: "HAPPY HALLOWEEN!", colors: ["#FF9F4A", "#8B5CF6"], fx: "pumpkins" }, none: null };
+  let parts = [], bursts = [];
+  const WISH = { halloween: "Make a short, funny (never scary for kids) Halloween wish for my friends in your style, max 3 sentences, ready for a video card.", newyear: `Wish a happy ${YEAR} to all my friends in your style: short and funny, max 3 sentences, ready for a video card.`, xmas: "Wish a merry Christmas to all my friends in your style: short and funny, max 3 sentences, ready for a video card.", bday: "Wish a happy birthday to my friend in your style: short and funny, max 3 sentences, ready for a video card.", love: "Make a sweet, funny Valentine's wish in your style: short, max 3 sentences, ready for a video card.", none: "Say hi to my friends in your style: short and funny, max 3 sentences, ready for a video card." };
+  $("recAsk").onclick = () => { if (busy) return; unlockAudio(); stopAudio(); send(WISH[$("recDecor").value] || WISH.none, false, { videoCard: true }); };
+  function decor(g, S, now) {
+    const d = DECOR[$("recDecor").value]; if (!d) return;
+    if (!parts.length) for (let i = 0; i < 110; i++) parts.push({ x: Math.random() * S, y: Math.random() * S, v: 1.5 + Math.random() * 3, r: Math.random() * 6, s: 6 + Math.random() * 10, c: d.colors[i % d.colors.length] });
+    parts.forEach((p) => {
+      p.y += p.v; p.r += 0.05; p.x += Math.sin(now / 700 + p.s) * 0.6; if (p.y > S + 20) { p.y = -20; p.x = Math.random() * S; }
+      g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.fillStyle = d.fx === "snow" ? "rgba(255,255,255,.9)" : p.c;
+      if (d.fx === "snow") { g.beginPath(); g.arc(0, 0, p.s / 2.5, 0, 7); g.fill(); }
+      else if (d.fx === "hearts") { g.font = (p.s * 2.4) + "px serif"; g.fillText("♥", 0, 0); }
+      else if (d.fx === "pumpkins") { g.font = (p.s * 2.6) + "px serif"; g.fillText(p.s > 11 ? "🎃" : "🦇", 0, 0); }
+      else g.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2);
+      g.restore();
+    });
+    if (d.fire) {
+      if (Math.random() < 0.03) { const bx = 120 + Math.random() * (S - 240), by = 90 + Math.random() * 220, c = d.colors[Math.floor(Math.random() * 4)]; bursts.push({ x: bx, y: by, t: now, c }); }
+      bursts = bursts.filter((u) => now - u.t < 1400);
+      bursts.forEach((u) => { const k = (now - u.t) / 1400; g.strokeStyle = u.c; g.globalAlpha = 1 - k; g.lineWidth = 5; for (let i = 0; i < 14; i++) { const a = i / 14 * Math.PI * 2, r0 = k * 90, r1 = r0 + 26; g.beginPath(); g.moveTo(u.x + Math.cos(a) * r0, u.y + Math.sin(a) * r0); g.lineTo(u.x + Math.cos(a) * r1, u.y + Math.sin(a) * r1); g.stroke(); } g.globalAlpha = 1; });
+    }
+    g.textAlign = "center"; g.font = "400 96px Bangers, 'Work Sans', sans-serif"; g.lineJoin = "round"; g.lineWidth = 14; g.strokeStyle = "#1B1B1F"; g.fillStyle = "#FFC93C";
+    g.strokeText(d.text, S / 2, 112); g.fillText(d.text, S / 2, 112);
+  }
+  function stamp(g, S) { g.textAlign = "center"; g.font = "700 28px 'Work Sans', sans-serif"; g.lineWidth = 6; g.strokeStyle = "#1B1B1F"; g.fillStyle = "#fff"; const t = "Metamusex Men #" + T + " · talk to your Men on metamusex.github.io"; g.strokeText(t, S / 2, S - 28); g.fillText(t, S / 2, S - 28); }
   const types = ["video/mp4;codecs=avc1,mp4a.40.2", "video/mp4", "video/webm;codecs=vp9,opus", "video/webm"];
   let rec = null, chunks = [], raf = 0, extra = null, img = null;
   const COLORS = { "Hero": "#FF7A6B", "Endangered": "#9BE08A", "System Error": "#B79CFF", "Artist Proof": "#7FB2FF", "Coffee Octopus": "#FF9F4A", "Metamusex Beanie": "#7FE3E0", "Teddy Boy": "#E9B27A", "Rainbow Boy": "#FF9EC4" };
@@ -871,7 +933,7 @@ async function start() {
     cancelAnimationFrame(raf); if (extra) extra.getTracks().forEach((t) => t.stop()); extra = null;
     const mp4 = /mp4/.test(mime), blob = new Blob(chunks, { type: mp4 ? "video/mp4" : "video/webm" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `metamusex-men-${T || "talk"}-${today()}.${mp4 ? "mp4" : "webm"}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    b.textContent = "🎬 Record"; b.style.background = "var(--pink)";
+    b.textContent = "🎬 Record a video card"; b.style.background = "var(--pink)"; parts = []; bursts = [];
     if (!mp4) alert("Saved as .webm: X wants .mp4. Send it to Claude and it will be converted.");
   }
   function startRec(stream) {
@@ -910,6 +972,7 @@ async function start() {
         g.save(); g.translate(S / 2, S / 2 - k * 10); g.rotate(-k * 1.5 * Math.PI / 180); g.translate(-S / 2, -S / 2);
         g.fillStyle = "#1B1B1F"; g.fillRect(x0 + 16, y0 + 16, box, box); g.fillRect(x0 - 10, y0 - 10, box + 20, box + 20);
         g.drawImage(img, x0, y0, box, box); g.restore();
+        decor(g, S, now); stamp(g, S);
         raf = requestAnimationFrame(draw);
       };
       draw();
