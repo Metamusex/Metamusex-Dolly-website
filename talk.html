@@ -355,8 +355,10 @@ function noiseBuf(kind) {
   for (let i = 0; i < n; i++) { const w = Math.random() * 2 - 1; if (kind === "brown") { last = (last + 0.02 * w) / 1.02; d[i] = last * 3.5; } else d[i] = w; }
   return buf;
 }
+let REC_ON = false; // 🎬 mentre si registra niente rumori di fondo (il video resta pulito)
+const AMB_KEY = "mmx_talk_amb";
 function ambience(scene) {
-  if (!ctx || !scene) return null;
+  if (!ctx || !scene || REC_ON || raw(AMB_KEY) === "off") return null;
   const out = ctx.createGain(); out.gain.value = 0; out.connect(OUT());
   const nodes = [], timers = [];
   const loop = (kind, type, freq, q, vol) => { const s = ctx.createBufferSource(); s.buffer = noiseBuf(kind); s.loop = true; const f = ctx.createBiquadFilter(); f.type = type; f.frequency.value = freq; f.Q.value = q || 0.7; const g = ctx.createGain(); g.gain.value = vol; s.connect(f); f.connect(g); g.connect(out); s.start(); nodes.push(s); return g; };
@@ -378,7 +380,7 @@ function ambience(scene) {
   };
   if (!S[scene]) return null;
   S[scene]();
-  out.gain.linearRampToValueAtTime(0.35, ctx.currentTime + 0.8);
+  out.gain.linearRampToValueAtTime(0.18, ctx.currentTime + 0.8);
   return { stop() { const t = ctx.currentTime; out.gain.cancelScheduledValues(t); out.gain.setValueAtTime(out.gain.value, t); out.gain.linearRampToValueAtTime(0, t + 1.2); timers.forEach(clearTimeout); setTimeout(() => nodes.forEach((n) => { try { n.stop(); } catch (e) {} }), 1400); } };
 }
 const SCENE_LABEL = { office: "🏢 at the office", cafe: "☕ in a café", forest: "🎋 in the bamboo forest", serverroom: "🖥️ in the server room", gallery: "🖼️ at the gallery", street: "🛹 on the street", party: "🎉 backstage at a party", rain: "🌧️ at home, raining", kitchen: "🍯 in the kitchen" };
@@ -863,6 +865,8 @@ async function start() {
   const mode = ADMIN ? "🎨 artist visit" : PASS ? "🎟️ visit pass" : !ADDRESS && T === TRIAL ? "👀 free chat" : "";
   $("tags").innerHTML = `<span class="tag">${esc(info.type)}</span><span class="tag" style="background:var(--panel)">${esc(info.level)}</span>${mode ? `<span class="tag" style="background:var(--pink);color:#fff">${mode}</span>` : ""}`;
   $("foot").innerHTML = `AI character · may make mistakes · not financial advice · don't share personal info · <a href="talk-info.html">how it works</a>${history.length ? ' · <a href="#" id="forget">forget this chat</a>' : ""}`;
+  $("foot").insertAdjacentHTML("beforeend", ` · <a href="#" id="ambLink">${raw(AMB_KEY) === "off" ? "🔈 background sounds: off" : "🔊 background sounds: on"}</a>`);
+  $("ambLink").addEventListener("click", (e) => { e.preventDefault(); const off = raw(AMB_KEY) !== "off"; try { localStorage.setItem(AMB_KEY, off ? "off" : "on"); } catch (er) {} if (off && amb) { try { amb.stop(); } catch (er) {} amb = null; } e.target.textContent = off ? "🔈 background sounds: off" : "🔊 background sounds: on"; });
   if (ADMIN || ADDRESS) { $("foot").insertAdjacentHTML("beforeend", ' · <a href="#" id="memLink">🧠 memories</a>'); $("memLink").addEventListener("click", (e) => { e.preventDefault(); showMemories(); }); }
   renderFriendTags();
   const f = $("forget"); if (f) f.addEventListener("click", (e) => { e.preventDefault(); if (confirm("Delete this chat from this device?")) { ls.del(HKEY); history = []; renderHistory(); } });
@@ -982,7 +986,7 @@ async function start() {
   const COLORS = { "Hero": "#FF7A6B", "Endangered": "#9BE08A", "System Error": "#B79CFF", "Artist Proof": "#7FB2FF", "Coffee Octopus": "#FF9F4A", "Metamusex Beanie": "#7FE3E0", "Teddy Boy": "#E9B27A", "Rainbow Boy": "#FF9EC4" };
   const load = (url) => new Promise((res) => { const i = new Image(); i.crossOrigin = "anonymous"; i.onload = () => res(i); i.onerror = () => res(null); i.src = url; });
   function finish(mime) {
-    cancelAnimationFrame(raf); if (extra) extra.getTracks().forEach((t) => t.stop()); extra = null;
+    REC_ON = false; cancelAnimationFrame(raf); if (extra) extra.getTracks().forEach((t) => t.stop()); extra = null;
     const mp4 = /mp4/.test(mime), blob = new Blob(chunks, { type: mp4 ? "video/mp4" : "video/webm" });
     const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `metamusex-men-${T || "talk"}-${today()}.${mp4 ? "mp4" : "webm"}`; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 10000);
     b.textContent = "🎬 Record"; $("recCard").textContent = "🎬 Record the card"; [b, $("recCard")].forEach((x) => { x.style.background = "var(--pink)"; x.disabled = false; x.style.opacity = 1; }); parts = []; bursts = [];
@@ -993,6 +997,7 @@ async function start() {
     chunks = []; rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 6000000 } : {});
     rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
     rec.onstop = () => finish(rec.mimeType || type);
+    REC_ON = true; if (amb) { try { amb.stop(); } catch (e) {} amb = null; }
     rec.start(1000); btn.textContent = "⏹ Stop recording"; btn.style.background = "#D7263D"; const other = btn === b ? $("recCard") : b; other.disabled = true; other.style.opacity = 0.4;
   }
   $("recCard").onclick = () => go("card", $("recCard"));
