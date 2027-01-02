@@ -145,6 +145,23 @@ async function artistView() {
   const L = (out.doodles || []).filter((d) => d.status !== "reject");
   document.getElementById("contest").innerHTML = contestBox({ month: new Date().toISOString().slice(0, 7) });
   grid.insertAdjacentHTML("beforebegin", `<div class="panel adminbar">🎨 Artist view: faded doodles are waiting for you. Tick <b>Approved</b> to show them to everyone, untick to hide them again. Visitors only see the approved ones.</div>`);
+  // ➕ 02/01/2027: aggiungi il disegno di un'altra persona (es. mandato su X): entra in gara come tutti
+  grid.insertAdjacentHTML("beforebegin", `<details class="panel adminbar" id="addBox"><summary><b>➕ Add someone's doodle</b> (e.g. shared on X but not sent)</summary>
+    <div style="display:grid;gap:8px;margin-top:10px;max-width:520px">
+      <input type="file" id="adFile" accept="image/*">
+      <input id="adTitle" maxlength="60" placeholder="Title (in English)" style="font:15px 'Work Sans',sans-serif;padding:7px 9px;border:2px solid #1B1B1F;border-radius:8px">
+      <input id="adNick" maxlength="30" placeholder="Signed by (their name, e.g. Dutch)" style="font:15px 'Work Sans',sans-serif;padding:7px 9px;border:2px solid #1B1B1F;border-radius:8px">
+      <input id="adWallet" maxlength="42" placeholder="Their wallet 0x… (optional: needed for the Doodle Champion badge)" style="font:15px 'Work Sans',sans-serif;padding:7px 9px;border:2px solid #1B1B1F;border-radius:8px">
+      <button id="adGo" class="btn" style="justify-self:start">📌 Put it on the wall</button><span id="adMsg"></span></div></details>`);
+  document.getElementById("adGo").onclick = async () => {
+    const f = document.getElementById("adFile").files[0], m = document.getElementById("adMsg");
+    if (!f) { m.textContent = "Choose the image first."; return; }
+    m.textContent = "Sending…"; document.getElementById("adGo").disabled = true;
+    const data = await new Promise((res) => { const im = new Image(), u = URL.createObjectURL(f); im.onload = () => { const k = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", 0.88).split(",")[1]); }; im.onerror = () => res(""); im.src = u; });
+    if (!data) { m.textContent = "⚠️ This image can't be read."; document.getElementById("adGo").disabled = false; return; }
+    const r = await admin({ op: "add", image: { mime: "image/jpeg", data }, title: document.getElementById("adTitle").value, nick: document.getElementById("adNick").value, wallet: document.getElementById("adWallet").value.trim() });
+    if (r.ok) { m.textContent = "✅ On the wall! Reloading…"; setTimeout(() => location.reload(), 1200); } else { m.textContent = "⚠️ " + (r.error || "Not saved, try again."); document.getElementById("adGo").disabled = false; }
+  };
   msg.textContent = `${L.filter((d) => d.status === "approve").length} on the wall · ${L.filter((d) => d.status === "pending").length} waiting`;
   grid.innerHTML = L.map((d, i) => `<div class="card${d.status === "approve" ? "" : " pending"}" style="--r:${((i * 37) % 5) - 2}deg"><div class="img" ${d.img ? `style="background-image:url('${d.img}')"` : `data-id="${esc(d.id)}"`}></div><div class="t">“${esc(d.title || "Untitled masterpiece")}”</div><div class="n">${d.nick ? "by " + esc(d.nick) : "by a mystery artist"}${d.date ? " · " + esc(d.date) : ""}</div><div style="padding:0 10px 6px"><button data-edit="${esc(d.id)}" data-t="${esc(d.title || "")}" data-n="${esc(d.nick || "")}" style="font:12px 'Space Mono',monospace;border:2px solid #1B1B1F;border-radius:999px;background:#fff;padding:2px 9px;cursor:pointer">✏️ edit</button></div><div style="padding:0 10px 6px;font:600 13px 'Work Sans',sans-serif">${d.artist ? "✏️ Example · out of competition" : "❤️ " + (Number(d.likes) || 0) + " likes (only you see them)"}</div><label class="ok"><input type="checkbox" data-ok="${esc(d.id)}" ${d.status === "approve" ? "checked" : ""}> Approved</label></div>`).join("");
   // ✏️ modifica direttamente nella scheda (niente finestre pop-up, che su alcuni telefoni e app non si aprono)

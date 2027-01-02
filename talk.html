@@ -814,26 +814,21 @@ async function shareDoodle(photo, title, comment) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "my-doodle.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   window.open(`https://x.com/intent/post?text=${encodeURIComponent(text)}&url=${encodeURIComponent(link)}`, "_blank", "noopener");
 }
+// 📌 02/01/2027: il disegno va DA SOLO al Doodle Wall (lo pubblica l'artista dopo averlo controllato). Chi non lo vuole, tocca "Keep it private".
 function wallOffer(el, photo, title, comment) {
-  const sh = document.createElement("div"); sh.className = "tools";
-  sh.innerHTML = `<button class="shareD" style="background:var(--yellow)">📤 Share my doodle</button><span class="foot" style="text-align:left">On a computer the image downloads: attach it to your post.</span>`;
-  sh.querySelector(".shareD").onclick = () => shareDoodle(photo, title, comment);
-  el.appendChild(sh);
   const box = document.createElement("div"); box.className = "pass"; box.style.background = "#fff";
-  box.innerHTML = `<div class="display" style="font-size:22px">📌 Put it on the Doodle Wall?</div>
-    <div style="display:flex;gap:10px;align-items:flex-start;margin:6px 0"><img src="${photo.url}" alt="" style="width:90px;height:90px;object-fit:cover;border:2px solid var(--ink);border-radius:8px">
-    <div style="flex:1;font-size:13px">${title ? `“${esc(title)}”<br>` : ""}<span class="foot" style="text-align:left;display:block;margin-top:4px">${ADMIN ? "Signed: Metamusex" : ADDRESS ? "✍️ Signed with your OpenSea name" : "✍️ Signed as \"a mystery artist\". <a href=\"collector-album.html\">Log in to the album</a> to sign it with your OpenSea name."}</span></div></div>
-    <label style="display:flex;gap:6px;font-size:12px;align-items:flex-start"><input type="checkbox" id="wOk" style="width:auto;flex:none;margin:2px 0 0"> <span>I made this doodle, it shows no faces, names or personal info, and I agree to show it on the public <a href="doodles.html" target="_blank">Doodle Wall</a>${ADDRESS && !ADMIN ? " with my OpenSea name" : ""}. The artist checks it before it appears. Under 18? Ask a parent first.</span></label>
-    <div class="tools" style="flex-wrap:wrap;margin-top:8px"><button id="wSend">📌 Send it</button><button id="wNo">No thanks</button></div><div id="wMsg" class="foot" style="text-align:left"></div>`;
+  box.innerHTML = `<div style="display:flex;gap:10px;align-items:center"><img src="${photo.url}" alt="" style="width:70px;height:70px;object-fit:cover;border:2px solid var(--ink);border-radius:8px">
+    <div style="flex:1;font-size:14px"><b id="wMsg">📌 Sending it to the <a href="doodles.html" target="_blank">Doodle Wall</a>…</b><div class="foot" style="text-align:left;margin-top:3px">${ADMIN ? "Signed: Metamusex" : ADDRESS ? "Signed with your OpenSea name" : 'Signed "a mystery artist" (<a href="collector-album.html">log in</a> to use your OpenSea name)'} · the artist checks every doodle before it appears.</div></div></div>
+    <div class="tools" style="flex-wrap:wrap"><button class="shareD" style="background:var(--yellow)">📤 Share my doodle</button><button id="wPriv" style="display:none">🙈 Keep it private</button></div>`;
   el.appendChild(box);
-  box.querySelector("#wNo").onclick = () => box.remove();
-  box.querySelector("#wSend").onclick = async () => {
-    if (!box.querySelector("#wOk").checked) { box.querySelector("#wMsg").textContent = "Tick the box first."; return; }
-    box.querySelector("#wSend").disabled = true; box.querySelector("#wMsg").textContent = "Sending…";
-    let r; try { r = await api({ action: "agentDoodleSubmit", image: { mime: photo.mime, data: photo.data }, title, consent: true, visitorId, address: ADDRESS, adminKey: ADMIN || undefined }); } catch (e) { r = { ok: false, error: "Connection problem. Try again." }; }
-    box.querySelector("#wMsg").textContent = r.ok ? "✅ " + (r.info || "Sent!") : "⚠️ " + (r.error || "Something went wrong.");
-    if (r.ok) { box.querySelector(".tools").remove(); box.querySelector("label").remove(); } else box.querySelector("#wSend").disabled = false;
-  };
+  box.querySelector(".shareD").onclick = () => shareDoodle(photo, title, comment);
+  (async () => {
+    let r; try { r = await api({ action: "agentDoodleSubmit", image: { mime: photo.mime, data: photo.data }, title, consent: true, auto: true, visitorId, address: ADDRESS, adminKey: ADMIN || undefined }); } catch (e) { r = { ok: false, error: "Connection problem." }; }
+    const m = box.querySelector("#wMsg");
+    if (!r.ok) { m.textContent = "⚠️ " + (r.error || "It didn't reach the Doodle Wall.") ; return; }
+    m.innerHTML = '✅ On its way to the <a href="doodles.html" target="_blank">Doodle Wall</a>!';
+    if (r.id) { const b = box.querySelector("#wPriv"); b.style.display = ""; b.onclick = async () => { b.disabled = true; let x; try { x = await api({ action: "agentDoodleWithdraw", id: r.id, visitorId, address: ADDRESS }); } catch (e) { x = { ok: false }; } if (x.ok) { m.textContent = "🙈 OK, it stays private: removed from the Doodle Wall."; b.remove(); } else { b.disabled = false; m.textContent = "⚠️ Couldn't remove it, try again."; } }; }
+  })();
 }
 
 // ---------- avvio ----------
