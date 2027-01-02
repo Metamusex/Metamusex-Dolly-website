@@ -819,7 +819,8 @@ function wallOffer(el, photo, title, comment) {
   const box = document.createElement("div"); box.className = "pass"; box.style.background = "#fff";
   box.innerHTML = `<div style="display:flex;gap:10px;align-items:center"><img src="${photo.url}" alt="" style="width:70px;height:70px;object-fit:cover;border:2px solid var(--ink);border-radius:8px">
     <div style="flex:1;font-size:14px"><b id="wMsg">📌 Sending it to the <a href="doodles.html" target="_blank">Doodle Wall</a>…</b><div class="foot" style="text-align:left;margin-top:3px">${ADMIN ? "Signed: Metamusex" : ADDRESS ? "Signed with your OpenSea name" : 'Signed "a mystery artist" (<a href="collector-album.html">log in</a> to use your OpenSea name)'} · the artist checks every doodle before it appears.</div></div></div>
-    <div class="tools" style="flex-wrap:wrap"><button class="shareD" style="background:var(--yellow)">📤 Share my doodle</button><button id="wPriv" style="display:none">🙈 Keep it private</button></div>`;
+    <div class="tools" style="flex-wrap:wrap"><button class="shareD" style="background:var(--yellow)">📤 Share my doodle</button><button id="wPriv" style="display:none">🙈 Keep it private</button></div>
+    ${ADMIN || ADDRESS ? "" : `<div id="wSign" style="display:none;gap:6px;flex-wrap:wrap;align-items:center;margin-top:6px"><input id="wNick" maxlength="30" placeholder="✍️ Your X name, e.g. @yourname" style="flex:1;min-width:200px;font:15px 'Work Sans',sans-serif;padding:7px 10px;border:2px solid var(--ink);border-radius:999px"><button class="btn" id="wSignGo" style="font-size:13px;padding:6px 12px">Sign</button><span class="foot" style="text-align:left;width:100%">Sign with the name you use on X, so the artist can find you for giveaways and the Doodle of the Month. Never your real full name.</span></div>`}`;
   el.appendChild(box);
   box.querySelector(".shareD").onclick = () => shareDoodle(photo, title, comment);
   (async () => {
@@ -827,6 +828,8 @@ function wallOffer(el, photo, title, comment) {
     const m = box.querySelector("#wMsg");
     if (!r.ok) { m.textContent = "⚠️ " + (r.error || "It didn't reach the Doodle Wall.") ; return; }
     m.innerHTML = '✅ On its way to the <a href="doodles.html" target="_blank">Doodle Wall</a>!';
+    const sg = box.querySelector("#wSign");
+    if (r.id && sg) { sg.style.display = "flex"; box.querySelector("#wSignGo").onclick = async () => { const nk = box.querySelector("#wNick").value.trim(); if (!nk) return; const go = box.querySelector("#wSignGo"); go.disabled = true; let x; try { x = await api({ action: "agentDoodleSign", id: r.id, nick: nk }); } catch (e) { x = { ok: false }; } if (x.ok) { sg.innerHTML = `<span class="foot" style="text-align:left">✍️ Signed: <b>${esc(x.nick)}</b></span>`; } else { go.disabled = false; alert(x.error || "Not saved, try again."); } }; }
     if (r.id) { const b = box.querySelector("#wPriv"); b.style.display = ""; b.onclick = async () => { b.disabled = true; let x; try { x = await api({ action: "agentDoodleWithdraw", id: r.id, visitorId, address: ADDRESS }); } catch (e) { x = { ok: false }; } if (x.ok) { m.textContent = "🙈 OK, it stays private: removed from the Doodle Wall."; b.remove(); } else { b.disabled = false; m.textContent = "⚠️ Couldn't remove it, try again."; } }; }
   })();
 }
