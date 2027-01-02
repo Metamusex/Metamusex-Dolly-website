@@ -4640,7 +4640,7 @@ function renderAlbumGrid(byGroup) {
 
 function resolveImageUrl(url) {
   if (!url) return "";
-  if (url.startsWith("ipfs://")) return "https://ipfs.io/ipfs/" + url.slice("ipfs://".length).replace(/^ipfs\//, "");
+  if (url.startsWith("ipfs://")) return "https://ipfs2.seadn.io/ipfs/" + url.slice("ipfs://".length).replace(/^ipfs\//, "");
   if (url.startsWith("ar://")) return "https://arweave.net/" + url.slice("ar://".length);
   return url;
 }
