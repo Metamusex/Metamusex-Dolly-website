@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Men Puzzle · Metamusex</title>
+<meta name="description" content="He's in pieces. Put him back together.">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Work+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1B1B1F;--paper:#FFF8F0;--yellow:#FFC93C}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#FF9E80 radial-gradient(rgba(27,27,31,.16) 1.6px,transparent 1.6px) 0 0/14px 14px;color:var(--ink);font:17px/1.5 'Work Sans',sans-serif;overflow-x:clip}
+.topbar{background:var(--paper);border-bottom:3px solid var(--ink)}
+.topbar div{max-width:1120px;margin:0 auto;padding:0 20px;min-height:56px;display:flex;align-items:center;gap:22px}
+.topbar a{color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.topbar .logo{font:400 23px Bangers,cursive;letter-spacing:.03em;margin-right:auto}
+.topbar .album{background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:5px 14px}
+main{max-width:1000px;margin:0 auto;padding:32px 20px 60px;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);grid-template-areas:"g t" "g c";grid-template-rows:auto 1fr;column-gap:44px;row-gap:20px}
+.t{grid-area:t}.g{grid-area:g}.c{grid-area:c}
+h1{font:400 clamp(38px,5.6vw,62px)/1 Bangers,cursive;letter-spacing:.03em;margin:0 0 8px}
+p{margin:0}
+#c{display:block;width:100%;aspect-ratio:900/1290;border:4px solid var(--ink);border-radius:18px;background:var(--yellow);box-shadow:7px 7px 0 var(--ink);touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+.row{display:flex;flex-wrap:wrap;gap:10px;margin:0 0 18px}
+.btn{font:700 16px 'Work Sans',sans-serif;color:var(--ink);background:#fff;border:3px solid var(--ink);border-radius:999px;min-height:46px;padding:8px 16px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center}
+.btn[aria-pressed=true],.btn.main{background:var(--yellow)}
+#say{font-weight:700;margin:0 0 18px;min-height:1.5em}
+ol{margin:0 0 18px;padding:16px 18px 16px 42px;background:var(--paper);border:3px solid var(--ink);border-radius:16px}
+li+li{margin-top:6px}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid #1B1B1F;outline-offset:4px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);grid-template-areas:"t" "g" "c";grid-template-rows:none;padding:16px 22px 40px;row-gap:16px}.hide{display:none}.g{width:min(100%,calc((100svh - 196px)/1.44));margin:0 auto}h1{font-size:30px;margin:0 0 2px}.t p{font-size:16px;line-height:1.35}main{row-gap:10px!important;padding-top:10px!important}.topbar div{padding:0 14px;min-height:50px!important}.topbar .logo{font-size:19px}}
+</style>
+</head>
+<body>
+<nav class="topbar" aria-label="Site"><div>
+  <a class="logo" href="index.html">METAMUSEX &amp; DOLLY</a>
+  <a class="hide" href="index.html#men">Meet</a><a class="hide" href="index.html#collections">Collect</a><a class="hide" href="index.html#play">Play</a><a class="hide" href="index.html#artist">The Artist</a>
+  <a class="album" href="collector-album.html">🏆 Album</a>
+</div></nav>
+<main>
+  <div class="t"><h1 id="h">He's in pieces.</h1><p id="p">Put him back together. Drag the pieces onto the board: they click when they're right.</p></div>
+  <div class="g"><canvas id="c" width="900" height="1290" role="img" aria-label="Jigsaw puzzle"></canvas></div>
+  <div class="c">
+    <p id="say" role="status">Loading…</p>
+    <div class="row" id="done" hidden><button class="btn main" id="save">Save my picture</button><a class="btn" id="share" target="_blank" rel="noopener">Share on X</a></div>
+    <ol id="enter" hidden>
+      <li>Finish either puzzle. Any level counts.</li>
+      <li>Save your picture.</li>
+      <li>Quote the giveaway post with your picture and follow @MetaMuseX.</li>
+    </ol>
+    <div class="row" id="kinds"></div>
+    <div class="row" id="levels"></div>
+    <div class="row"><button class="btn" id="ghost" aria-pressed="true">Hint picture</button><button class="btn" id="help">Place one for me</button><button class="btn" id="again">Shuffle again</button></div>
+  </div>
+</main>
+<script>
+(async () => {
+  // puzzles/puzzles.json: "current" = puzzle che si apre; "post" = link del post del giveaway (vuoto = nessun giveaway)
+  const SITE = "https://metamusex.github.io/Metamusex-Dolly-website", INK = "#1B1B1F";
+  const $ = (i) => document.getElementById(i), cv = $("c"), ctx = cv.getContext("2d"), S = 900, H = 1290, B = 30, W = 840;
+  let item, im, id;
+  try {
+    const list = await (await fetch("puzzles/puzzles.json", { cache: "no-cache" })).json();
+    id = new URLSearchParams(location.search).get("p"); if (!id || !list[id]) id = list.current; item = list[id];
+    const i = await new Promise((ok, no) => { const q = new Image(); q.onload = () => ok(q); q.onerror = no; q.src = item.image; });
+    im = document.createElement("canvas"); im.width = im.height = W; const q = im.getContext("2d"); q.imageSmoothingQuality = "high"; q.drawImage(i, 0, 0, W, W);
+  } catch (e) { $("h").textContent = "No puzzle today"; $("p").textContent = "He's all in one piece. Come back soon."; document.querySelector(".g").hidden = document.querySelector(".c").hidden = true; return; }
+  try { await Promise.all([document.fonts.load("90px Bangers"), document.fonts.load("700 40px 'Work Sans'")]); } catch (e) {}
+
+  const post = /^https:\/\/(x|twitter)\.com\//.test(item.post || "") ? item.post : "";
+  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let n = 3, ghost = true, pcs = [], hold = null, finger = null, start = 0, won = 0, helped = false, moves = 0;
+// gioco del 15: quadratini che scorrono nello spazio vuoto. cells[posto] = numero del quadratino, l'ultimo e' il vuoto
+let kind = "jig", cells15 = [], nums = false, slide = null;
+const mix15 = () => { const T = n * n; cells15 = Array.from({ length: T }, (_, i) => i); let e = T - 1, last = -1; const go1 = () => { const c = [e % n ? e - 1 : -1, e % n < n - 1 ? e + 1 : -1, e - n, e + n].filter((v) => v >= 0 && v < T && v !== last), t = c[Math.random() * c.length | 0]; cells15[e] = cells15[t]; cells15[t] = T - 1; last = e; e = t; }; for (let i = 0; i < T * 22; i++) go1(); if (cells15.every((v, i) => v === i)) go1(); slide = null; };
+const draw15 = (q, all) => { const c = W / n, T = n * n; if (!all) { q.fillStyle = "#1B1B1F"; q.fillRect(B, B, W, W); }
+  cells15.forEach((t, k) => { if (t === T - 1 && !all) return; let X = B + k % n * c, Y = B + (k / n | 0) * c; if (slide && slide.t.includes(t)) { const r = 1 - slide.p; X += slide.dx * c * r; Y += slide.dy * c * r; } q.drawImage(im, t % n * W / n, (t / n | 0) * W / n, W / n, W / n, X, Y, c, c); q.lineWidth = 4; q.strokeStyle = "#1B1B1F"; q.strokeRect(X, Y, c, c); if (nums && !all) { q.fillStyle = "#FFF8F0"; q.beginPath(); q.arc(X + 32, Y + 32, 24, 0, 7); q.fill(); q.stroke(); q.fillStyle = "#1B1B1F"; q.textAlign = "center"; q.font = "700 28px 'Work Sans',sans-serif"; q.fillText(t + 1, X + 32, Y + 42); } }); };
+const tap15 = (a, b) => { const c = W / n, i = (a - B) / c | 0, j = (b - B) / c | 0; if (a < B || b < B || i >= n || j >= n || slide) return; const e = cells15.indexOf(n * n - 1), ei = e % n, ej = e / n | 0; if ((i === ei) === (j === ej)) return; // stessa riga o colonna del vuoto
+  const dx = Math.sign(i - ei), dy = Math.sign(j - ej), t = []; let k = e; while (k !== j * n + i) { const m = k + dx + dy * n; cells15[k] = cells15[m]; t.push(cells15[m]); k = m; } cells15[k] = n * n - 1; if (!start) start = performance.now(); moves++; slide = { t, dx, dy, p: calm ? 1 : 0 };
+  const go1 = () => { slide.p = Math.min(1, slide.p + .17); if (slide.p < 1) { draw(); return requestAnimationFrame(go1); } slide = null; if (cells15.every((v, q) => v === q)) finish(), tell(); else tell(); draw(); }; go1(); };
+
+  const clock = () => { const t = Math.round(won / 1000); return (t / 60 | 0) + ":" + String(t % 60).padStart(2, "0"); };
+  const finish = () => { won = Math.max(1, performance.now() - start); $("done").hidden = false; $("help").hidden = true; };
+  const build = () => {
+    const c = W / n, pad = c * .3, sg = () => Math.random() < .5 ? 1 : -1, V = Array.from({ length: n }, () => Array.from({ length: n + 1 }, sg)), Z = Array.from({ length: n + 1 }, () => Array.from({ length: n }, sg));
+    const side = (q, k) => { if (k) { const h = -k * c; q.lineTo(c * .36, 0); q.bezierCurveTo(c * .44, 0, c * .42, h * .06, c * .39, h * .11); q.bezierCurveTo(c * .33, h * .24, c * .67, h * .24, c * .61, h * .11); q.bezierCurveTo(c * .58, h * .06, c * .56, 0, c * .64, 0); } q.lineTo(c, 0); };
+    pcs = [];
+    for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+      const o = document.createElement("canvas"); o.width = o.height = Math.ceil(c + pad * 2); const q = o.getContext("2d");
+      q.translate(pad, pad); q.beginPath(); q.moveTo(0, 0);
+      for (const k of [j ? Z[j][i] : 0, i < n - 1 ? V[j][i + 1] : 0, j < n - 1 ? -Z[j + 1][i] : 0, i ? -V[j][i] : 0]) { side(q, k); q.translate(c, 0); q.rotate(Math.PI / 2); }
+      q.closePath(); q.save(); q.clip(); q.drawImage(im, -i * c, -j * c); q.restore(); q.lineWidth = 4; q.strokeStyle = INK; q.lineJoin = "round"; q.stroke();
+      pcs.push({ o, c, ok: false, tray: true, x: 0, y: 0, X: B + (i + .5) * c, Y: B + (j + .5) * c });
+    }
+    for (let i = pcs.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [pcs[i], pcs[j]] = [pcs[j], pcs[i]]; }
+    const col = { 3: 5, 4: 6, 5: 9 }[n], rows = Math.ceil(n * n / col), w = 850 / col, h = 375 / rows, z = Math.min(w, h) / (c * 1.52);
+    pcs.forEach((p, i) => { p.z = z; p.sx = 25 + w * (i % col + .5); p.sy = 898 + h * ((i / col | 0) + .5); });
+    hold = null; start = won = moves = 0; helped = false; if (kind === "slide") mix15(); $("done").hidden = true; $("help").hidden = false; tell(); draw();
+  };
+  const tell = () => { $("say").textContent = won ? (helped ? "Solved, with a little help. He won't tell." : "Solved! He feels like himself again.") : kind === "slide" ? (moves ? `${moves} ${moves === 1 ? "move" : "moves"}` : "Tap a tile next to the gap.") : `${pcs.filter((p) => p.ok).length} of ${pcs.length} pieces in place`; };
+  const at = (q, p, X, Y, z, lift) => { const w = p.o.width * z; q.save(); if (lift) { q.shadowColor = "rgba(27,27,31,.5)"; q.shadowBlur = lift; q.shadowOffsetY = lift * .6; } q.drawImage(p.o, X - w / 2, Y - w / 2, w, w); q.restore(); };
+  const paint = (q, h) => { q.fillStyle = "#FFC93C"; q.fillRect(0, 0, S, h); q.fillStyle = "rgba(27,27,31,.13)"; for (let b = 0; b < h; b += 26) for (let a = (b / 26 & 1) * 13; a < S; a += 26) { q.beginPath(); q.arc(a, b, 3.4, 0, 7); q.fill(); } q.fillStyle = INK; q.fillRect(B - 8, B - 8, W + 16, W + 16); q.fillStyle = "#FFF8F0"; q.fillRect(B, B, W, W); };
+  const result = (q) => { q.textAlign = "center"; q.fillStyle = INK; q.font = "100px Bangers,cursive"; q.fillText("Solved!", 450, 992); q.font = "700 38px 'Work Sans',sans-serif"; q.fillText(`${item.name} · ${kind === "slide" ? `${n}×${n} tiles` : `${n * n} pieces`} · ${clock()}`, 450, 1056, 840); };
+  const draw = () => {
+    paint(ctx, H);
+    if (kind === "slide") { draw15(ctx, won); if (won) return result(ctx); if (ghost) { ctx.fillStyle = INK; ctx.fillRect(292, 912, 316, 316); ctx.imageSmoothingQuality = "high"; ctx.drawImage(im, 300, 920, 300, 300); } return; }
+    if (ghost && !won) { ctx.globalAlpha = .2; ctx.drawImage(im, B, B); ctx.globalAlpha = 1; }
+    for (const p of pcs) if (p.ok) at(ctx, p, p.X, p.Y, 1, 0);
+    if (won) return result(ctx);
+    for (const p of pcs) if (!p.ok && p !== hold) p.tray ? at(ctx, p, p.sx, p.sy, p.z, 0) : at(ctx, p, p.x, p.y, 1, 8);
+    if (hold) at(ctx, hold, hold.x, hold.y, 1, 26);
+  };
+  const lock = (p) => { p.ok = true; p.tray = false; if (pcs.every((v) => v.ok)) { finish(); } tell(); };
+
+  const pt = (e) => { const b = cv.getBoundingClientRect(), k = cv.clientLeft; return [(e.clientX - b.left - k) / cv.clientWidth * S, (e.clientY - b.top - k) / cv.clientHeight * H]; };
+  const move = (e) => { if (!hold || e.pointerId !== finger) return; const [a, b] = pt(e); hold.x = Math.max(0, Math.min(S, a)); hold.y = Math.max(0, Math.min(H, b - hold.up)); hold.tray = false; draw(); };
+  cv.addEventListener("pointerdown", (e) => {
+    if (won || hold) return; const [a, b] = pt(e); if (kind === "slide") return tap15(a, b); let best = null;
+    for (const p of pcs) { if (p.ok) continue; const r = p.c * (p.tray ? p.z * .74 : .55); if (Math.abs(a - (p.tray ? p.sx : p.x)) < r && Math.abs(b - (p.tray ? p.sy : p.y)) < r) best = p; }
+    if (!best) return;
+    hold = best; finger = e.pointerId; if (!start) start = performance.now(); hold.up = e.pointerType === "touch" ? 60 : 0; // sul telefono il pezzo sta sopra il dito, cosi' si vede
+    pcs.push(pcs.splice(pcs.indexOf(hold), 1)[0]); try { cv.setPointerCapture(finger); } catch (_) {} move(e);
+  });
+  cv.addEventListener("pointermove", move);
+  const drop = (e) => { if (!hold || e.pointerId !== finger) return; const p = hold; hold = null; if (Math.hypot(p.x - p.X, p.y - p.Y) < p.c * .3) lock(p); else if (p.y > B + W + 10) p.tray = true; draw(); };
+  cv.addEventListener("pointerup", drop); cv.addEventListener("pointercancel", drop);
+
+  const menu = () => {
+    const mk = (box, l, on, f) => { $(box).textContent = ""; for (const [t, k] of l) { const b = document.createElement("button"); b.className = "btn"; b.textContent = t; b.setAttribute("aria-pressed", k === on); b.onclick = () => { f(k); menu(); build(); }; $(box).append(b); } };
+    mk("kinds", [["🧩 Jigsaw", "jig"], ["🔲 Sliding tiles", "slide"]], kind, (k) => { kind = k; });
+    mk("levels", kind === "slide" ? [["Easy, 3×3", 3], ["Medium, 4×4", 4], ["Hard, 5×5", 5]] : [["Easy, 9", 3], ["Medium, 16", 4], ["Hard, 25", 5]], n, (k) => { n = k; });
+    $("help").textContent = kind === "slide" ? "Show numbers" : "Place one for me"; kind === "slide" ? $("help").setAttribute("aria-pressed", nums) : $("help").removeAttribute("aria-pressed");
+    $("p").textContent = kind === "slide" ? "Slide him back together. Tap a tile in line with the gap and it moves." : "Put him back together. Drag the pieces onto the board: they click when they're right.";
+  };
+  menu();
+  $("ghost").onclick = () => { ghost = !ghost; $("ghost").setAttribute("aria-pressed", ghost); draw(); };
+  $("help").onclick = () => { if (kind === "slide") { nums = !nums; $("help").setAttribute("aria-pressed", nums); return draw(); } const p = pcs.find((v) => !v.ok); if (!p || won) return; if (!start) start = performance.now(); helped = true; lock(p); draw(); };
+  $("again").onclick = build;
+  // immagine da salvare: quadro finito, tempo e indirizzo del sito
+  $("save").onclick = () => {
+    const c = document.createElement("canvas"); c.width = S; c.height = 1140; const q = c.getContext("2d"); paint(q, 1140); if (kind === "slide") draw15(q, true); else for (const p of pcs) at(q, p, p.X, p.Y, 1, 0); result(q); q.font = "700 27px 'Work Sans',sans-serif"; q.fillText("Metamusex Men · @MetaMuseX", 450, 1108);
+    c.toBlob(async (blob) => {
+      const file = new File([blob], "metamusex-puzzle.png", { type: "image/png" });
+      if (matchMedia("(pointer:coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) { try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === "AbortError") return; } }
+      const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000);
+    }, "image/png");
+  };
+  if (post) { $("enter").hidden = false; $("share").textContent = "Open the giveaway post"; $("share").href = post; }
+  else $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(`He was in pieces. I fixed him. 🧩\n\nYour turn:\n${SITE}/puzzle.html`);
+  build();
+})();
+</script>
+</body>
+</html>

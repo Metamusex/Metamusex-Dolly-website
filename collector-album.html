@@ -703,7 +703,7 @@
 
   .page-nav-buttons .nav-break { display: none; flex-basis: 100%; text-align: center; font: 700 12px 'Space Mono', monospace; padding-top: 4px; }
   .page-nav-buttons:has(#menStudioBtn:not([style*="none"])) .nav-break { display: block; }
-  .page-nav-buttons #eventAdminBtn, .page-nav-buttons #menStudioBtn, .page-nav-buttons #doodleAdminBtn { background: var(--yellow); border-style: dashed; }
+  .page-nav-buttons #eventAdminBtn, .page-nav-buttons #menStudioBtn, .page-nav-buttons #doodleAdminBtn, .page-nav-buttons #menEffectsBtn { background: var(--yellow); border-style: dashed; }
 
   .trait-page { margin-top: 0; }
   .page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 24px; min-height: 250px; border: 3px solid var(--ink); border-radius: var(--radius); box-shadow: var(--shadow-hard); padding: 0 36px 0 32px; margin-bottom: 32px; overflow: hidden;
@@ -944,6 +944,8 @@
       <!-- 28/12/2026 - Studio dei Men (storie, gossip, diario, segreti): visibile SOLO col wallet del founder -->
       <button type="button" id="menStudioBtn" class="secondary" style="display:none;" onclick="window.open('men-studio.html', '_blank');">🛠️ Men Studio</button>
       <button type="button" id="doodleAdminBtn" class="secondary" style="display:none;" onclick="window.open('doodles.html', '_blank');">🖍️ Doodle Wall (approve)</button>
+      <!-- 02/01/2027 - raccolta di effetti e giochi dei Men (promemoria dell'artista): visibile SOLO col wallet del founder -->
+      <button type="button" id="menEffectsBtn" class="secondary" style="display:none;" onclick="window.open('men-effects.html', '_blank');">🎮 Men Effects &amp; Games</button>
     </div>
 
     <div id="mainView">
@@ -3250,6 +3252,8 @@ function updatePreviewNavVisibility(address) {
   if (menStudioBtn) menStudioBtn.style.display = isFounderWallet(address) ? "" : "none";
   const doodleAdminBtn = document.getElementById("doodleAdminBtn");
   if (doodleAdminBtn) doodleAdminBtn.style.display = isFounderWallet(address) ? "" : "none";
+  const menEffectsBtn = document.getElementById("menEffectsBtn");
+  if (menEffectsBtn) menEffectsBtn.style.display = isFounderWallet(address) ? "" : "none";
   const talkMenBtn = document.getElementById("talkMenBtn");
   if (talkMenBtn) talkMenBtn.style.display = (TALK_PUBLIC || isFounderWallet(address)) ? "" : "none";
   fase6Btn.style.display = (unlocked && FASE6_ENABLED) ? "" : "none";

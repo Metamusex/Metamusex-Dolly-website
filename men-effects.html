@@ -1,0 +1,631 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Men effects · Artist only</title>
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Rock+Salt&family=Work+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1B1B1F;--yellow:#FFC93C;--bg:#FF8DB5}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;color-scheme:light;background:var(--bg) radial-gradient(rgba(27,27,31,.15) 1.6px,transparent 1.6px) 0 0/14px 14px;color:var(--ink);font:17px/1.5 'Work Sans',sans-serif;overflow-x:clip;transition:background-color .3s}
+main{max-width:1000px;margin:0 auto;padding:22px 16px 50px}
+h1{font:400 clamp(32px,5vw,48px)/1 Bangers,cursive;letter-spacing:.03em;margin:0 0 16px}
+h2{font:400 clamp(30px,4vw,42px)/1 Bangers,cursive;letter-spacing:.03em;margin:0 0 10px}
+p{margin:0 0 14px}
+.top{display:flex;flex-wrap:wrap;gap:6px 18px}.top a{color:var(--ink);font-weight:700}
+button,input,select{font:700 16px 'Work Sans',sans-serif;color:var(--ink);border:3px solid var(--ink);border-radius:999px;background:#fff;min-height:46px;padding:8px 16px}
+button{cursor:pointer}
+button[aria-pressed=true],.main{background:var(--yellow)}
+#tabs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:22px}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+#top{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:34px;align-items:start}
+.stage{perspective:1000px}
+#card{background:#fff;border:4px solid var(--ink);border-radius:20px;padding:12px;box-shadow:7px 7px 0 var(--ink);touch-action:pan-y;cursor:grab;user-select:none;-webkit-user-select:none}
+.uv #card,.holo #card,.hid #card,.op #card,.pz #card,.co #card{touch-action:none}
+canvas{display:block;width:100%;aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;background:#ddd}
+.pz canvas{aspect-ratio:900/1290}
+.pal{display:grid;grid-template-columns:repeat(8,1fr);gap:7px;margin:0 0 16px}.pal button,.pal input{min-height:0;aspect-ratio:1;padding:0;border-radius:12px;width:100%}.pal button[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px;background:var(--c)}.pal input{cursor:pointer}.pal input::-webkit-color-swatch-wrapper{padding:0}.pal input::-webkit-color-swatch{border:0;border-radius:8px}
+dl{margin:18px 0 0;border-top:3px solid var(--ink)}
+dl div{display:grid;grid-template-columns:118px minmax(0,1fr);gap:10px;padding:9px 0;border-bottom:2px solid var(--ink)}
+dt{font-weight:700}dd{margin:0}
+label{display:block;font-weight:700;margin:0 0 12px}label input{display:block;width:100%;margin-top:4px;border-radius:12px;font-weight:400}
+#say{font-weight:700;min-height:1.5em}
+:focus-visible{outline:4px solid #2E6DF2;outline-offset:3px}
+[hidden]{display:none!important}
+@media(max-width:720px){#top{grid-template-columns:minmax(0,1fr);gap:22px}#tabs{grid-template-columns:1fr 1fr}button{padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+.sw{min-width:52px}.sw[aria-pressed=true]{outline:4px solid var(--ink);outline-offset:2px}.solo .row.r5{grid-template-columns:repeat(5,1fr)}.solo .sw{min-width:0}
+.solo #tabs,.solo #see,.solo h1,.solo #info,.solo .top{display:none}
+.solo main{max-width:560px;padding:12px 14px 18px}
+.solo #top{display:flex;flex-direction:column;align-items:stretch;gap:0}.solo #top>div:last-child{display:contents}
+.solo h2{order:1;font-size:clamp(25px,7.4vw,38px);margin:0 46px 3px 0}.solo #p{order:2;margin:0 0 9px;line-height:1.35;font-size:16px}
+.solo .row button{white-space:nowrap}.solo .stage{align-self:center;order:3;width:min(100%,calc(100svh - 268px));min-width:min(100%,250px);margin:0 auto}.solo #say{order:4;margin:9px 0 7px;min-height:1.4em;line-height:1.4;text-align:center}.solo #ctl{order:5}
+.solo.pz .stage{width:min(100%,calc((100svh - 236px)/1.4))}.solo.co .stage{width:min(100%,calc(100svh - 300px))}
+.solo #card{padding:6px;border-width:3px;border-radius:16px;box-shadow:4px 4px 0 var(--ink)}
+.solo .row{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin:0 0 7px}.solo .row.r3{grid-template-columns:repeat(3,1fr)}.solo .row.r4{grid-template-columns:repeat(4,1fr)}.solo .row button{padding:6px 4px;min-height:46px;font-size:15px;line-height:1.15}
+.solo .pal{gap:6px;margin:8px 0;grid-template-columns:repeat(7,1fr)}.solo .pal button{border-radius:10px;aspect-ratio:auto;height:38px}.solo.co #say:empty{display:none}.solo #p{padding-right:30px}
+#see{margin:0 0 18px}#x{position:fixed;right:12px;top:10px;z-index:9;width:44px;min-height:44px;padding:0;display:none}.solo #x{display:block}
+</style>
+</head>
+<body>
+<main>
+<p class="top"><a href="collector-album.html">← Album</a> <a href="men-studio.html">🛠️ Men Studio</a> <a href="puzzle.html">🧩 Puzzle dei collezionisti</a></p>
+<h1>Effetti e giochi dei Men</h1>
+<p id="lock" role="status">🔒 Controllo la chiave d'artista…</p>
+<div id="all" hidden>
+<div id="tabs"></div>
+<button type="button" id="see" class="main">📱 Come lo vede il collezionista</button>
+<button type="button" id="x" aria-label="Close">✕</button>
+<div id="top">
+  <div class="stage"><div id="card" tabindex="0" role="group" aria-label="Carta"><canvas id="c" width="900" height="900"></canvas></div></div>
+  <div>
+    <h2 id="h"></h2><p id="p"></p>
+    <div id="ctl"></div>
+    <p id="say" role="status"></p>
+    <dl id="info"></dl>
+  </div>
+</div>
+</div>
+</main>
+<script>
+// pagina privata: si apre solo con la chiave d'artista dell'album (richiesta che controlla la chiave e non cambia niente)
+(async () => {
+  const API = "https://script.google.com/macros/s/AKfycbz1_mzE_Jz9LiMcoztL_tmKwNaIrtJuMYSxsm0hwgoy_zVn0XTF_0uP2UXmXdd3e9rg/exec", L = document.getElementById("lock");
+  let key = "", ok = false; try { key = localStorage.getItem("mmx_evo_admin_key") || ""; ok = !!key && sessionStorage.getItem("mmx_fx_ok") === "1"; } catch (e) {}
+  const no = "🔒 Pagina riservata all'artista: apri prima l'album con la tua chiave d'artista.";
+  if (!key) { L.textContent = no; return; }
+  if (!ok) {
+    let r = {}; try { r = await (await fetch(API, { method: "POST", body: JSON.stringify({ action: "agentStudio", key, op: "secret", row: 0 }) })).json(); } catch (e) { L.textContent = "⚠️ Connessione non riuscita: ricarica la pagina."; return; }
+    if (r.ok || r.error === "Secret not found.") { try { sessionStorage.setItem("mmx_fx_ok", "1"); } catch (e) {} } else { L.textContent = r.error === "Wrong artist key." ? no : "⚠️ " + (r.error || "Errore, ricarica la pagina."); return; }
+  }
+  const s = document.createElement("script"); s.src = "men-effects.js"; s.onload = () => { L.hidden = true; document.getElementById("all").hidden = false; effects(); }; s.onerror = () => { L.textContent = "⚠️ Manca il file men-effects.js."; }; document.body.append(s);
+})();
+function effects() {
+const $ = (i) => document.getElementById(i), cv = $("c"), ctx = cv.getContext("2d"), S = 900, card = $("card");
+const calm = matchMedia("(prefers-reduced-motion:reduce)").matches, LOW = matchMedia("(pointer:coarse)").matches; let solo = false;
+const load = (s) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = s; });
+const layer = (n = S) => { const c = document.createElement("canvas"); c.width = c.height = n; return [c, c.getContext("2d")]; };
+const cache = {};
+// immagini, sagoma e ombra di un Men, preparate una volta sola
+const men = async (k) => cache[k] || (cache[k] = (async () => {
+  const m = MEN[k], bg = await load(m.bg), g = []; for (const [s, d] of m.g) g.push([await load(s), d]);
+  const [cut, q] = layer(); g.forEach(([i]) => q.drawImage(i, 0, 0, S, S));
+  const [sh, w] = layer(); w.drawImage(soft(soft(cut, 50), 56), 0, 0); w.globalCompositeOperation = "source-in"; w.fillStyle = "#000"; w.fillRect(0, 0, S, S);
+  const [full, f] = layer(); f.drawImage(bg, 0, 0, S, S); f.drawImage(cut, 0, 0);
+  return { bg, g, cut, sh, full };
+})());
+
+const FX = {
+  holo: { tab: "✨ Olografica", col: "#8FD3FF", h: "Carta olografica", p: "Trascina il dito sulla carta: su un telefono vero basterà inclinarlo.", info: [["Uso", "Evoluzione: per i Men evoluti, con l'evento dopo il prossimo."], ["Per te", "Nessun lavoro: usa i livelli già sul sito."], ["Per chi vince", "Il suo premio (polpo, berretto, orso) viene in avanti e brilla."], ["Nuovi evoluti", "Funziona da sola con i prossimi evoluti."], ["Limite", "È bella da guardare, ma non c'è niente da scoprire."]] },
+  uv: { tab: "🔦 Luce UV", col: "#C9B6FF", h: "Messaggio al futuro", p: "Il collezionista scrive un messaggio e sceglie un giorno. Sposta la luce sul Men per leggerlo.", info: [["Uso", "Messa da parte: forse una futura evoluzione, da studiare. Non usarla nei challenge."], ["Per te", "Nessun lavoro. Se vuoi, disegni tu le decorazioni."], ["Per chi vince", "Un intento o un augurio che il suo Men custodisce."], ["Ritorno", "L'unica che dà un motivo per tornare dopo mesi."], ["Limite", "Chi perde il link perde il messaggio. La data è un gioco, non una cassaforte."]] },
+  hid: { tab: "👁️ Nascosto", col: "#9BE3B0", h: "Hidden Men", p: "Il ritratto è fatto di pallini, e dentro c'è nascosto il numero del Men. Se non lo leggi, allontana un po' lo schermo.", info: [["Uso", "Giochi nella chat con i Men."], ["Per te", "Nessun lavoro: la pagina lo crea dal ritratto."], ["Per chi vince", "Poco: è più un gioco per tutti che un premio."], ["Visibilità", "Ottima per i giveaway: si gioca anche senza NFT."], ["In più", "Con il numero si può aprire la pagina di quel Men e conoscerlo."], ["Limite", "Chi distingue male i colori fa più fatica: serve sempre il pulsante per mostrarlo."]] },
+  op: { tab: "🌀 Op art", col: "#FFE27A", h: "", p: "", info: [["Uso", "Giochi nella chat con i Men. Infinito e Sfera solo con i Men posseduti."], ["Per te", "Nessun lavoro: si creano dai livelli dei Men."], ["Gioco", "Ogni immagine parte con una domanda. Risolta, resta libera da guardare e condividere."], ["Limite", "Chi soffre di vertigini può trovarle fastidiose: devono restare lente."]] },
+  pz: { tab: "🧩 Puzzle", col: "#FF9E80", h: "Il puzzle del Men", p: "Trascina i pezzi dal vassoio al quadro: quando sono al posto giusto si agganciano da soli.", info: [["Uso", "Solo nei challenge: incastro e quadratini, uno alla volta."], ["Per te", "Nessun lavoro: si crea da solo con qualunque immagine, anche una cover o un annuncio."], ["Chi possiede", "Gioca con i suoi Men."], ["Contest", "Un puzzle uguale per tutti, anche per chi non ha NFT: chi lo finisce entra nell'estrazione."], ["Limite", "Meglio non premiare il più veloce: il tempo si può falsificare. Il sorteggio è più giusto."]] },
+  co: { tab: "🖍️ Da colorare", col: "#FFD1E3", h: "", p: "", info: [["Uso", "Coloring book: solo nei challenge. Unisci i puntini: nella chat con i Men."], ["Per te", "Il disegno al tratto si ricava da solo dai livelli. Per un contest puoi darmi tu le linee pulite: verrebbero ancora meglio."], ["Chi possiede", "Colora il suo Men e condivide la sua versione."], ["Contest", "Stesso disegno per tutti, colori liberi: ognuno pubblica il suo. È la sorella della Doodle Challenge."], ["Limite", "I Men scuri (capelli neri, ombre) possono avere zone più difficili da riempire."]] },
+  ba: { tab: "🔄 Prima / Dopo", col: "#FFB27A", h: "Prima / Dopo", p: "È quella scelta per le cover, qui su un Coffee Octopus. Trascina la carta.", info: [["Uso", "Evoluzione: solo per le cover."], ["Per te", "Servono le immagini originali di 22 Men."], ["Per chi vince", "Cambia solo un dettaglio: l'effetto è debole."], ["Cover", "Se la dai a tutti, non è più speciale per le cover."]] }
+};
+// testi in inglese per la vista del collezionista
+const EN = { "No, riprova.": "Nope. Try again.", "Eccolo!": "Here he is!", "Mostramelo": "Show me", "Un altro": "Another one", "Caught him! Era girato al contrario.": "Caught him!", "My brush! Trovato.": "My brush! Thank you.", "My brush! E adesso vedi tutto il suo lato segreto.": "My brush! Now you know my secret side.", "Thank you! Era lui.": "Thank you! My head was spinning.", "Pop! Ma non era lui.": "Pop! Wrong guy.", "Sharp eye! Era proprio fermo.": "Sharp eye! He was on a break.", "Too cool for this pattern. Trovato!": "Too cool for this pattern!", "Sharp eye! È lui.": "Sharp eye! That's him.", "E adesso lo vedi: è lui!": "There he is!", "Parti dall'1": "Start from 1.", "Sharp eye! Trovato.": "Sharp eye!", "Tocca un quadratino vicino allo spazio vuoto.": "Tap a tile next to the gap." };
+const tr = (t) => !solo ? t : EN[t] || t.replace(/^Sharp eye! Riconosciuto piegando le righe al (\d+)%\.$/, "Sharp eye! You only needed $1% of me.").replace(/^Prossimo: (\d+)$/, "Next: $1").replace(/^Pezzi a posto: (\d+) di (\d+)$/, "$1 of $2 in place").replace(/^Mosse: (\d+)$/, "Moves: $1").replace(/^Finito in (.+) con (\d+) mosse!$/, "Solved in $1, $2 moves!");
+const HINT = { inf: "Drag to travel through the pictures. Tap him when you see him.", glass: "Slide the crystal ball over me. Tap the brush when you see it.", bubbles: "Tap his bubble.", room: "Drag to look around. Tap the brush.", vort: "Tap the one that isn't moving.", face: "Drag right, slowly. Then pick a name.", tile: "Drag right to wake them up, then tap him.", ball: "Drag the bubble around, then pick a name.", img: "Too close? Hold your phone a bit further away.", num: "There's a number in the dots.", move: "Drag me: I only show up when I move.", eye: "Look far away, through the screen, until two dots become three.", holo: "Move me around. I look good from every angle.", ba: "Drag me and watch me change.", book: "Pick a color, tap a shape.", dots: "Start from 1 and follow the numbers.", jig: "Drag each piece to its place. It clicks when it's right.", slide: "Tap a tile in line with the gap.", uv: "Move the light over me." };
+const SAY = { set t(v) { $("say").textContent = tr(v); } };
+const QS = { img: "Who's hiding in the dots?", num: "Which number do you see?", move: "I'm here. Can you see me?", eye: "Look through me. Who am I?", uv: "I wrote you something.", holo: "Same Men. New depth.", ba: "Same Men. New life.", jig: "I'm in pieces. Help!", slide: "I'm all mixed up. Help!" };
+const fit = () => { const e = document.querySelector(".stage"); e.style.width = ""; if (!solo) return; for (let i = 0; i < 3; i++) { const o = document.documentElement.scrollHeight - innerHeight; if (o <= 0) break; e.style.width = Math.max(200, e.offsetWidth - Math.ceil(o / (fx === "pz" ? 1.4 : 1)) - 1) + "px"; e.style.minWidth = "0"; } };
+addEventListener("resize", () => fit());
+const gkey = () => fx === "op" ? (om === "orb" ? ov : om) : fx === "hid" ? mode : fx === "co" ? cm : fx === "pz" ? kind : fx;
+let fx = "holo", who = "octopus", M = null, x = .5, y = .5, gx = .5, gy = .5, mine = false, raf = 0, down = false, t0 = 0;
+let msg = "Did you finish the painting?", day = "", locked = false, uvLit = null, uvDark = null, seen = null, tot = 1, found = 0, solved = false;
+
+const holo = () => {
+  const dx = (x - .5) * 2, dy = (y - .5) * 2, U = 40, k = 1.08;
+  const put = (im, d) => { const s = S * k, o = (S - s) / 2; ctx.drawImage(im, o + dx * U * d, o + dy * U * d * .7, s, s + (d >= 0 ? 26 : 0)); };
+  ctx.globalCompositeOperation = "source-over"; ctx.globalAlpha = 1; put(M.bg, -.9);
+  // pellicola arcobaleno: forte sullo sfondo, leggera sul personaggio
+  const foil = (a, mode) => { const o = (dx * .9 + dy * .5) * S; const g = ctx.createLinearGradient(-S + o, -S * .3, S + o, S * 1.3); for (let i = 0; i <= 14; i++) g.addColorStop(i / 14, `hsla(${(i * 62 + dx * 90) % 360},95%,62%,${a * (i % 2 ? 1 : .15)})`); ctx.globalCompositeOperation = mode; ctx.fillStyle = g; ctx.fillRect(0, 0, S, S); ctx.globalCompositeOperation = "source-over"; };
+  foil(.62, "hard-light");
+  // puntini che si accendono a seconda dell'angolo
+  for (const [a, b, r, f] of DOTS) { const l = Math.max(0, Math.cos(f + dx * 5 + dy * 4)) ** 8; if (l > .04) { ctx.globalAlpha = l; ctx.fillStyle = "#fff"; ctx.beginPath(); ctx.arc(a - dx * 30, b - dy * 20, r, 0, 7); ctx.fill(); } } ctx.globalAlpha = 1;
+  ctx.globalAlpha = .42; put2(M.sh, -dx * 30 + 14, -dy * 20 + 20); ctx.globalAlpha = 1;
+  M.g.forEach(([im, d]) => put(im, d < 0 ? d : d === 1 ? 1 : d * .7));
+  foil(.15, "soft-light");
+  const g = ctx.createRadialGradient(x * S, y * S, 0, x * S, y * S, S * .55); g.addColorStop(0, "rgba(255,255,255,.34)"); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.globalCompositeOperation = "soft-light"; ctx.fillStyle = g; ctx.fillRect(0, 0, S, S); ctx.globalCompositeOperation = "source-over";
+};
+const put2 = (im, a, b) => ctx.drawImage(im, a - S * .04, b - S * .04, S * 1.08, S * 1.08);
+let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+const DOTS = Array.from({ length: 150 }, () => [rnd() * S, rnd() * S, 1.5 + rnd() * 3.5, rnd() * 6.3]);
+
+const R = 150, N = 36;
+const makeUv = async () => {
+  try { await document.fonts.load("60px 'Rock Salt'", msg); } catch (e) {}
+  const text = locked ? "not yet! come back on " + nice(day) : msg;
+  const [t, q] = layer(); q.textAlign = "center"; q.textBaseline = "middle"; let z = 74, L;
+  for (; z > 28; z -= 4) { q.font = `${z}px 'Rock Salt',cursive`; L = [""]; for (const w of text.split(/\s+/)) { const n = (L[L.length - 1] + " " + w).trim(); if (q.measureText(n).width > 690 && L[L.length - 1]) L.push(w); else L[L.length - 1] = n; } if (L.length * z * 1.75 < 470 && L.every((s) => q.measureText(s).width <= 720)) break; }
+  q.save(); q.translate(450, 490); q.rotate(-.05); q.fillStyle = "#D8FF5A"; L.forEach((s, i) => q.fillText(s, 0, (i - (L.length - 1) / 2) * z * 1.75, 780)); q.restore();
+  q.strokeStyle = "#FF7AD9"; q.lineWidth = 8; q.lineJoin = "round";
+  for (const [a, b, k, r] of [[110, 130, 1.3, -.3], [790, 110, 1, .3], [90, 790, 1, .2], [800, 780, 1.3, -.2], [450, 70, .8, .1]]) { q.save(); q.translate(a, b); q.rotate(r); q.scale(k, k); q.beginPath(); for (let i = 0; i <= 10; i++) { const c = i * Math.PI / 5, h = i % 2 ? 17 : 42; q.lineTo(Math.sin(c) * h, -Math.cos(c) * h); } q.stroke(); q.restore(); }
+  const mk = (mul) => { const [c, d] = layer(); d.drawImage(M.full, 0, 0); d.globalCompositeOperation = "multiply"; d.fillStyle = mul; d.fillRect(0, 0, S, S); d.globalCompositeOperation = "source-over"; return [c, d]; };
+  uvDark = mk("#1C1146")[0]; const [lc, l] = mk("#6A3DFF"); l.shadowColor = "#C6FF3D"; l.shadowBlur = 24; l.drawImage(t, 0, 0); l.shadowBlur = 0; l.drawImage(t, 0, 0); uvLit = lc;
+  const [s, sq] = layer(N); sq.drawImage(t, 0, 0, N, N); const px = sq.getImageData(0, 0, N, N).data; seen = new Set(); for (let i = 0; i < N * N; i++) if (px[i * 4 + 3] > 45) seen.add(i); tot = seen.size || 1; found = 0; SAY.t = "";
+};
+const [spot, sp] = layer();
+const uv = () => {
+  ctx.drawImage(uvDark, 0, 0); const X = x * S, Y = y * S;
+  if (found) { ctx.globalAlpha = found; ctx.drawImage(uvLit, 0, 0); ctx.globalAlpha = 1; }
+  if (found < 1) { sp.globalCompositeOperation = "source-over"; sp.clearRect(0, 0, S, S); sp.drawImage(uvLit, 0, 0); sp.globalCompositeOperation = "destination-in"; const g = sp.createRadialGradient(X, Y, R * .45, X, Y, R); g.addColorStop(0, "#000"); g.addColorStop(1, "transparent"); sp.fillStyle = g; sp.fillRect(0, 0, S, S); ctx.drawImage(spot, 0, 0); }
+  if (!found && mine) { for (const i of seen) { const a = (i % N + .5) * S / N - X, b = ((i / N | 0) + .5) * S / N - Y; if (a * a + b * b < R * R * .5) seen.delete(i); } if (seen.size < tot * .25) { found = .02; SAY.t = locked ? "He won't say a word before that day." : "You wrote this to yourself. So, how did it go?"; grow(); } }
+};
+const grow = () => { found = calm ? 1 : Math.min(1, found + .04); draw(); if (found < 1 && fx === "uv") requestAnimationFrame(grow); };
+
+// puntini: da fermo il Men ha gli stessi identici puntini dello sfondo; muovendo la carta i suoi scorrono e lo si vede
+const H = 170, [dots, dq] = layer(H), PAL = [[255, 61, 127], [255, 201, 60], [47, 169, 160], [27, 27, 31], [255, 248, 240], [139, 92, 246]];
+let part = null, noise = null;
+const makeHid = () => {
+  part = new Int8Array(H * H).fill(-1); noise = Array.from({ length: 6 }, () => Uint8Array.from({ length: H * H }, () => Math.random() * 6 | 0));
+  M.g.forEach(([im, d]) => { const [, w] = layer(H); w.drawImage(im, 8, 10, H - 16, H - 10); const a = w.getImageData(0, 0, H, H).data, n = d < 0 ? 4 : d === 1 ? 3 : d > .2 ? 2 : d > 0 ? 1 : 0; for (let k = 0; k < H * H; k++) if (a[k * 4 + 3] > 127) part[k] = n; });
+};
+const moveDraw = () => {
+  const o = dq.createImageData(H, H), X = Math.round((x - .5) * 90), Y = Math.round((y - .5) * 60), sp = [[1, 1], [.7, .7], [1.3, 1.3], [-1, 1], [-.6, -.6]];
+  for (let r = 0; r < H; r++) for (let c = 0; c < H; c++) { const k = r * H + c, p = part[k]; let v; if (p < 0) v = noise[5][k]; else { const a = ((c - Math.round(X * sp[p][0])) % H + H) % H, b = ((r - Math.round(Y * sp[p][1])) % H + H) % H; v = noise[p][b * H + a]; } const q = PAL[v]; o.data.set([q[0], q[1], q[2], 255], k * 4); }
+  dq.putImageData(o, 0, 0); ctx.imageSmoothingEnabled = false; ctx.drawImage(dots, 0, 0, S, S); ctx.imageSmoothingEnabled = true;
+  if (solved) { const e = S / H; ctx.globalAlpha = .88; ctx.drawImage(M.cut, 8 * e, 10 * e, (H - 16) * e, (H - 10) * e); ctx.globalAlpha = 1; }
+};
+
+// Magic Eye: le due meta' di ogni coppia di puntini sono piu' vicine dove il Men e' in rilievo
+// livelli: misura dei puntini, distanza tra le coppie, rilievo, sagoma unica o a piu' piani, ombra di aiuto
+let eye = null, elev = 0;
+const EL = [["Facile", { G: 300, P: 44, D: 13, flat: 1, hint: .34 }], ["Medio", { G: 300, P: 44, D: 13, flat: 1, hint: 0 }], ["Difficile", { G: 450, P: 62, D: 14, flat: 0, hint: 0 }]];
+const makeEye = () => {
+  const { G, P, D, flat, hint } = EL[elev][1], [, q] = layer(G), u = G / 18, top = G * .09 | 0; q.fillStyle = "#000"; q.fillRect(0, 0, G, G);
+  for (const [im, z] of M.g) { if (flat && z < 0) continue; const [o, w] = layer(G); w.drawImage(im, u, u + top, G - 2 * u, G - u); w.globalCompositeOperation = "source-in"; const g = flat ? 255 : z < 0 ? 90 : z === 1 ? 255 : z > .2 ? 205 : 160; w.fillStyle = `rgb(${g},${g},${g})`; w.fillRect(0, 0, G, G); q.drawImage(o, 0, 0); }
+  const z = q.getImageData(0, 0, G, G).data, [e, eq] = layer(G), out = eq.createImageData(G, G);
+  for (let a = 0; a < G; a++) { const line = new Int8Array(G); for (let c = 0; c < G; c++) { const d = z[(a * G + c) * 4] / 255, s = P - Math.round(d * D); line[c] = c >= s && Math.random() > .01 ? line[c - s] : Math.random() * 6 | 0; const k = PAL[line[c]], m = 1 - (d > .5 ? hint : 0); out.data.set([k[0] * m, k[1] * m, k[2] * m, 255], (a * G + c) * 4); } }
+  eq.putImageData(out, 0, 0); eq.fillStyle = "#FFF8F0"; eq.fillRect(0, 0, G, top); eq.fillStyle = "#1B1B1F"; for (const v of [-1, 1]) { eq.beginPath(); eq.arc(G / 2 + v * P / 2, top / 2, G / 65, 0, 7); eq.fill(); } eye = e;
+};
+const eyeDraw = () => { ctx.imageSmoothingEnabled = false; ctx.drawImage(eye, 0, 0, S, S); ctx.imageSmoothingEnabled = true; if (solved) { ctx.globalAlpha = .85; ctx.drawImage(M.cut, 50, 131, S - 100, S - 50); ctx.globalAlpha = 1; } };
+
+// tavola a pallini: cerchi di misure diverse colorati dal ritratto; quelli dentro il numero cambiano tinta ma non luminosita'
+let mode = "img", level = 0, balls = [];
+const LV = [["Facile", 1], ["Medio", .72], ["Difficile", .5]], INK = { octopus: [255, 30, 130], beanie: [255, 30, 130], teddy: [20, 185, 190], rainbow: [255, 60, 140] };
+const makeDots = () => {
+  const mine2 = [], cell = 26, gr = {}, hit = (a, b, q) => { const i = a / cell | 0, j = b / cell | 0; for (let u = i - 1; u <= i + 1; u++) for (let v = j - 1; v <= j + 1; v++) for (const c of gr[u + "," + v] || []) if ((c[0] - a) ** 2 + (c[1] - b) ** 2 < (c[2] + q + 1.3) ** 2) return true; return false; };
+  for (const [q, n] of [[11, 1500], [9, 5000], [7, 14000], [5.2, 26000], [3.8, 34000]]) for (let t = 0; t < n; t++) { const a = Math.random() * S, b = Math.random() * S, z = q * (.86 + Math.random() * .2); if (!hit(a, b, z)) { const c = [a, b, z]; mine2.push(c); (gr[(a / cell | 0) + "," + (b / cell | 0)] ||= []).push(c); } }
+  const art = M.full.getContext("2d").getImageData(0, 0, S, S).data;
+  const [, t] = layer(); t.textAlign = "center"; t.textBaseline = "middle"; const word = MEN[who].name.match(/\d+/)[0]; let z = 560; do { z -= 10; t.font = `900 ${z}px Arial Black,Roboto,Helvetica,Arial,sans-serif`; } while (t.measureText(word).width > 810); t.save(); t.translate(S / 2, 480); t.scale(1, 1.45); t.fillText(word, 0, 0); t.restore(); const txt = t.getImageData(0, 0, S, S).data;
+  const T = INK[who], TL = T[0] * .3 + T[1] * .59 + T[2] * .11, f = LV[level][1];
+  balls = mine2.map(([a, b, q]) => { const k = ((b | 0) * S + (a | 0)) * 4, j = (Math.random() - .5) * 30, on = txt[k + 3] > 127; let c = [art[k], art[k + 1], art[k + 2]].map((v) => 40 + v * .82);
+    if (on) { const L = Math.max(85, Math.min(185, c[0] * .3 + c[1] * .59 + c[2] * .11)); c = c.map((v, i) => v + (T[i] + (L - TL) * .5 - v) * f); }
+    return [a, b, q, `rgb(${c.map((v) => Math.max(0, Math.min(255, v + j)) | 0).join()})`, on]; });
+};
+const plate = () => {
+  ctx.fillStyle = "#FFF8F0"; ctx.fillRect(0, 0, S, S); const dx = (x - .5) * 10, dy = (y - .5) * 10;
+  for (const [a, b, q, c, on] of balls) { ctx.globalAlpha = solved && !on && mode === "num" ? .3 : 1; ctx.fillStyle = c; ctx.beginPath(); ctx.arc(a + dx * q / 9, b + dy * q / 9, q * (solved && on ? 1.1 : 1), 0, 7); ctx.fill(); } ctx.globalAlpha = 1;
+};
+// il Men stesso fatto a pallini: piccoli dove ci sono dettagli, grandi dove il disegno e' liscio
+const WARM = [[255, 61, 127], [255, 112, 82], [255, 150, 70], [226, 60, 110]], COOL = [[47, 169, 160], [96, 188, 120], [150, 205, 110], [70, 150, 175]];
+const IL = [["A colori", 0], ["Nascosto", 1], ["Difficile", 2]];
+const makeImg = () => {
+  const art = M.full.getContext("2d").getImageData(0, 0, S, S).data, cut = M.cut.getContext("2d").getImageData(0, 0, S, S).data, lum = (k) => art[k] * .3 + art[k + 1] * .59 + art[k + 2] * .11;
+  const G = 150, e = S / G, det = new Float32Array(G * G); for (let b = 1; b < G - 1; b++) for (let a = 1; a < G - 1; a++) { let lo = 255, hi = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const k = ((((b + v) * e + 3) | 0) * S + (((a + u) * e + 3) | 0)) * 4, l = lum(k) + (cut[k + 3] > 127 ? 0 : 60); if (l < lo) lo = l; if (l > hi) hi = l; } det[b * G + a] = hi - lo; }
+  const cell = 26, gr = new Map(), out = [], hit = (a, b, q) => { const i = a / cell | 0, j = b / cell | 0; for (let u = i - 1; u <= i + 1; u++) for (let v = j - 1; v <= j + 1; v++) for (const c of gr.get(u * 99 + v) || []) if ((c[0] - a) ** 2 + (c[1] - b) ** 2 < (c[2] + q + .8) ** 2) return true; return false; };
+  for (const [q, n, max] of [[11, 2500, 26], [8.5, 9000, 45], [6.2, 26000, 80], [4.4, 60000, 999], [3.1, 90000, 999]]) for (let t = 0; t < n; t++) { const a = Math.random() * S, b = Math.random() * S; if (det[Math.min(G - 1, b / e | 0) * G + Math.min(G - 1, a / e | 0)] > max) continue; const z = q * (.88 + Math.random() * .18); if (hit(a, b, z)) continue; const c = [a, b, z], w = (a / cell | 0) * 99 + (b / cell | 0); out.push(c); gr.has(w) ? gr.get(w).push(c) : gr.set(w, [c]); }
+  balls = out.map(([a, b, q]) => { const k = ((b | 0) * S + (a | 0)) * 4, on = cut[k + 3] > 127, j = (Math.random() - .5) * (ilev ? 34 : 18); let c;
+    if (!ilev) c = [art[k], art[k + 1], art[k + 2]];
+    else { const p = on ? WARM : COOL; c = p[Math.random() * 4 | 0]; if (on) { const L = lum(k) / 255, g = ilev === 1 ? .3 + L * .95 : .62 + L * .5; c = c.map((v) => v * Math.min(1, g) + Math.max(0, g - 1) * (255 - v) * 1.6); if (ilev === 2) { const o = COOL[Math.random() * 4 | 0]; c = c.map((v, i) => v * .5 + o[i] * .5); } } }
+    return [a, b, q, `rgb(${c.map((v) => Math.max(0, Math.min(255, v + j)) | 0).join()})`, on]; });
+};
+let ilev = 1;
+const imgDraw = () => { plate(); if (solved) { ctx.globalAlpha = .93; ctx.drawImage(M.full, 0, 0); ctx.globalAlpha = 1; } };
+const hid = () => ({ img: imgDraw, num: plate, move: moveDraw, eye: eyeDraw })[mode]();
+
+// ---------- op art ----------
+let om = "inf", cells = null, crew = [];
+const OP = {
+  inf: ["♾️ Infinito", "One of me is facing the wrong way. Catch him!", "Un ritratto è girato al contrario. Trascina per viaggiare dentro i quadri e toccalo quando lo vedi. Solo Men posseduti."],
+  orb: ["🪩 Sfera", "I lost my paintbrush. Can you find it?", "Da qualche parte nella stanza c'è un pennello. Trascina per guardarti intorno e toccalo. Ai muri solo i Men posseduti."],
+  vort: ["🌪️ Vortici", "One swirl is taking a break. Which one?", "Girano tutti tranne uno. Tocca il vortice fermo."],
+  face: ["🦓 Volto", "Who's hiding in the lines?", "Trascina verso destra: le righe si piegano e qualcuno esce fuori. Vince chi lo riconosce piegandole il meno possibile."],
+  tile: ["🐻 Incastri", "One bear thinks he's cool. Find him.", "Trascina verso destra: la scacchiera diventa orsi e polpi. Un solo orso ha gli occhiali da sole: toccalo."],
+  ball: ["🔮 Bolla", "Who's under the dots?", "Sono solo cerchi e quadrati. Muovi la bolla, oppure allontana lo schermo, e indovina chi è."]
+};
+const data = (c) => c.getContext("2d").getImageData(0, 0, S, S).data;
+const soft = (src, n) => { const [a, q] = layer(n); q.imageSmoothingQuality = "high"; let s = src; for (let k = 450; k > n * 2; k >>= 1) { const [b, w] = layer(k); w.drawImage(s, 0, 0, k, k); s = b; } q.drawImage(s, 0, 0, n, n); const [o, z] = layer(); z.imageSmoothingQuality = "high"; z.drawImage(a, 0, 0, S, S); return o; };
+const makeOp = async () => {
+  if (om === "ball") { const n = bn, e = S / n, d = data(M.full); cells = []; for (let b = 0; b < n; b++) for (let a = 0; a < n; a++) { const m = (f) => { const t = [0, 0, 0]; let w = 0; for (let v = .15; v < 1; v += .17) for (let u = .15; u < 1; u += .17) { const inn = (u - .5) ** 2 + (v - .5) ** 2 < .1; if (inn !== f) continue; const k = (((b + v) * e | 0) * S + ((a + u) * e | 0)) * 4; t[0] += d[k]; t[1] += d[k + 1]; t[2] += d[k + 2]; w++; } return t.map((q) => q / w); }; const i = m(true), o = m(false), L = i[0] * .3 + i[1] * .59 + i[2] * .11; const q = o.map((v) => L > 120 ? v * .68 : v * .9 + 42); cells.push([a, b, `rgb(${q.map((v) => v | 0).join()})`, `rgb(${i.map((v) => v | 0).join()})`]); } }
+  if (om === "orb") { M = await men(own[0]); ov === "glass" ? makeGlass() : ov === "bubbles" ? await makeBub() : await makeOrb(); }
+  if (om === "face") makeFace();
+  if (om === "vort") makeVort();
+  if (om === "inf") { crew = []; for (const k of own) crew.push((await men(k)).full); }
+};
+let bn = 26;
+const ball = () => {
+  if (solved) return ctx.drawImage(M.full, 0, 0);
+  const n = bn, e = S / n, X = x * S, Y = y * S, Q = 290; ctx.fillStyle = "#1B1B1F"; ctx.fillRect(0, 0, S, S);
+  const wp = (a, b) => { const u = a - X, v = b - Y, d = Math.hypot(u, v); if (d >= Q || d < .01) return [a, b]; const t = d / Q, f = Math.sin(t * Math.PI / 2) ** .8 / t; return [X + u * f, Y + v * f]; };
+  const P = []; for (let b = 0; b <= n; b++) for (let a = 0; a <= n; a++) P.push(wp(a * e, b * e));
+  for (const [a, b, o, i] of cells) { const p = P[b * (n + 1) + a], q = P[b * (n + 1) + a + 1], s = P[(b + 1) * (n + 1) + a + 1], t = P[(b + 1) * (n + 1) + a]; ctx.fillStyle = o; ctx.beginPath(); ctx.moveTo(...p); ctx.lineTo(...q); ctx.lineTo(...s); ctx.lineTo(...t); ctx.fill(); const ux = (q[0] - p[0] + s[0] - t[0]) / 4, uy = (q[1] - p[1] + s[1] - t[1]) / 4, vx = (t[0] - p[0] + s[0] - q[0]) / 4, vy = (t[1] - p[1] + s[1] - q[1]) / 4, cx = (p[0] + q[0] + s[0] + t[0]) / 4, cy = (p[1] + q[1] + s[1] + t[1]) / 4; ctx.save(); ctx.transform(ux, uy, vx, vy, cx, cy); ctx.fillStyle = i; ctx.beginPath(); ctx.arc(0, 0, .8, 0, 7); ctx.fill(); ctx.restore(); }
+};
+let zoom = 0, own = ["octopus"];
+const inf = () => {
+  const k = .36, th = .2, px = 470, py = 690; // quadro: centro, scala, rotazione
+  const co = Math.cos(th) * k, si = Math.sin(th) * k, bx = px - 450 * co + 450 * si, by = py - 450 * si - 450 * co, D = (1 - co) ** 2 + si * si, cx = ((1 - co) * bx - si * by) / D, cy = (si * bx + (1 - co) * by) / D; // punto fisso
+  IG = { k, th, cx, cy };
+  const nc = crew.length, z = ((zoom % nc) + nc) % nc, t = z - Math.floor(z), f = Math.floor(z); ctx.fillStyle = "#1B1B1F"; ctx.fillRect(0, 0, S, S); ctx.imageSmoothingQuality = LOW ? "medium" : "high";
+  for (let j = t > .02 ? 0 : -1; j < (LOW ? 5 : 7); j++) { const s = k ** (j - t), w = th * (j - t); ctx.save(); ctx.translate(cx, cy); ctx.rotate(w); ctx.scale(s, s); ctx.translate(-cx, -cy); ctx.fillStyle = "#1B1B1F"; ctx.fillRect(-42, -42, S + 84, S + 84); ctx.fillStyle = "#FFC93C"; ctx.fillRect(-32, -32, S + 64, S + 64); ctx.fillStyle = "#1B1B1F"; ctx.fillRect(-10, -10, S + 20, S + 20); if (odd(j)) { ctx.translate(S, 0); ctx.scale(-1, 1); } ctx.drawImage(crew[((f + j) % nc + nc) % nc], 0, 0); if (solved && odd(j)) { ctx.strokeStyle = "#FF3D7F"; ctx.lineWidth = 26; ctx.strokeRect(0, 0, S, S); } ctx.restore(); }
+};
+const odd = (j) => (((Math.floor(zoom) + j) % 7) + 7) % 7 === 5;
+// quale quadro c'e' sotto il dito (il piu' interno)
+const pick = (X, Y) => { const { k, th, cx, cy } = IG, t = zoom - Math.floor(zoom); for (let j = 4; j > -2; j--) { const s = k ** (j - t), w = -th * (j - t), a = (X - cx) / s, b = (Y - cy) / s, u = a * Math.cos(w) - b * Math.sin(w) + cx, v = a * Math.sin(w) + b * Math.cos(w) + cy; if (u > 0 && v > 0 && u < S && v < S) return j; } return null; };
+let IG = null;
+// sfera a specchio: per ogni punto si calcola il raggio riflesso e dove colpisce la stanza
+const OB = LOW ? 420 : 660, TX = 512, MX = 900; let room = null, orbM = new Uint8Array(OB * OB);
+const makeOrb = async () => {
+  const l = []; for (const k of own) l.push((await men(k)).full);
+  const tex = (f) => { const [c, q] = layer(TX); f(q); return q.getImageData(0, 0, TX, TX).data; };
+  const ST = { octopus: [["#FF8DB5", "#FF6FA3"], ["#8FD3FF", "#6CC0F5"], ["#FFE27A", "#FFC93C"], "#1B1B1F"], beanie: [["#FF9E80", "#F2714D"], ["#FFC93C", "#F2A900"], ["#9BE3B0", "#63C985"], "#B3261E"], teddy: [["#9BE3B0", "#63C985"], ["#FFE27A", "#FFC93C"], ["#FF9E80", "#F2714D"], "#8A4B20"], rainbow: [["#C9B6FF", "#A488F7"], ["#FF8DB5", "#FF5C9A"], ["#8FD3FF", "#4FB3F2"], "#5B2DB8"] }[own[0]], PT = { octopus: 0, beanie: 1, teddy: 2, rainbow: 3 }[own[0]];
+  const wall = (a, b, pics) => tex((q) => { q.fillStyle = a; q.fillRect(0, 0, TX, TX); q.fillStyle = q.strokeStyle = b;
+    if (PT === 0) for (let i = 0; i < 8; i++) q.fillRect(i * 64, 0, 32, TX);
+    if (PT === 1) { q.lineWidth = 18; for (let v = -40; v < TX + 40; v += 46) { q.beginPath(); for (let i = 0; i <= 16; i++) q.lineTo(i * 32, v + (i & 1 ? 26 : 0)); q.stroke(); } }
+    if (PT === 2) for (let v = 0; v < 12; v++) for (let i = 0; i < 12; i++) { q.beginPath(); q.arc(i * 46 + (v & 1 ? 23 : 0), v * 46, 13, 0, 7); q.fill(); }
+    if (PT === 3) { q.lineWidth = 20; for (let v = 30; v < 420; v += 44) { q.beginPath(); q.arc(256, TX, v, 0, 7); q.stroke(); } } q.fillStyle = "#1B1B1F"; q.fillRect(0, TX - 26, TX, 26);
+    pics.forEach((im, i) => { const w = 200, u = 34 + i * 244, v = 130; q.fillStyle = "#1B1B1F"; q.fillRect(u - 18, v - 18, w + 36, w + 36); q.fillStyle = "#FFC93C"; q.fillRect(u - 12, v - 12, w + 24, w + 24); q.fillStyle = "#1B1B1F"; q.fillRect(u - 3, v - 3, w + 6, w + 6); q.imageSmoothingQuality = "high"; q.drawImage(im, u, v, w, w); }); });
+  const g = (i) => l[i % l.length], wl = ANY(["L", "R", "U", "D"]);
+  const hide = (d) => { const [c, q] = layer(TX); q.translate(wl === "L" ? 268 : wl === "R" ? 244 : ANY([120, 390]), wl === "U" ? 330 : wl === "D" ? 300 : ANY([70, 420])); q.rotate(.8); q.scale(1.45, 1.45); q.lineWidth = 5; q.strokeStyle = "#1B1B1F"; const bx = (x0, y0, w, h, f) => { q.fillStyle = f; q.beginPath(); q.rect(x0, y0, w, h); q.fill(); q.stroke(); }; bx(-5, -38, 10, 48, "#8B5CF6"); bx(-9, 10, 18, 12, "#d9d9d9"); q.fillStyle = "#FF3D7F"; q.beginPath(); q.moveTo(-10, 22); q.lineTo(10, 22); q.lineTo(0, 46); q.closePath(); q.fill(); q.stroke(); const b = q.getImageData(0, 0, TX, TX).data; for (let k = 0; k < b.length; k += 4) if (b[k + 3] > 130) { d[k] = b[k]; d[k + 1] = b[k + 1]; d[k + 2] = b[k + 2]; d[k + 3] = 254; } };
+  const chk = (a, b, n) => tex((q) => { for (let v = 0; v < n; v++) for (let u = 0; u < n; u++) { q.fillStyle = (u + v) % 2 ? a : b; q.fillRect(u * TX / n, v * TX / n, TX / n + 1, TX / n + 1); } });
+  const me = (await men(own[0]));
+  room = { L: wall(...ST[0], [g(1), g(2)]), R: wall(...ST[1], [g(3), g(1)]), B: wall(...ST[2], [g(2), g(3)]), F: wall(...ST[2], []), D: chk(ST[3], "#FFF8F0", 8), flo: ST[3], U: tex((q) => { q.fillStyle = "#FFF8F0"; q.fillRect(0, 0, TX, TX); q.fillStyle = "#fff"; q.strokeStyle = "#1B1B1F"; q.lineWidth = 10; q.beginPath(); q.arc(256, 256, 90, 0, 7); q.fill(); q.stroke(); }), me: data(me.cut), col: FLAT[own[0]] }; hide(room[wl]);
+};
+const FLAT = { octopus: "#FF8DB5", beanie: "#8FD3FF", teddy: "#FFC93C", rainbow: "#9BE3B0" }, [orbC, orbQ] = layer(OB);
+const orb = () => {
+  const yaw = (x - .5) * 1.5, pit = (y - .5) * .7, cy = Math.cos(yaw), sy = Math.sin(yaw), cp = Math.cos(pit), sp2 = Math.sin(pit), o = orbQ.createImageData(OB, OB), d = o.data, { L, R: RR, B, F, D, U, me } = room;
+  for (let j = 0; j < OB; j++) for (let i = 0; i < OB; i++) {
+    const nx = (i + .5) / OB * 2 - 1, ny = (j + .5) / OB * 2 - 1, q2 = nx * nx + ny * ny; if (q2 >= 1) continue; const nz = Math.sqrt(1 - q2);
+    let a = 2 * nz * nx, b = 2 * nz * ny, c = 2 * nz * nz - 1, t = b * cp - c * sp2; c = b * sp2 + c * cp; b = t; t = a * cy - c * sy; c = a * sy + c * cy; a = t;
+    let T = null, u, v, k = -1;
+    if (c > .05) { u = a / c * .5 / 1.8 + .5; v = (b / c - .42) * .5 / 1.8 + .5; if (u > 0 && u < 1 && v > 0 && v < 1) { k = ((v * MX | 0) * MX + (u * MX | 0)) * 4; if (me[k + 3] > 120) T = me; } }
+    if (!T) { const A = Math.abs(a), V = Math.abs(b), C = Math.abs(c); if (V >= A && V >= C) { T = b > 0 ? D : U; u = a / V; v = c / V; } else if (A >= C) { T = a > 0 ? RR : L; u = a > 0 ? c / A : -c / A; v = b / A; u = -u; } else { T = c > 0 ? F : B; u = c > 0 ? a / C : -a / C; v = b / C; } k = (Math.min(TX - 1, (v * .5 + .5) * TX | 0) * TX + Math.min(TX - 1, (u * .5 + .5) * TX | 0)) * 4; }
+    const sh = 1 - .55 * q2 ** 4, z = (j * OB + i) * 4; orbM[j * OB + i] = T !== me && T[k + 3] === 254 ? 1 : 0; d[z] = T[k] * sh; d[z + 1] = T[k + 1] * sh; d[z + 2] = T[k + 2] * sh; d[z + 3] = q2 > .985 ? (1 - q2) / .015 * 255 : 255;
+  }
+  orbQ.putImageData(o, 0, 0);
+  // fuori: pavimento a scacchi e ombra della sfera
+  const hz = 640, e = (x - .5) * 60; ctx.fillStyle = room.col; ctx.fillRect(0, 0, S, S);
+  for (let r0 = 0; r0 < 7; r0++) { const y1 = hz + 260 * (r0 / 7) ** 1.7, y2 = hz + 260 * ((r0 + 1) / 7) ** 1.7, s1 = 46 + (y1 - hz) * .62, s2 = 46 + (y2 - hz) * .62; for (let c0 = -12; c0 < 12; c0++) { ctx.fillStyle = (c0 + r0) & 1 ? room.flo : "#FFF8F0"; ctx.beginPath(); ctx.moveTo(450 - e + c0 * s1, y1); ctx.lineTo(450 - e + (c0 + 1) * s1 + .6, y1); ctx.lineTo(450 - e + (c0 + 1) * s2 + .6, y2 + .6); ctx.lineTo(450 - e + c0 * s2, y2 + .6); ctx.fill(); } }
+  const R0 = 372, X = 450, Y = 424; const g1 = ctx.createRadialGradient(0, 0, 10, 0, 0, 300); g1.addColorStop(0, "rgba(27,27,31,.85)"); g1.addColorStop(1, "rgba(27,27,31,0)"); ctx.save(); ctx.translate(X, 838); ctx.scale(1, .17); ctx.fillStyle = g1; ctx.beginPath(); ctx.arc(0, 0, 300, 0, 7); ctx.fill(); ctx.restore();
+  ctx.fillStyle = "#1B1B1F"; ctx.beginPath(); ctx.arc(X, Y, R0 + 7, 0, 7); ctx.fill(); ctx.imageSmoothingQuality = "high"; ctx.drawImage(orbC, X - R0, Y - R0, R0 * 2, R0 * 2);
+  ctx.save(); ctx.translate(X - 205, Y - 245); ctx.rotate(-.7); ctx.fillStyle = "rgba(255,255,255,.75)"; ctx.beginPath(); ctx.ellipse(0, 0, 74, 20, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(-112, 12, 15, 11, 0, 0, 7); ctx.fill(); ctx.restore();
+  if (solved) { let a = 0, b = 0, n = 0; orbM.forEach((v, k) => { if (v) { a += k % OB; b += k / OB | 0; n++; } }); if (n) ring(X + (a / n / OB - .5) * R0 * 2, Y + (b / n / OB - .5) * R0 * 2, 42); }
+};
+// incastri: scacchiera i cui bordi diventano orsi (orecchie in su) e polpi (testa in su, tre tentacoli in giu')
+let front = true;
+const mix = (a, b, t) => `rgb(${a.map((v, i) => v + (b[i] - v) * t | 0).join()})`;
+const tile = () => {
+  const n = front ? 7 : 5, e = S / n, ph = (x - .5) * 1.9, W = (yy) => { const t = Math.max(0, Math.min(1, yy / S * 1.5 - .25 + ph)); return t * t * (3 - 2 * t); };
+  const off = (i, j) => (i + j) & 1; // 1 = orso
+  const hor = (i, j) => { const t = W(j * e), p = [], X = i * e, Y = j * e, arc = (c, rx, ry) => { for (let k = 0; k <= 12; k++) { const a = Math.PI - k / 12 * Math.PI; p.push([X + (c + Math.cos(a) * rx) * e, Y - Math.sin(a) * ry * t * e]); } }; p.push([X, Y]); if (off(i, j)) { arc(.25, .155, .2); arc(.75, .155, .2); } else arc(.5, .4, .36); p.push([X + e, Y]); return p; };
+  const ver = (i, j) => { const t = W((j + .5) * e), s = off(i, j) ? -1 : 1, p = []; for (let k = 0; k <= 10; k++) p.push([i * e + s * Math.sin(k / 10 * Math.PI) * .075 * t * e, (j + k / 10) * e]); return p; };
+  const INKC = [27, 27, 31], CRM = [255, 248, 240], BR = [196, 112, 52], PU = [255, 111, 163];
+  for (let pass = 0; pass < 2; pass++) for (let j = -1; j <= n + 1; j++) for (let i = -1; i <= n; i++) {
+    const b = off(i, j), t = W((j + .5) * e), X = i * e, Y = j * e;
+    if (!pass) { const P = [...hor(i, j), ...ver(i + 1, j), ...hor(i, j + 1).reverse(), ...ver(i, j).reverse()]; ctx.fillStyle = b ? mix(INKC, BR, t) : mix(CRM, PU, t); ctx.strokeStyle = "#1B1B1F"; ctx.lineWidth = 1 + 4 * t; ctx.lineJoin = "round"; ctx.beginPath(); P.forEach((p) => ctx.lineTo(...p)); ctx.closePath(); ctx.fill(); ctx.stroke(); continue; }
+    const f = Math.max(0, Math.min(1, t * 2.2 - 1)); if (!f) continue; ctx.globalAlpha = f; ctx.save(); ctx.translate(X + e / 2, Y); ctx.scale(e, e); const c = (a, d, q, w, h = q) => { ctx.fillStyle = w; ctx.beginPath(); ctx.ellipse(a, d, q, h, 0, 0, 7); ctx.fill(); };
+    ctx.strokeStyle = "#1B1B1F"; ctx.lineWidth = .022; ctx.lineCap = "round";
+    const cool = gm.c && gm.c[0] === i && gm.c[1] === j;
+    if (b) { c(-.25, -.07, .075, "#FFD9A8"); c(.25, -.07, .075, "#FFD9A8"); c(-.2, .2, .038, "#1B1B1F", .05); c(.2, .2, .038, "#1B1B1F", .05); c(-.19, .185, .013, "#fff"); c(.21, .185, .013, "#fff"); c(0, .35, .17, "#FFD9A8", .125); c(0, .295, .055, "#1B1B1F", .038); ctx.beginPath(); ctx.moveTo(-.07, .37); ctx.quadraticCurveTo(-.035, .42, 0, .37); ctx.quadraticCurveTo(.035, .42, .07, .37); ctx.stroke(); if (cool) { ctx.fillStyle = "#1B1B1F"; for (const a of [-.19, .19]) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(a - .13, .11, .26, .17, .06) : ctx.rect(a - .13, .11, .26, .17); ctx.fill(); } ctx.fillRect(-.1, .15, .2, .035); ctx.fillStyle = "#FF3D7F"; ctx.fillRect(-.27, .14, .07, .03); ctx.fillRect(.11, .14, .07, .03); } }
+    else { for (const a of [-.14, .14]) { c(a, .02, .1, "#fff", .115); ctx.beginPath(); ctx.ellipse(a, .02, .1, .115, 0, 0, 7); ctx.stroke(); c(a + (x - .5) * .09, .03, .048, "#1B1B1F", .06); c(a + .015 + (x - .5) * .09, .01, .015, "#fff"); } ctx.beginPath(); ctx.arc(0, .17, .07, .3, Math.PI - .3); ctx.stroke(); for (const [a, v, q] of [[0, .5, .045], [0, .64, .038], [0, .77, .03], [-.36, .6, .036], [-.39, .74, .03], [.36, .6, .036], [.39, .74, .03]]) c(a, v, q, "#FFD3E3"); for (const a of [-.25, .25]) { ctx.beginPath(); ctx.moveTo(a, .82); ctx.quadraticCurveTo(a * 1.08, .62, a * .92, .44); ctx.stroke(); } }
+    ctx.restore(); ctx.globalAlpha = 1;
+  }
+  if (solved && gm.c) ring((gm.c[0] + .5) * e, (gm.c[1] + .25) * e, e * .6);
+  if (front) { ctx.globalAlpha = .3; ctx.drawImage(M.sh, 16, 18); ctx.globalAlpha = 1; ctx.drawImage(M.cut, 0, 0); }
+};
+// vortici: per ogni punto si prepara una volta sola la "fase" del disegno, poi basta farla scorrere
+const VN = LOW ? 400 : 640, [vC, vQ] = layer(VN), SIN = Float32Array.from({ length: 4096 }, (_, i) => Math.sin(i / 4096 * Math.PI * 2));
+let vf = null, vpop = false;
+const VD = [[.13, .15, .2, "c", 14, 9], [.47, .06, .16, "s", 9, 7], [.86, .17, .23, "s", -11, 10], [.05, .46, .15, "s", 10, -6], [.97, .5, .17, "c", -14, 8], [.15, .79, .25, "s", 13, 12], [.84, .83, .25, "c", 16, -10], [.5, 1.02, .18, "s", -12, 8]];
+const VP = [["#FFF8F0", "#1B1B1F"], ["#FFC93C", "#1B1B1F"], ["#FF8DB5", "#1B1B1F"], ["#8FD3FF", "#1B1B1F"], ["#9BE3B0", "#1B1B1F"], ["#FF9E80", "#1B1B1F"], ["#C9B6FF", "#1B1B1F"], ["#FFC93C", "#1B1B1F"], ["#FF8DB5", "#1B1B1F"]].map((c) => c.map((h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16))));
+const makeVort = () => {
+  if (vf) return; const T = VN * VN, A = new Float32Array(T), B = new Float32Array(T), K = new Float32Array(T), Z = new Uint8Array(T), E = new Float32Array(T), u = 4096 / (Math.PI * 2);
+  for (let j = 0; j < VN; j++) for (let i = 0; i < VN; i++) {
+    const k = j * VN + i, X = i / VN, Y = j / VN; let z = 0, dim = 1;
+    VD.forEach(([cx, cy, R0], q) => { const d = Math.hypot(X - cx, Y - cy); if (d < R0) z = q + 1; }); Z[k] = z;
+    if (!z) { const f = (X + .035 * Math.sin(Y * 17 + X * 5) + .016 * Math.sin(Y * 41 - X * 9)) * 105; A[k] = f * u; B[k] = NaN; K[k] = VN / 150; }
+    else { const [cx, cy, R0, t, n, tw] = VD[z - 1], d = Math.hypot(X - cx, Y - cy), th = Math.atan2(Y - cy, X - cx), l = Math.log(d / R0 + 1e-4); A[k] = (n * th + tw * l) * u; B[k] = t === "c" ? l * 9 * u : NaN; K[k] = d * VN / Math.hypot(n, tw); dim = Math.min(1, Math.max(0, (R0 - d) * VN / 2 - 1.2), Math.max(0, (d * VN - 4) / 3)); }
+    for (const [cx, cy, R0] of z ? VD.slice(z) : VD) { const d = (Math.hypot(X - cx, Y - cy) - R0) * VN; if (d > 0) dim = Math.min(dim, Math.max(0, d / 2 - .6)); }
+    E[k] = dim;
+  }
+  vf = { A, B, K, Z, E };
+};
+let vt = 0;
+const vort = () => {
+  const o = vQ.createImageData(VN, VN), d = o.data, { A, B, K, Z, E } = vf, u = 4096 / (Math.PI * 2), ph = ((x - .5) * 9 + vt) * u, p2 = ((y - .5) * 5) * u, M4 = 4095;
+  for (let k = 0; k < A.length; k++) { const z = Z[k], g = z && z === gm.z ? 0 : z & 1 ? ph : -ph; let v = SIN[(A[k] + g) & M4]; if (B[k] === B[k]) { const w = SIN[(B[k] + (z === gm.z ? 0 : p2) - g * .5) & M4]; v = v * w > 0 ? Math.min(Math.abs(v), Math.abs(w)) : -Math.min(Math.abs(v), Math.abs(w)); }
+    let a = .5 + v * K[k] * .7; a = a < 0 ? 0 : a > 1 ? 1 : a; a *= E[k]; const c = VP[vpop ? z : 0], q = k * 4; d[q] = c[1][0] + (c[0][0] - c[1][0]) * a; d[q + 1] = c[1][1] + (c[0][1] - c[1][1]) * a; d[q + 2] = c[1][2] + (c[0][2] - c[1][2]) * a; d[q + 3] = 255; }
+  vQ.putImageData(o, 0, 0); ctx.imageSmoothingQuality = "high"; ctx.drawImage(vC, 0, 0, S, S);
+  if (solved) { const [a, b, q] = VD[gm.z - 1]; ring(a * S, b * S, q * S); }
+  ctx.drawImage(rim(), 0, 0); ctx.drawImage(M.cut, 0, 0);
+};
+// bordo chiaro attorno al Men, come un adesivo: lo stacca dal disegno
+const rim = () => M.rim || (M.rim = (() => { const [c, q] = layer(); for (let i = 0; i < 24; i++) q.drawImage(M.cut, Math.cos(i * Math.PI / 12) * 11, Math.sin(i * Math.PI / 12) * 11); q.globalCompositeOperation = "source-in"; q.fillStyle = "#FFF8F0"; q.fillRect(0, 0, S, S); return c; })());
+// volto: righe larghe; il rilievo della testa le piega, luci e ombre le ingrossano o le assottigliano
+const FN = 300, HEAD = [.2, -.05, .64];
+let fh = null, fl = null, fpop = false;
+const crop = (src) => { const [cx, cy, z] = HEAD, [c, q] = layer(); q.imageSmoothingQuality = "high"; const k = S / (z * S); q.drawImage(src, -cx * S * k, -cy * S * k, S * k, S * k); return c; };
+const px = (c, n) => { const [, q] = layer(n); q.imageSmoothingQuality = "high"; q.drawImage(c, 0, 0, n, n); return q.getImageData(0, 0, n, n).data; }, blr = (c, n) => soft(soft(c, Math.round(n * .8)), n), lumi = (d, k) => (d[k] * .3 + d[k + 1] * .59 + d[k + 2] * .11) / 255;
+const makeFace = () => {
+  const [flat, q] = layer(), [hd, hq] = layer(); for (const [im, d] of M.g) if (d === 0 || d === .3) hq.drawImage(im, 0, 0, S, S); const full = crop(hd); q.drawImage(full, 0, 0); q.globalCompositeOperation = "destination-over"; q.fillStyle = "#c9a58f"; q.fillRect(0, 0, S, S);
+  const a1 = px(blr(full, 10), FN), a2 = px(blr(full, 30), FN), l1 = px(blr(flat, 92), FN), l2 = px(blr(flat, 13), FN), sil = px(blr(full, 80), FN);
+  fh = new Float32Array(FN * FN); fl = new Float32Array(FN * FN);
+  for (let j = 0; j < FN; j++) for (let i = 0; i < FN; i++) { const k = (j * FN + i) * 4, m = sil[k + 3] / 255; fh[k / 4] = a1[k + 3] / 255 * .55 + a2[k + 3] / 255 * .45; fl[k / 4] = m * Math.max(-1, Math.min(1, (lumi(l1, k) - lumi(l2, k)) * 2.5 + (lumi(l1, k) - .5) * .75)); }
+};
+const face = () => {
+  const n = 50, e = S / n, p = Math.max(0, Math.min(1, (x - .08) / .8)), pw = p * p * (3 - 2 * p), at = (f, a, b) => { const X = Math.max(0, Math.min(FN - 1.01, a / S * FN)), Y = Math.max(0, Math.min(FN - 1.01, b / S * FN)), i = X | 0, j = Y | 0, u = X - i, v = Y - j, k = j * FN + i; return (f[k] * (1 - u) + f[k + 1] * u) * (1 - v) + (f[k + FN] * (1 - u) + f[k + FN + 1] * u) * v; };
+  if (!solved) used = Math.max(used, p); ctx.fillStyle = fpop ? FLAT[who] : "#fff"; ctx.fillRect(0, 0, S, S); ctx.fillStyle = "#111"; const H = (74 + (y - .5) * 50) * pw;
+  for (let i = -3; i < n + 6; i++) { const up = [], lo = [], b0 = (i + .5) * e; for (let a = 0; a <= S; a += 4) { const h = at(fh, a, b0), c = b0 - h * H * (.35 + a / S * 1.3), t = e * Math.max(.09, Math.min(.5, .25 - at(fl, a, c) * .34 * pw)); up.push([a, c - t]); lo.push([a, c + t]); } ctx.beginPath(); up.forEach((q) => ctx.lineTo(...q)); lo.reverse().forEach((q) => ctx.lineTo(...q)); ctx.fill(); }
+  if (solved) { ctx.fillStyle = "#1B1B1F"; ctx.fillRect(586, 586, 298, 298); ctx.drawImage(M.full, 596, 596, 278, 278); }
+};
+// pennello perso, disegnato in un punto
+const brush = (q, X, Y, z, a = .8) => { q.save(); q.translate(X, Y); q.rotate(a); q.scale(z, z); q.lineWidth = 5; q.lineJoin = "round"; q.strokeStyle = "#1B1B1F"; const bx = (x0, y0, w, h, f) => { q.fillStyle = f; q.beginPath(); q.rect(x0, y0, w, h); q.fill(); q.stroke(); }; bx(-5, -38, 10, 48, "#8B5CF6"); bx(-9, 10, 18, 12, "#d9d9d9"); q.fillStyle = "#FF3D7F"; q.beginPath(); q.moveTo(-10, 22); q.lineTo(10, 22); q.lineTo(0, 46); q.closePath(); q.fill(); q.stroke(); q.restore(); };
+// cristallo: la sfera scorre sul ritratto e dentro si vede il suo lato segreto
+let ov = "glass", sec = null, bub = []; const GR = 235, GS = LOW ? 2 : 1, [glC, glQ] = layer(GR * 2 / GS | 0);
+const gpos = () => [60 + x * 780, 60 + y * 780];
+const makeGlass = () => {
+  const [c, q] = layer(), P = { octopus: ["#FFC93C", "#FF3D7F"], beanie: ["#8FD3FF", "#5B2DB8"], teddy: ["#9BE3B0", "#1E7A4B"], rainbow: ["#FFE27A", "#FF7A1A"] }[own[0]];
+  q.fillStyle = P[0]; q.fillRect(0, 0, S, S); q.fillStyle = P[1]; for (let i = 0; i < 28; i += 2) { q.beginPath(); q.moveTo(450, 330); q.arc(450, 330, 1300, i * Math.PI / 14, (i + 1) * Math.PI / 14); q.fill(); }
+  const a = data(M.cut); let X, Y, n = 0; do { X = 70 + Math.random() * 760; Y = 70 + Math.random() * 760; n++; } while (n < 500 && ([[0, 0], [30, 0], [-30, 0], [0, 35], [0, -35]].some(([u, v]) => a[((Y + v | 0) * S + (X + u | 0)) * 4 + 3] > 20) || Math.hypot(X - 450, Y - 450) < 250)); brush(q, X, Y, 1.25);
+  // il Men al negativo pop: colori scambiati
+  const [k, w] = layer(), im = M.cut.getContext("2d").getImageData(0, 0, S, S), d = im.data; for (let i = 0; i < d.length; i += 4) { const R0 = d[i], G0 = d[i + 1]; const l = R0 * .3 + G0 * .59 + d[i + 2] * .11; if (l > 42) { d[i] = d[i + 2]; d[i + 1] = R0; d[i + 2] = G0; } } w.putImageData(im, 0, 0); q.drawImage(k, 0, 0); sec = { c, d: q.getImageData(0, 0, S, S).data, X, Y };
+};
+const glass = () => {
+  if (solved) { ctx.drawImage(sec.c, 0, 0); return ring(sec.X, sec.Y, 74); } // premio: si vede tutto il ritratto segreto
+  ctx.drawImage(M.full, 0, 0); const [X, Y] = gpos(), D = GR * 2 / GS | 0, GH = GR / GS, o = glQ.createImageData(D, D), d = o.data, t = sec.d;
+  for (let j = 0; j < D; j++) for (let i = 0; i < D; i++) { const u = (i - GH) / GH, v = (j - GH) / GH, q = u * u + v * v; if (q >= 1) continue; const f = .62 + .75 * q * q, a = Math.max(0, Math.min(899, X + u * GR * f | 0)), b = Math.max(0, Math.min(899, Y + v * GR * f | 0)), k = (b * S + a) * 4, z = (j * D + i) * 4, sh = 1.04 - .5 * q ** 4; d[z] = t[k] * sh; d[z + 1] = t[k + 1] * sh; d[z + 2] = t[k + 2] * sh; d[z + 3] = q > .98 ? (1 - q) / .02 * 255 : 255; }
+  glQ.putImageData(o, 0, 0); const g = ctx.createRadialGradient(X + 24, Y + 40, GR * .7, X + 24, Y + 40, GR * 1.25); g.addColorStop(0, "rgba(27,27,31,.5)"); g.addColorStop(1, "rgba(27,27,31,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+  ctx.fillStyle = "#1B1B1F"; ctx.beginPath(); ctx.arc(X, Y, GR + 6, 0, 7); ctx.fill(); ctx.drawImage(glC, X - GR, Y - GR, GR * 2, GR * 2);
+  ctx.save(); ctx.translate(X - GR * .55, Y - GR * .62); ctx.rotate(-.75); ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.ellipse(0, 0, 50, 14, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(-78, 8, 11, 8, 0, 0, 7); ctx.fill(); ctx.restore();
+};
+// bolle di sapone: in ognuna galleggia un Men del collezionista, uno e' a testa in giu'
+const makeBub = async () => {
+  const l = []; for (const k of own) l.push([k, (await men(k)).full]);
+  const ball1 = (src) => { const n = 320, [c, q] = layer(n), o = q.createImageData(n, n), t = data(src), h = n / 2; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) { const u = (i - h) / h, v = (j - h) / h, w = u * u + v * v; if (w >= 1) continue; const f = .8 + .32 * w, a = Math.max(0, Math.min(899, 470 + u * 440 * f | 0)), b = Math.max(0, Math.min(899, 390 + v * 440 * f | 0)), k = (b * S + a) * 4, z = (j * n + i) * 4, e = Math.max(0, (w - .55) / .45) ** 1.6, hue = Math.atan2(v, u) * 2; d4(o.data, z, t, k, e, hue); o.data[z + 3] = w > .97 ? (1 - w) / .03 * 255 : 255; } q.putImageData(o, 0, 0); return c; };
+  const d4 = (d, z, t, k, e, h) => { for (let c = 0; c < 3; c++) d[z + c] = t[k + c] * (1 - e * .8) + (150 + 105 * Math.sin(h + c * 2.1)) * e * .8; };
+  const im = l.map(([, f]) => ball1(f)), C = [[215, 235, 185], [590, 190, 150], [775, 440, 120], [420, 520, 175], [150, 590, 120], [690, 715, 165], [330, 795, 95], [800, 190, 80], [95, 800, 75], [480, 800, 62]], bad = Math.random() * 7 | 0;
+  bub = C.map(([a, b, q], i) => ({ a, b, q, im: im[i % im.length], bad: i === bad, pop: 0, f: i * 1.7 }));
+};
+const bubAt = (v, i) => [v.a + Math.sin(vt * .9 + v.f) * 20 + (x - .5) * v.q * .5, v.b + Math.cos(vt * .7 + v.f * 1.3) * 18 + (y - .5) * v.q * .4, Math.sin(vt * .6 + v.f) * .5 + (v.bad ? Math.PI : 0)];
+const bubbles = () => {
+  const P = { octopus: "#FF8DB5", beanie: "#8FD3FF", teddy: "#FFC93C", rainbow: "#9BE3B0" }[own[0]]; ctx.fillStyle = P; ctx.fillRect(0, 0, S, S); ctx.fillStyle = "rgba(255,255,255,.35)"; for (let b = 0; b < 24; b++) for (let a = 0; a < 24; a++) { ctx.beginPath(); ctx.arc(a * 40 + (b & 1) * 20, b * 40, 6, 0, 7); ctx.fill(); }
+  for (const v of bub) { const [X, Y, w] = bubAt(v), q = v.q; if (v.pop) { ctx.strokeStyle = "#1B1B1F"; ctx.lineWidth = 7; ctx.lineCap = "round"; for (let i = 0; i < 10; i++) { const a = i * .628; ctx.beginPath(); ctx.moveTo(X + Math.cos(a) * q * .5, Y + Math.sin(a) * q * .5); ctx.lineTo(X + Math.cos(a) * q * .75, Y + Math.sin(a) * q * .75); ctx.stroke(); } continue; }
+    ctx.save(); ctx.translate(X, Y); ctx.fillStyle = "#1B1B1F"; ctx.beginPath(); ctx.arc(0, 0, q + 5, 0, 7); ctx.fill(); ctx.save(); ctx.rotate(w); ctx.imageSmoothingQuality = "high"; ctx.drawImage(v.im, -q, -q, q * 2, q * 2); ctx.restore(); ctx.rotate(-.75); ctx.fillStyle = "rgba(255,255,255,.85)"; ctx.beginPath(); ctx.ellipse(0, -q * .8, q * .26, q * .07, 0, 0, 7); ctx.fill(); ctx.beginPath(); ctx.ellipse(-q * .4, -q * .72, q * .06, q * .045, 0, 0, 7); ctx.fill(); ctx.restore(); if (solved && v.bad) ring(X, Y, q + 14); }
+};
+const sphere = () => ({ glass, bubbles, room: orb })[ov]();
+const OV = { glass: ["🔮 Cristallo", "I lost my paintbrush. Can you find it?", "La sfera di cristallo mostra il lato segreto del Men. Trascinala sul ritratto: il pennello si vede solo lì dentro. Quando lo trovi, toccalo."], bubbles: ["🫧 Bolle", "One of us is upside down. Pop him!", "I Men del collezionista galleggiano nelle bolle di sapone. Uno è a testa in giù: scoppialo."], room: ["🪩 Stanza", "I lost my paintbrush. Can you find it?", "Ogni Men ha la sua stanza, con i suoi colori. Trascina per guardarti intorno e tocca il pennello. Ai muri solo i Men posseduti."] };
+const op = () => ({ face, vort, orb: sphere, tile, ball, inf })[om]();
+
+const ba = () => {
+  const n = 44, W = S / n, v = x; const A = BASE, B = M.full; ctx.drawImage(A, 0, 0);
+  for (let i = 0; i < n; i++) { const w = W * Math.max(0, Math.min(1, v * 1.7 - i / n * .7)); if (w > .2) ctx.drawImage(B, i * W, 0, w, S, i * W, 0, w, S); }
+  const mid = 1 - Math.abs(v - .5) * 2; for (let i = 0; i < n; i++) { ctx.fillStyle = `rgba(255,255,255,${.03 + mid * .12})`; ctx.fillRect(i * W, 0, W * .3, S); ctx.fillStyle = `rgba(10,10,30,${.03 + mid * .13})`; ctx.fillRect(i * W + W - 2, 0, 2, S); }
+};
+// ---------- da colorare e unisci i puntini ----------
+let cm = "book", INKC = "#FF3D7F", tool = "fill", bk = {}, undo = [], stroke = null, zo = 1, zx = 0, zy = 0, pan = null, dp = [], di = 0, dn = 18;
+const PALC = ["#FF3D7F", "#FF8DB5", "#F2714D", "#FFC93C", "#FFF08A", "#9BE3B0", "#2FA960", "#1E5B4B", "#8FD3FF", "#2E6DF2", "#8B5CF6", "#C9B6FF", "#F6C9A8", "#A8653A", "#1B1B1F", "#FFFFFF"];
+// motivi: lo stesso colore in due toni, disegnato su un quadratino che si ripete
+let pat = "solid"; const PATS = [["solid", "Tinta unita"], ["dots", "Pallini"], ["lines", "Righe"], ["check", "Scacchi"], ["hearts", "Cuori"]], patC = {};
+const ink = (h = INKC, t = pat) => { if (t === "solid") return h; const id = h + t; if (patC[id]) return patC[id]; const n = { dots: 36, lines: 30, check: 44, hearts: 52 }[t], [c, q] = layer(n), v = [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16)), L = v[0] * .3 + v[1] * .59 + v[2] * .11, lt = L > 235 ? [255, 255, 255] : v.map((u) => u + (255 - u) * .68 | 0), dk = L > 235 ? [27, 27, 31] : L > 185 ? v.map((u) => u * .8 | 0) : v; q.fillStyle = `rgb(${lt})`; q.fillRect(0, 0, n, n); q.fillStyle = q.strokeStyle = `rgb(${dk})`;
+  if (t === "dots") for (const [a, b] of [[9, 9], [27, 27]]) { q.beginPath(); q.arc(a, b, 6.5, 0, 7); q.fill(); }
+  if (t === "lines") { q.lineWidth = 10; for (const o of [-n, 0, n]) { q.beginPath(); q.moveTo(o - 5, n + 5); q.lineTo(o + n + 5, -5); q.stroke(); } }
+  if (t === "check") { q.fillRect(0, 0, n / 2, n / 2); q.fillRect(n / 2, n / 2, n / 2, n / 2); }
+  if (t === "hearts") for (const [a, b] of [[13, 12], [39, 38]]) { q.beginPath(); q.moveTo(a, b + 10); q.bezierCurveTo(a - 17, b - 2, a - 9, b - 13, a, b - 4); q.bezierCurveTo(a + 9, b - 13, a + 17, b - 2, a, b + 10); q.fill(); }
+  return patC[id] = Object.assign(q.createPattern(c, "repeat"), { url: c.toDataURL() }); };
+const patRow = (k) => grid(k, ...PATS.map(([t, n]) => { const b = btn("", pat === t, () => { pat = t; ctl(); }), f = ink(INKC, t); b.style.cssText = t === "solid" ? `background:${f}` : `background:url(${f.url}) center/26px`; b.setAttribute("aria-label", n); b.className = "sw"; return b; }));
+// disegno al tratto: restano i contorni scuri; le zone nere piene diventano vuote con il loro bordo
+const makeBook = () => {
+  if (bk[who]) return; const T = S * S, [fc, fq] = layer(); fq.fillStyle = "#fff"; fq.fillRect(0, 0, S, S); fq.drawImage(M.cut, 0, 0); const d = fq.getImageData(0, 0, S, S).data, a = data(M.cut), dark = new Uint8Array(T);
+  for (let k = 0; k < T; k++) dark[k] = lumi(d, k * 4) < .24 ? 1 : 0;
+  // macchie nere grandi (capelli, ombre): trovate con una sfocatura, cosi' i bordi restano morbidi
+  const spread = (m, n, lim) => { const [c, q] = layer(), im = q.createImageData(S, S); for (let k = 0; k < T; k++) if (m[k]) im.data[k * 4 + 3] = 255; q.putImageData(im, 0, 0); const b = data(soft(c, n)), o = new Uint8Array(T); for (let k = 0; k < T; k++) o[k] = b[k * 4 + 3] > lim ? 1 : 0; return o; };
+  const core = spread(dark, 110, 236), near = spread(core, 110, 40), solid = near, line = new Uint8Array(T), [lc, lq] = layer(), im = lq.createImageData(S, S);
+  const part = new Int8Array(T).fill(-1); M.g.forEach(([v], z) => { const [c, q] = layer(); q.drawImage(v, 0, 0, S, S); const b = data(c); for (let k = 0; k < T; k++) if (b[k * 4 + 3] > 127) part[k] = z; });
+  const sm = px(soft(fc, 450), S);
+  for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = j * S + i, q = k * 4, R = i < S - 1 ? 1 : 0, D = j < S - 1 ? S : 0, L = i ? 1 : 0, U = j ? S : 0; let v = dark[k] && !solid[k]; if (!v) { let g = 0; for (let c = 0; c < 3; c++) g = Math.max(g, Math.abs(sm[q + R * 4 + c] - sm[q - L * 4 + c]) + Math.abs(sm[q + D * 4 + c] - sm[q - U * 4 + c])); if (g > 92 && !solid[k]) v = true; if (part[k] !== part[k + R] || part[k] !== part[k + D] || solid[k] !== solid[k + R] && (dark[k] || dark[k + R]) || solid[k] !== solid[k + D] && (dark[k] || dark[k + D])) v = true; } if (v) line[k] = 1; }
+  for (let k = 0; k < T; k++) if (line[k]) im.data.set([27, 27, 31, 255], k * 4); lq.putImageData(im, 0, 0);
+  // via i puntini isolati e linee piu' morbide
+  const [pc, pq] = layer(); pq.fillStyle = "#fff"; pq.fillRect(0, 0, S, S); const [oc, oq] = layer(); oq.imageSmoothingQuality = "high"; oq.drawImage(soft(lc, 620), 0, 0); oq.drawImage(soft(lc, 620), 0, 0);
+  bk[who] = { line: oc, wall: line, paint: pc, pq };
+};
+const region = (X, Y) => { const { wall } = bk[who], T = S * S; let k0 = Y * S + X; if (wall[k0]) { let best = 1e9; for (let v = -12; v <= 12; v++) for (let u = -12; u <= 12; u++) { const i = X + u, j = Y + v; if (i < 0 || j < 0 || i >= S || j >= S) continue; if (!wall[j * S + i] && u * u + v * v < best) { best = u * u + v * v; k0 = j * S + i; } } if (best > 1e8) return null; }
+  const m = new Uint8Array(T), st = [k0]; m[k0] = 1; while (st.length) { const k = st.pop(), i = k % S; for (const q of [i ? k - 1 : -1, i < S - 1 ? k + 1 : -1, k - S, k + S]) if (q >= 0 && q < T && !m[q] && !wall[q]) { m[q] = 1; st.push(q); } }
+  const [c, q] = layer(), im = q.createImageData(S, S); for (let j = 0; j < S; j++) for (let i = 0; i < S; i++) { const k = j * S + i; if (m[k] || (i > 1 && (m[k - 1] || m[k - 2])) || (i < S - 2 && (m[k + 1] || m[k + 2])) || (j > 1 && (m[k - S] || m[k - 2 * S])) || (j < S - 2 && (m[k + S] || m[k + 2 * S]))) im.data[k * 4 + 3] = 255; } q.putImageData(im, 0, 0); return c; };
+const snap = () => { const [c, q] = layer(); q.drawImage(bk[who].paint, 0, 0); undo.push(c); if (undo.length > 12) undo.shift(); };
+const coDown = (X, Y, raw) => { if (cm === "dots") return coMove(X, Y); if (zo > 1 && tool === "fill" && !raw) { pan = { X, Y, zx, zy, mv: 0 }; return; } const m = region(X | 0, Y | 0); if (!m) return; snap(); if (tool === "fill") { const [c, q] = layer(); q.drawImage(m, 0, 0); q.globalCompositeOperation = "source-in"; q.fillStyle = ink(); q.fillRect(0, 0, S, S); bk[who].pq.drawImage(c, 0, 0); } else { const [c, q] = layer(); q.lineCap = q.lineJoin = "round"; q.lineWidth = 34; q.strokeStyle = ink(); q.beginPath(); q.moveTo(X, Y); q.lineTo(X + .1, Y); q.stroke(); stroke = { m, c, q, X, Y }; } draw(); };
+const coMove = (X, Y) => { if (cm === "dots") { if (solved) return; let hit = false; while (di < dp.length && Math.hypot(dp[di][0] - X, dp[di][1] - Y) < 52) { di++; hit = true; } if (hit) { SAY.t = di < dp.length ? `Prossimo: ${di + 1}` : ""; if (di >= dp.length) win("E adesso lo vedi: è lui!"); else draw(); } return; } if (pan) { const a = X - pan.X, b = Y - pan.Y; pan.mv = Math.max(pan.mv, Math.hypot(a, b) * zo); if (pan.mv > 24) { zx = Math.max(0, Math.min(S - S / zo, zx - a)); zy = Math.max(0, Math.min(S - S / zo, zy - b)); draw(); } return; } if (!stroke) return; const q = stroke.q; q.beginPath(); q.moveTo(stroke.X, stroke.Y); q.lineTo(X, Y); q.stroke(); stroke.X = X; stroke.Y = Y; draw(); };
+const clipS = () => { const [c, q] = layer(); q.drawImage(stroke.c, 0, 0); q.globalCompositeOperation = "destination-in"; q.drawImage(stroke.m, 0, 0); return c; };
+const coUp = () => { if (pan) { const k = pan; pan = null; if (k.mv <= 24) coDown(k.X, k.Y, true); return; } if (!stroke) return; bk[who].pq.drawImage(clipS(), 0, 0); stroke = null; draw(); };
+// puntini: contorno del Men, con piu' punti dove ci sono curve
+const makeDotsN = () => {
+  const n = 300, [c0, q0] = layer(); for (const [im, d] of M.g) if (d >= 0) q0.drawImage(im, 0, 0, S, S); const a = px(blr(c0, 110), n), on = (i, j) => i >= 0 && j >= 0 && i < n && j < n && a[(j * n + i) * 4 + 3] > 120; let i = 0, j = 0; f: for (j = 0; j < n; j++) for (i = 0; i < n; i++) if (on(i, j)) break f;
+  const D = [[1, 0], [1, 1], [0, 1], [-1, 1], [-1, 0], [-1, -1], [0, -1], [1, -1]], P = [], i0 = i, j0 = j; let d = 0; for (let g = 0; g < 6000; g++) { P.push([i * 3 + 1, j * 3 + 1]); let t = 0; for (; t < 8; t++) { const e = (d + 6 + t) % 8; if (on(i + D[e][0], j + D[e][1])) { i += D[e][0]; j += D[e][1]; d = e; break; } } if (t === 8 || (i === i0 && j === j0)) break; }
+  const L = P.length, W = P.map((p, k) => { const u = P[(k + 8) % L], v = P[(k - 8 + L) % L], x1 = u[0] - p[0], y1 = u[1] - p[1], x2 = p[0] - v[0], y2 = p[1] - v[1]; return p[1] > 890 ? .1 : .45 + Math.abs(Math.atan2(x2 * y1 - y2 * x1, x1 * x2 + y1 * y2)) * 1.5; }), sum = W.reduce((u, v) => u + v, 0); dp = []; let acc = 0, nx = 0; P.forEach((p, k) => { if (acc >= nx) { const l = dp[dp.length - 1]; const mn = dn > 30 ? 52 : 64; if (!l || dp.every((v) => Math.hypot(v[0] - p[0], v[1] - p[1]) > mn)) { const u = P[(k + 6) % L], v = P[(k - 6 + L) % L], tx = u[0] - v[0], ty = u[1] - v[1], z = Math.hypot(tx, ty) || 1; let nx2 = ty / z, ny2 = -tx / z; const X = Math.max(16, Math.min(884, p[0])), Y = Math.max(16, Math.min(884, p[1])); if (X + nx2 * 36 < 20 || X + nx2 * 36 > 880) nx2 = -nx2; if (Y + ny2 * 36 < 16 || Y + ny2 * 36 > 882) ny2 = -ny2; dp.push([X, Y, nx2, ny2]); } nx += sum / dn; } acc += W[k]; }); di = 0;
+};
+const co = () => {
+  ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, S, S);
+  if (cm === "book") { const b = bk[who]; ctx.save(); ctx.scale(zo, zo); ctx.translate(-zx, -zy); ctx.drawImage(b.paint, 0, 0); if (stroke) ctx.drawImage(clipS(), 0, 0); ctx.drawImage(b.line, 0, 0); ctx.restore(); return; }
+  if (solved) { ctx.drawImage(M.full, 0, 0); } ctx.lineWidth = 7; ctx.lineJoin = ctx.lineCap = "round"; ctx.strokeStyle = solved ? "#FF3D7F" : "#1B1B1F"; if (di) { ctx.beginPath(); dp.slice(0, di).forEach((p) => ctx.lineTo(p[0], p[1])); if (di >= dp.length) ctx.closePath(); ctx.stroke(); }
+  if (solved) return; ctx.font = "700 36px 'Work Sans',sans-serif"; ctx.textAlign = "center"; dp.forEach((p, i) => { ctx.fillStyle = i < di ? "#FF3D7F" : "#1B1B1F"; ctx.beginPath(); ctx.arc(p[0], p[1], i === di ? 15 : 9, 0, 7); ctx.fill(); ctx.fillText(i + 1, Math.max(24, Math.min(876, p[0] + p[2] * 36)), Math.max(30, Math.min(888, p[1] + p[3] * 34 + 12))); });
+};
+const savePic = (only) => { const [c, q] = layer(); q.fillStyle = "#fff"; q.fillRect(0, 0, S, S); if (!only) q.drawImage(bk[who].paint, 0, 0); q.drawImage(bk[who].line, 0, 0); c.toBlob((b) => { const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = only ? "men-to-color.png" : "my-men.png"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 9000); }); };
+// ---------- puzzle ----------
+const PH = 1290, B0 = 30, BW = 840, PL = [["Facile, 9 pezzi", 3], ["Medio, 16", 4], ["Difficile, 25", 5]];
+let pn = 3, ghost = true, pcs = [], hold = null, moves = 0, start = 0, won = 0;
+// gioco del 15: quadratini che scorrono nello spazio vuoto. cells[posto] = numero del quadratino, l'ultimo e' il vuoto
+let kind = "jig", cells15 = [], nums = false, slide = null;
+const mix15 = () => { const n = pn, T = n * n; cells15 = Array.from({ length: T }, (_, i) => i); let e = T - 1, last = -1; const go1 = () => { const c = [e % n ? e - 1 : -1, e % n < n - 1 ? e + 1 : -1, e - n, e + n].filter((v) => v >= 0 && v < T && v !== last), t = c[Math.random() * c.length | 0]; cells15[e] = cells15[t]; cells15[t] = T - 1; last = e; e = t; }; for (let i = 0; i < T * 22; i++) go1(); if (cells15.every((v, i) => v === i)) go1(); slide = null; };
+const draw15 = (q, all) => { const n = pn, c = BW / n, T = n * n; if (!all) { q.fillStyle = "#1B1B1F"; q.fillRect(B0, B0, BW, BW); }
+  cells15.forEach((t, k) => { if (t === T - 1 && !all) return; let X = B0 + k % n * c, Y = B0 + (k / n | 0) * c; if (slide && slide.t.includes(t)) { const r = 1 - slide.p; X += slide.dx * c * r; Y += slide.dy * c * r; } q.drawImage(M.full, t % n * S / n, (t / n | 0) * S / n, S / n, S / n, X, Y, c, c); q.lineWidth = 4; q.strokeStyle = "#1B1B1F"; q.strokeRect(X, Y, c, c); if (nums && !all) { q.fillStyle = "#FFF8F0"; q.beginPath(); q.arc(X + 32, Y + 32, 24, 0, 7); q.fill(); q.stroke(); q.fillStyle = "#1B1B1F"; q.textAlign = "center"; q.font = "700 28px 'Work Sans',sans-serif"; q.fillText(t + 1, X + 32, Y + 42); } }); };
+const tap15 = (a, b) => { const n = pn, c = BW / n, i = (a - B0) / c | 0, j = (b - B0) / c | 0; if (a < B0 || b < B0 || i >= n || j >= n || slide) return; const e = cells15.indexOf(n * n - 1), ei = e % n, ej = e / n | 0; if ((i === ei) === (j === ej)) return; // stessa riga o colonna del vuoto
+  const dx = Math.sign(i - ei), dy = Math.sign(j - ej), t = []; let k = e; while (k !== j * n + i) { const m = k + dx + dy * n; cells15[k] = cells15[m]; t.push(cells15[m]); k = m; } cells15[k] = n * n - 1; if (!start) start = performance.now(); moves++; slide = { t, dx, dy, p: calm ? 1 : 0 };
+  const go1 = () => { slide.p = Math.min(1, slide.p + .17); if (slide.p < 1) { draw(); return requestAnimationFrame(go1); } slide = null; if (cells15.every((v, q) => v === q)) won = Math.max(1, performance.now() - start), SAY.t = `Finito in ${clock(won)} con ${moves} mosse!`; else SAY.t = `Mosse: ${moves}`; draw(); }; go1(); };
+const clock = (ms) => { const t = Math.round(ms / 1000); return (t / 60 | 0) + ":" + String(t % 60).padStart(2, "0"); };
+const makePz = () => {
+  const n = pn, c = BW / n, pad = c * .3, sg = () => Math.random() < .5 ? 1 : -1, V = Array.from({ length: n }, () => Array.from({ length: n + 1 }, sg)), Hz = Array.from({ length: n + 1 }, () => Array.from({ length: n }, sg));
+  // un lato, da (0,0) a (c,0), con il dente verso l'alto (k=1), verso il basso (k=-1) o dritto (k=0)
+  const side = (q, k) => { if (k) { const h = -k * c; q.lineTo(c * .36, 0); q.bezierCurveTo(c * .44, 0, c * .42, h * .06, c * .39, h * .11); q.bezierCurveTo(c * .33, h * .24, c * .67, h * .24, c * .61, h * .11); q.bezierCurveTo(c * .58, h * .06, c * .56, 0, c * .64, 0); } q.lineTo(c, 0); };
+  const im = document.createElement("canvas"); im.width = im.height = BW; const iq = im.getContext("2d"); iq.imageSmoothingQuality = "high"; iq.drawImage(M.full, 0, 0, BW, BW); M.pz = im;
+  pcs = []; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) {
+    const [o, q] = layer(Math.ceil(c + pad * 2)), ks = [j ? Hz[j][i] : 0, i < n - 1 ? V[j][i + 1] : 0, j < n - 1 ? -Hz[j + 1][i] : 0, i ? -V[j][i] : 0];
+    q.translate(pad, pad); q.beginPath(); q.moveTo(0, 0); for (const k of ks) { side(q, k); q.translate(c, 0); q.rotate(Math.PI / 2); } q.closePath();
+    q.save(); q.clip(); q.drawImage(im, -i * c, -j * c); q.restore(); q.lineWidth = 4; q.strokeStyle = "#1B1B1F"; q.lineJoin = "round"; q.stroke();
+    pcs.push({ o, i, j, c, pad, ok: false, tray: true, x: 0, y: 0 });
+  }
+  for (let i = pcs.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [pcs[i], pcs[j]] = [pcs[j], pcs[i]]; }
+  const col = { 3: 5, 4: 6, 5: 9 }[n], rows = Math.ceil(n * n / col), w = 850 / col, h = 375 / rows, z = Math.min(w, h) / (c * 1.52);
+  pcs.forEach((p, i) => { p.z = z; p.sx = 25 + w * (i % col + .5); p.sy = 898 + h * ((i / col | 0) + .5); }); hold = null; moves = 0; start = 0; won = 0; if (kind === "slide") mix15(); count();
+};
+const count = () => { if (kind === "slide") { SAY.t = "Tocca un quadratino vicino allo spazio vuoto."; return; } const k = pcs.filter((p) => p.ok).length; if (!won) SAY.t = `Pezzi a posto: ${k} di ${pcs.length}`; };
+const pz = () => {
+  ctx.fillStyle = "#FFC93C"; ctx.fillRect(0, 0, S, PH); ctx.fillStyle = "rgba(27,27,31,.13)"; for (let b = 0; b < PH; b += 26) for (let a = (b / 26 & 1) * 13; a < S; a += 26) { ctx.beginPath(); ctx.arc(a, b, 3.4, 0, 7); ctx.fill(); }
+  ctx.fillStyle = "#1B1B1F"; ctx.fillRect(B0 - 8, B0 - 8, BW + 16, BW + 16); ctx.fillStyle = "#FFF8F0"; ctx.fillRect(B0, B0, BW, BW);
+  if (won) { ctx.drawImage(M.full, B0, B0, BW, BW); ctx.textAlign = "center"; ctx.fillStyle = "#1B1B1F"; ctx.font = "96px Bangers,cursive"; ctx.fillText("Solved!", 450, 1030); ctx.font = "700 44px 'Work Sans',sans-serif"; ctx.fillText(`${clock(won)} · ${moves} moves`, 450, 1105); ctx.fillText(MEN[who].name, 450, 1170, 840); return; }
+  if (kind === "slide") { draw15(ctx); if (ghost) { ctx.fillStyle = "#1B1B1F"; ctx.fillRect(292, 912, 316, 316); ctx.imageSmoothingQuality = "high"; ctx.drawImage(M.full, 300, 920, 300, 300); } return; }
+  if (ghost) { ctx.globalAlpha = .2; ctx.drawImage(M.full, B0, B0, BW, BW); ctx.globalAlpha = 1; }
+  const at = (p, X, Y, z, lift) => { const w = p.o.width * z; if (lift) { ctx.save(); ctx.shadowColor = "rgba(27,27,31,.5)"; ctx.shadowBlur = lift; ctx.shadowOffsetY = lift * .6; ctx.drawImage(p.o, X - w / 2, Y - w / 2, w, w); ctx.restore(); } else ctx.drawImage(p.o, X - w / 2, Y - w / 2, w, w); };
+  for (const p of pcs) if (p.ok) at(p, B0 + (p.i + .5) * p.c, B0 + (p.j + .5) * p.c, 1, 0);
+  for (const p of pcs) if (!p.ok && p !== hold) p.tray ? at(p, p.sx, p.sy, p.z, 0) : at(p, p.x, p.y, 1, 8);
+  if (hold) at(hold, hold.x, hold.y, 1, 26);
+};
+const lock = (p) => { p.ok = true; p.tray = false; if (pcs.every((v) => v.ok)) { won = Math.max(1, performance.now() - start); SAY.t = `Finito in ${clock(won)} con ${moves} mosse!`; } else count(); };
+const pzPt = (e) => { const b = cv.getBoundingClientRect(); return [(e.clientX - b.left) / b.width * S, (e.clientY - b.top) / b.height * PH]; };
+const pzDown = (e) => { if (won || !ready) return; const [a, b] = pzPt(e); if (kind === "slide") return tap15(a, b); let best = null; for (const p of pcs) { if (p.ok) continue; const X = p.tray ? p.sx : p.x, Y = p.tray ? p.sy : p.y, q = p.c * (p.tray ? p.z * .74 : .55); if (Math.abs(a - X) < q && Math.abs(b - Y) < q) best = p; } if (!best) return; hold = best; if (!start) start = performance.now(); hold.up = e.pointerType === "touch" ? 60 : 0; pcs.push(pcs.splice(pcs.indexOf(hold), 1)[0]); pzMove(e); };
+const pzMove = (e) => { if (!hold) return; const [a, b] = pzPt(e); hold.x = Math.max(0, Math.min(S, a)); hold.y = Math.max(0, Math.min(PH, b - hold.up)); hold.tray = false; draw(); };
+const pzUp = () => { if (!hold) return; const p = hold, X = B0 + (p.i + .5) * p.c, Y = B0 + (p.j + .5) * p.c; hold = null; moves++; if (Math.hypot(p.x - X, p.y - Y) < p.c * .3) lock(p); else if (p.y > B0 + BW + 10) p.tray = true; draw(); };
+// ---------- giochi: ogni immagine ha una domanda ----------
+let gm = {}, used = 0; const ANY = (l) => l[Math.random() * l.length | 0], WHO = ["octopus", "beanie", "teddy", "rainbow"];
+const quiz = () => fx === "op" && (om === "face" || om === "ball");
+const newGame = () => {
+  gm = {}; used = 0;
+  if (fx === "op" && om === "vort") gm = { z: ANY([1, 3, 4, 5, 6, 7]) };
+  if (fx === "op" && om === "tile") { const a = data(M.cut), n = front ? 7 : 5, l = []; for (let j = 1; j < n; j++) for (let i = 0; i < n; i++) if (i + j & 1) { const at = (u, v) => a[((Math.min(899, (j + v) * S / n) | 0) * S + (Math.min(899, (i + u) * S / n) | 0)) * 4 + 3] > 60; if (!front || !(at(.3, .2) || at(.7, .2) || at(.5, .4))) l.push([i, j]); } gm = { c: ANY(l) }; }
+};
+const win = (t) => { solved = true; if (fx === "op" && om === "face") to(.95, .5); SAY.t = t; draw(); };
+const tap = (X, Y) => { // X, Y da 0 a 900
+  if (solved) return; const miss = () => { SAY.t = "No, riprova."; };
+  if (fx === "op" && om === "inf") { const j = pick(X, Y); return j !== null && odd(j) ? win("Caught him! Era girato al contrario.") : miss(); }
+  if (fx === "op" && om === "orb" && ov === "glass") { const [a, b] = gpos(), u = (X - a) / GR, v = (Y - b) / GR, q = u * u + v * v; if (q >= 1) return miss(); const f = .62 + .75 * q * q; return Math.hypot(a + u * GR * f - sec.X, b + v * GR * f - sec.Y) < 62 ? win("My brush! E adesso vedi tutto il suo lato segreto.") : miss(); }
+  if (fx === "op" && om === "orb" && ov === "bubbles") { for (const v of [...bub].reverse()) { const [a, b] = bubAt(v); if (v.pop || Math.hypot(X - a, Y - b) > v.q) continue; if (v.bad) return win("Thank you! Era lui."); v.pop = 1; SAY.t = "Pop! Ma non era lui."; draw(); return; } return; }
+  if (fx === "op" && om === "orb") { const a = (X - 450) / 372 * .5 + .5, b = (Y - 424) / 372 * .5 + .5; const z = OB / 24; for (let v = -z; v <= z; v += 2) for (let u = -z; u <= z; u += 2) { const i = a * OB + u | 0, j = b * OB + v | 0; if (i >= 0 && j >= 0 && i < OB && j < OB && orbM[j * OB + i]) return win("My brush! Trovato."); } return miss(); }
+  if (fx === "op" && om === "vort") return vf.Z[(Y / S * VN | 0) * VN + (X / S * VN | 0)] === gm.z ? win("Sharp eye! Era proprio fermo.") : miss();
+  if (fx === "op" && om === "tile") { const e = S / (front ? 7 : 5); return Math.abs(X - (gm.c[0] + .5) * e) < e * .6 && Math.abs(Y - (gm.c[1] + .3) * e) < e * .65 ? win("Too cool for this pattern. Trovato!") : miss(); }
+};
+// "Mostramelo": porta l'immagine nel punto in cui la soluzione si vede
+const reveal = () => {
+  if (solved) return; mine = true;
+  if (fx === "op" && om === "inf") zoom = 4.5;
+  if (fx === "op" && om === "tile") x = gx = .95;
+  if (fx === "op" && om === "face") x = gx = .95;
+  if (fx === "op" && om === "orb" && ov === "room") { let b = [0, .5, .5]; for (const v of [.5, .15, .85]) for (const u of [.5, .2, .8, 0, 1]) { x = u; y = v; orb(); let n = 0; for (const m of orbM) n += m; if (n > b[0] * 1.3) b = [n, u, v]; } x = gx = b[1]; y = gy = b[2]; }
+  win("Eccolo!");
+};
+const ring = (X, Y, q) => { ctx.lineWidth = 16; ctx.strokeStyle = "#1B1B1F"; ctx.beginPath(); ctx.arc(X, Y, q, 0, 7); ctx.stroke(); ctx.lineWidth = 9; ctx.strokeStyle = "#FF3D7F"; ctx.stroke(); };
+let BASE = null;
+let ready = false;
+const draw = () => { if (!ready) return; ({ holo, uv, hid, op, pz, co, ba })[fx](); card.style.transform = calm || fx === "hid" || fx === "uv" || fx === "op" || fx === "pz" || fx === "co" ? "" : `rotateY(${(x - .5) * 18}deg) rotateX(${fx === "holo" ? (.5 - y) * 14 : 0}deg)`; };
+const step = () => { raf = 0; const k = calm || fx === "uv" ? 1 : .2; x += (gx - x) * k; y += (gy - y) * k; if (Math.abs(gx - x) + Math.abs(gy - y) < .002) { x = gx; y = gy; } draw(); if (x !== gx || y !== gy) raf = requestAnimationFrame(step); };
+const to = (a, b) => { gx = Math.max(0, Math.min(1, a)); gy = Math.max(0, Math.min(1, b)); if (!raf) raf = requestAnimationFrame(step); };
+let lastX = null, base = null;
+const FREE = () => fx === "uv" || fx === "holo" || fx === "ba";
+const ptr = (e) => { mine = true; const b = card.getBoundingClientRect(); if (e.type === "pointerdown" && !FREE() && !(fx === "op" && om === "inf")) { base = [e.clientX, e.clientY, gx, gy]; return; } if (base && down && !FREE() && !(fx === "op" && om === "inf")) { if (px0 && Math.hypot(e.clientX - px0[0], e.clientY - px0[1]) < 9) return; return to(base[2] + (e.clientX - base[0]) / b.width, base[3] + (e.clientY - base[1]) / b.height); } if (!down && !FREE()) return; if (fx === "op" && om === "inf") { if (down && lastX !== null) { zoom += (e.clientX - lastX) / b.width * 1.5; draw(); } lastX = e.clientX; return; } to((e.clientX - b.left) / b.width, (e.clientY - b.top) / b.height); };
+let px0 = null; const coZ = (e) => { const [a, b] = coPt(e); return cm === "book" ? [zx + a / zo, zy + b / zo] : [a, b]; }; const coPt = (e) => { const b = cv.getBoundingClientRect(), k = cv.clientLeft; return [(e.clientX - b.left - k) / cv.clientWidth * S, (e.clientY - b.top - k) / cv.clientHeight * S].map((v) => Math.max(0, Math.min(899, v))); };
+card.addEventListener("pointerdown", (e) => { down = true; px0 = [e.clientX, e.clientY]; try { card.setPointerCapture(e.pointerId); } catch (_) {} fx === "pz" ? pzDown(e) : fx === "co" ? coDown(...coZ(e)) : ptr(e); });
+card.addEventListener("pointermove", (e) => { if (fx === "pz") return pzMove(e); if (fx === "co") { if (down) coMove(...coZ(e)); return; } if (down || e.pointerType === "mouse") ptr(e); });
+["pointerup", "pointercancel"].forEach((n) => card.addEventListener(n, (e) => { if (n === "pointerup" && px0 && fx !== "pz" && Math.hypot(e.clientX - px0[0], e.clientY - px0[1]) < 9) { const b = cv.getBoundingClientRect(), k = cv.clientLeft; const X = (e.clientX - b.left - k) / cv.clientWidth * S, Y = (e.clientY - b.top - k) / cv.clientHeight * S; if (X >= 0 && Y >= 0 && X < S && Y < S) tap(X, Y); } px0 = null; down = false; lastX = null; if (fx === "pz") pzUp(); if (fx === "co") coUp(); }));
+card.addEventListener("keydown", (e) => { if (fx === "pz" || fx === "co") return; const k = { ArrowLeft: [-.08, 0], ArrowRight: [.08, 0], ArrowUp: [0, -.08], ArrowDown: [0, .08] }[e.key]; if (k) { e.preventDefault(); mine = true; if (fx === "op" && om === "inf") { zoom += k[0] + k[1]; return draw(); } to(gx + k[0], gy + k[1]); } });
+// finche' nessuno tocca, si muove da sola
+const sway = (n) => { if (fx === "op" && (om === "vort" || (om === "orb" && ov === "bubbles")) && ready && !calm) { vt += .012; draw(); } else if (!mine && !calm && ready && fx !== "hid" && fx !== "pz" && fx !== "co") { const t = (n - t0) / 1000; if (fx === "op" && om === "inf") { zoom += .0035; draw(); return requestAnimationFrame(sway); } if (quiz() || (fx === "op" && (om === "tile" || om === "orb"))) return requestAnimationFrame(sway); if (fx === "uv") { x = gx = .3 + Math.sin(t) * .1; y = gy = .78 + Math.cos(t * .8) * .05; } else { x = gx = .5 + Math.sin(t * 1.1) * .46; y = gy = .5 + Math.cos(t * .8) * .3; } draw(); } requestAnimationFrame(sway); };
+const nice = (s) => new Date(s + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+const btn = (t0, on, f) => { const t = tr(t0); const b = document.createElement("button"); b.type = "button"; b.textContent = t; if (on !== null) b.setAttribute("aria-pressed", on); b.onclick = f; return b; };
+const row = (...b) => { const d = document.createElement("div"); d.className = "row"; d.append(...b); return d; };
+
+const other = () => { const l = ["octopus", "beanie", "teddy", "rainbow"].filter((k) => k !== who); go("hid", l[Math.random() * l.length | 0]); };
+const gameRow = (c) => c.append(row(btn("Mostramelo", null, reveal), btn("Un altro", null, () => go(fx, quiz() ? null : who))));
+const NAMES = { octopus: "🐙 Coffee Octopus", beanie: "🧢 Beanie", teddy: "🧸 Teddy Boy", rainbow: "🌈 Rainbow Boy" };
+const grid = (k, ...b) => { const d = row(...b); d.className = "row " + k; return d; };
+const soloCtl = (c) => {
+  const more = btn("Un altro", null, () => go(fx, quiz() || fx === "hid" || (fx === "co" && cm === "dots") ? null : who)), g = gkey();
+  const names = quiz() || (fx === "hid" && mode !== "num");
+  if (names) c.append(grid("", ...WHO.map((k) => btn(NAMES[k], null, () => { if (solved) return; k === who ? (fx === "hid" ? (solved = true, SAY.t = ("Sharp eye! Trovato."), draw()) : win(om === "face" ? `Sharp eye! Riconosciuto piegando le righe al ${Math.round(used * 100)}%.` : "Sharp eye! È lui.")) : SAY.t = ("No, riprova."); }))));
+  if (fx === "hid" && mode === "num") { const i = document.createElement("input"); i.inputMode = "numeric"; i.maxLength = 4; i.setAttribute("aria-label", "Number"); i.placeholder = "Number"; i.style.cssText = "width:100%;text-align:center;min-height:46px"; c.append(grid("", i, btn("Check", null, () => { const ok = i.value.trim() === MEN[who].name.match(/\d+/)[0]; SAY.t = (ok ? "Sharp eye! Trovato." : "No, riprova."); if (ok) { solved = true; draw(); } }))); }
+  if (g === "jig" || g === "slide") { c.append(grid("r3", ...[["Easy", 3], ["Medium", 4], ["Hard", 5]].map(([t, n]) => btn(t, pn === n, () => { pn = n; go("pz", who); })))); return; }
+  if (g === "book") { const q = document.createElement("div"); q.className = "pal"; for (const h of PALC.filter((v) => v !== "#F2714D" && v !== "#1E5B4B")) { const b = btn("", INKC === h, () => { INKC = h; ctl(); }); b.style.cssText = `--c:${h};background:${h}`; b.setAttribute("aria-label", "Color " + h); q.append(b); } const sv = btn("💾 Save", null, () => savePic(false)); sv.className = "main"; c.append(q, patRow("r5"), grid("r4", btn(tool === "fill" ? "🪣 Fill" : "🖌️ Brush", null, () => { tool = tool === "fill" ? "brush" : "fill"; ctl(); }), btn("🔍 Zoom", zo > 1, () => { zo = zo > 1 ? 1 : 2.2; zx = zo > 1 ? 245 : 0; zy = zo > 1 ? 80 : 0; ctl(); draw(); }), btn("↩️ Undo", null, () => { const u = undo.pop(); if (u) { bk[who].pq.drawImage(u, 0, 0); draw(); } }), sv)); return; }
+  if (g === "uv" || g === "holo" || g === "ba") return;
+  const show = btn("Mostramelo", null, () => { if (fx === "hid") { solved = true; draw(); } else if (fx === "co") { if (!solved) { di = dp.length; win("Eccolo!"); } } else reveal(); }); c.append(grid("", show, more));
+};
+const ctl = () => {
+  const c = $("ctl"); c.textContent = ""; if (solo) return soloCtl(c);
+  if (fx === "holo") c.append(row(...[["octopus", "🐙 Octopus"], ["beanie", "🧢 Beanie"], ["teddy", "🧸 Teddy"], ["rainbow", "🌈 Rainbow"]].map(([k, t]) => btn(t, who === k, () => go(fx, k)))));
+  const ALL = [["octopus", "🐙 Octopus"], ["beanie", "🧢 Beanie"], ["teddy", "🧸 Teddy"], ["rainbow", "🌈 Rainbow"]];
+  if (fx === "op") {
+    c.append(row(...["inf", "orb", "vort", "face", "tile", "ball"].map((k) => btn(OP[k][0], om === k, () => { om = k; go("op", quiz() ? null : who); }))));
+    if (quiz()) c.append(row(...ALL.map(([k, t]) => btn(t, null, () => { if (solved) return; k === who ? win(om === "face" ? `Sharp eye! Riconosciuto piegando le righe al ${Math.round(used * 100)}%.` : "Sharp eye! È lui.") : SAY.t = "No, riprova."; }))));
+    if (om === "ball") c.append(row(...[["Facile", 34], ["Medio", 26], ["Difficile", 18]].map(([t, n]) => btn(t, bn === n, () => { bn = n; go("op"); }))));
+    if (om === "face") c.append(row(btn("Bianco e nero", !fpop, () => { fpop = false; ctl(); draw(); }), btn("Pop", fpop, () => { fpop = true; ctl(); draw(); })));
+    if (om === "vort") c.append(row(btn("Bianco e nero", !vpop, () => { vpop = false; ctl(); draw(); }), btn("Pop", vpop, () => { vpop = true; ctl(); draw(); })));
+    if (om === "orb") c.append(row(...Object.entries(OV).map(([k, v]) => btn(v[0], ov === k, () => { ov = k; go("op", who); }))));
+    if (om === "tile") c.append(row(btn("Con il Men", front, () => { front = true; go("op", who); }), btn("Solo il disegno", !front, () => { front = false; go("op", who); })));
+    if (om === "inf" || om === "orb") { const q = document.createElement("p"); q.innerHTML = "<b>Fai finta di essere un collezionista:</b> quali Men possiedi? Quello con la ⭐ è il protagonista: tocca un Men per metterlo al centro, toccalo ancora per toglierlo."; q.style.marginBottom = "8px"; c.append(q, row(...ALL.map(([k, t]) => btn(own[0] === k ? t + " ⭐" : t, own.includes(k), () => { const l = own[0] === k ? own.slice(1) : [k, ...own.filter((v) => v !== k)]; if (!l.length) { SAY.t = "Almeno uno deve restare."; return; } own = l; go("op", who); })))); }
+    else if (!quiz()) c.append(row(...ALL.map(([k, t]) => btn(t, who === k, () => go(fx, k)))));
+    gameRow(c);
+  }
+  if (fx === "co") {
+    c.append(row(...[["book", "🖍️ Coloring book"], ["dots", "🔢 Unisci i puntini"]].map(([k, t]) => btn(t, cm === k, () => { cm = k; go("co", k === "book" ? who : null); }))));
+    if (cm === "book") {
+      const g = document.createElement("div"); g.className = "pal"; for (const h of PALC) { const b = btn("", INKC === h, () => { INKC = h; ctl(); }); b.style.cssText = `--c:${h};background:${h}`; b.setAttribute("aria-label", "Colore " + h); g.append(b); } c.append(g, patRow("")); 
+      const pick2 = document.createElement("input"); pick2.type = "color"; pick2.value = INKC; pick2.setAttribute("aria-label", "Un altro colore"); pick2.style.cssText = "width:60px;padding:4px"; pick2.onchange = () => { INKC = pick2.value; ctl(); };
+      c.append(row(btn("🪣 Riempi", tool === "fill", () => { tool = "fill"; ctl(); }), btn("🖌️ Pennello", tool === "brush", () => { tool = "brush"; ctl(); }), btn("🔍 Zoom", zo > 1, () => { zo = zo > 1 ? 1 : 2.2; zx = zo > 1 ? 245 : 0; zy = zo > 1 ? 80 : 0; ctl(); draw(); }), pick2, btn("Annulla", null, () => { const u = undo.pop(); if (u) { bk[who].pq.drawImage(u, 0, 0); draw(); } })));
+      c.append(row(...ALL.map(([k, t]) => btn(t, who === k, () => go("co", k)))), row(btn("Salva immagine", null, () => savePic(false)), btn("Foglio da stampare", null, () => savePic(true)), btn("Ricomincia", null, () => { snap(); bk[who].pq.fillStyle = "#fff"; bk[who].pq.fillRect(0, 0, S, S); draw(); })));
+    } else c.append(row(...[["Facile", 18], ["Medio", 28], ["Difficile", 42]].map(([t, n]) => btn(t, dn === n, () => { dn = n; go("co"); }))), row(btn("Mostramelo", null, () => { if (!solved) { di = dp.length; win("Eccolo!"); } }), btn("Un altro", null, () => go("co"))));
+  }
+  if (fx === "pz") {
+    c.append(row(...[["jig", "🧩 A incastro"], ["slide", "🔲 Quadratini"]].map(([k, t]) => btn(t, kind === k, () => { kind = k; go("pz", who); }))));
+    c.append(row(...(kind === "slide" ? [["Facile, 3×3", 3], ["Medio, 4×4", 4], ["Difficile, 5×5", 5]] : PL).map(([t, n]) => btn(t, pn === n, () => { pn = n; go("pz", who); }))), row(...ALL.map(([k, t]) => btn(t, who === k, () => go("pz", k)))));
+    const g = btn(kind === "slide" ? "Modello" : "Ombra di aiuto", ghost, () => { ghost = !ghost; ctl(); draw(); });
+    c.append(row(g, kind === "slide" ? btn("Numeri", nums, () => { nums = !nums; ctl(); draw(); }) : btn("Metti un pezzo per me", null, () => { const p = pcs.find((v) => !v.ok); if (!p || won) return; if (!start) start = performance.now(); moves++; lock(p); draw(); }), btn("Ricomincia", null, () => go("pz", who))));
+  }
+  if (fx === "uv") {
+    const f = (t, id, ty, v) => { const l = document.createElement("label"), i = document.createElement("input"); l.textContent = t; i.id = id; i.type = ty; i.value = v; i.maxLength = 60; l.append(i); return l; };
+    const a = f("Il messaggio segreto (in inglese o come vuoi)", "m", "text", msg), b = f("Si apre il", "d", "date", day);
+    const upd = async () => { msg = a.lastChild.value.trim() || "Hello, future me"; day = b.lastChild.value || day; mine = false; t0 = performance.now(); await makeUv(); draw(); };
+    a.lastChild.onchange = b.lastChild.onchange = upd;
+    c.append(a, b, row(btn("Prima di quel giorno", locked, async () => { locked = true; ctl(); await upd(); }), btn("Quel giorno", !locked, async () => { locked = false; ctl(); await upd(); })), row(btn("Fammelo vedere subito", null, () => { if (!found) { found = .02; grow(); } })));
+  }
+  if (fx === "hid") {
+    c.append(row(...[["img", "🟠 Pallini"], ["num", "🔢 Numero"], ["move", "〰️ Movimento"], ["eye", "👀 Magic Eye"]].map(([k, t]) => btn(t, mode === k, () => { mode = k; go("hid", who); }))));
+    if (mode === "img") c.append(row(...IL.map(([t, i]) => btn(t, ilev === i, () => { ilev = i; go("hid", who); }))));
+    if (mode === "eye") c.append(row(...EL.map(([t], i) => btn(t, elev === i, () => { elev = i; go("hid", who); }))));
+    if (mode !== "num") { c.append(row(...[["octopus", "🐙 Octopus"], ["beanie", "🧢 Beanie"], ["teddy", "🧸 Teddy"], ["rainbow", "🌈 Rainbow"]].map(([k, t]) => btn(t, null, () => { if (k === who) { solved = true; SAY.t = "Sharp eye! Trovato."; draw(); } else SAY.t = "No, riprova."; }))), row(btn("Mi arrendo, mostramelo", null, () => { solved = true; draw(); }), btn("Un altro", null, other))); return; }
+    c.append(row(...LV.map(([t], i) => btn(t, level === i, () => { level = i; go("hid", who); }))));
+    const l = document.createElement("label"), i = document.createElement("input"); l.textContent = "Che numero vedi?"; i.inputMode = "numeric"; i.maxLength = 4; i.id = "n"; l.append(i); c.append(l, row(btn("Controlla", null, () => { const ok = i.value.trim() === MEN[who].name.match(/\d+/)[0]; SAY.t = ok ? `Sharp eye! È ${MEN[who].name}.` : "No, riprova."; if (ok) { solved = true; draw(); } }), btn("Mostramelo", null, () => { solved = true; draw(); }), btn("Un altro", null, other)));
+  }
+};
+const HP = { img: "Il Men è fatto solo di pallini. Chi è? Se non lo riconosci, allontana un po' lo schermo.", num: FX.hid.p, move: "Sembrano solo puntini. Trascina la carta: il Men compare mentre si muove e sparisce appena ti fermi. Chi è?", eye: "Guarda i due puntini neri in alto come se fossero lontanissimi, finché diventano tre. Poi scendi piano con gli occhi: il Men esce in rilievo." };
+const PAN = () => fx === "ba" || (fx === "op" && ["inf", "vort", "face", "tile"].includes(om)) || (fx === "hid" && mode !== "move");
+let turns = 0;
+const go = async (f, k) => {
+  ready = false; fx = f; who = k || { holo: "octopus", uv: "teddy", hid: "teddy", op: quiz() || (f === "op" && (om === "face" || om === "ball")) ? ANY(WHO.filter((v) => v !== who)) : "octopus", pz: "octopus", ba: "octopus", co: cm === "dots" ? ANY(WHO.filter((v) => v !== who)) : "octopus" }[f]; const F = FX[f];
+  [...$("tabs").children].forEach((b, i) => b.setAttribute("aria-pressed", Object.keys(FX)[i] === f));
+  document.body.className = f + (solo ? " solo" : ""); document.body.style.setProperty("--bg", F.col); $("h").textContent = F.h; $("p").textContent = F.p; SAY.t = "";
+  $("info").innerHTML = F.info.map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join(""); ctl();
+  const turn = ++turns, m = await men(who); if (turn !== turns) return; solved = false; mine = false; t0 = performance.now(); x = gx = y = gy = .5;
+  if (f === "pz" && kind === "slide") $("h").textContent = "I quadratini del Men", $("p").textContent = "Un posto è vuoto: tocca un quadratino della stessa riga o colonna e scorre. Rimetti in ordine il Men."; card.style.touchAction = PAN() ? "pan-y" : "none"; M = m; const ch = f === "pz" ? PH : S; if (cv.height !== ch) cv.height = ch; if (f === "co") { undo = []; stroke = pan = null; zo = 1; zx = zy = 0; cm === "book" ? makeBook() : makeDotsN(); $("h").textContent = cm === "book" ? "He lost his colors. Help him!" : "Connect the dots. Who is he?"; $("p").textContent = cm === "book" ? "Scegli un colore e tocca una zona: si riempie da sola. Con il pennello non esci mai dai bordi." : "Parti dall'1 e passa il dito sui numeri in ordine. Alla fine compare il Men."; if (cm === "dots") SAY.t = "Parti dall'1"; } if (f === "pz") makePz(); if (f === "uv") await makeUv(); if (f === "hid") { ({ img: makeImg, num: makeDots, move: makeHid, eye: makeEye })[mode](); $("p").textContent = HP[mode]; }
+  newGame(); if (f === "op" && (om === "face" || om === "tile")) { x = gx = om === "face" ? 0 : .2; }
+  if (f === "op") { zoom = 0; await makeOp(); const O = om === "orb" ? OV[ov] : OP[om]; $("h").textContent = O[1]; $("p").textContent = O[2]; }
+  if (f === "ba") { const [c, q] = layer(); q.drawImage(m.bg, 0, 0, S, S); m.g.filter(([, d]) => d !== 1).forEach(([i]) => q.drawImage(i, 0, 0, S, S)); BASE = c; }
+  if (turn !== turns) return; if (solo) { const g = gkey(); if (QS[g]) $("h").textContent = QS[g]; $("p").textContent = HINT[g]; } fit(); ready = true; draw();
+};
+const n = new Date(); n.setMonth(n.getMonth() + 6); day = [n.getFullYear(), String(n.getMonth() + 1).padStart(2, "0"), String(n.getDate()).padStart(2, "0")].join("-");
+$("tabs").append(...Object.entries(FX).map(([k, F]) => btn(F.tab, k === "holo", () => go(k))));
+$("see").onclick = () => { solo = true; go(fx, quiz() || fx === "hid" || (fx === "co" && cm === "dots") ? null : who).then(() => scrollTo(0, 0)); }; $("x").onclick = () => { solo = false; document.querySelector(".stage").style.minWidth = ""; go(fx, who); };
+go("holo"); requestAnimationFrame(sway);
+}
+</script>
+</body>
+</html>
