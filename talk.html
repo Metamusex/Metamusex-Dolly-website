@@ -131,6 +131,12 @@ form button,.btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--i
   @media(max-width:700px){.topbar .wide{display:none}}
   /* 31/12: su schermi bassi il palco (NFT + scheda) sta tutto sopra la barra della chat, con la striscia Record visibile */
   @media(min-width:821px){#room .avatar{width:clamp(240px,calc(100vh - 440px),380px);height:clamp(240px,calc(100vh - 440px),380px)}#menCard{max-height:clamp(240px,calc(100vh - 460px),520px);overflow:auto}#room .hero{padding:18px 26px}}
+  /* 02/01/2027 - telefono: la risposta scritta sta subito sotto il Men; video e cartolina chiusi in una riga */
+  #cardToggle{display:none}
+  @media(max-width:820px){
+    #recHint{display:none}#cardToggle:not(.off){display:inline-block}#recBox:not(.open) #cardBits{display:none!important}
+    #menCard .btn[data-ask]{font-size:14px!important;padding:8px 13px!important}
+  }
 </style>
 </head>
 <body>
@@ -182,6 +188,7 @@ form button,.btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--i
     <div id="recBox" class="panel" style="display:none;margin-top:14px;padding:12px 16px;align-items:center;gap:10px 14px;flex-wrap:wrap">
       <button type="button" class="btn" id="recBtn" style="background:var(--pink);color:#fff">🎬 Record</button>
       <span id="recHint" class="foot" style="text-align:left;margin:0;flex:1;min-width:200px">Any chat, as a video: only your Men and his voice. ⏹ Stop to download.</span>
+      <button type="button" class="btn off" id="cardToggle" aria-expanded="false" style="background:#fff">🎉 Video card</button>
       <span id="cardBits" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;width:100%;border-top:2px dashed var(--ink);padding-top:10px">
         <b class="display" style="font-size:20px">🎉 Video card</b>
         <select id="recDecor" aria-label="Decorations" style="font:700 16px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:7px 10px;background:#fff"></select>
@@ -479,14 +486,14 @@ const TALENT_INFO = {
   "Teddy Boy": ["😄 Just chat with me", "sweet, sleepy and romantic", ["Tell me about your crush", "Why are you always sleepy?", "Tell me a cozy story"]],
   "Rainbow Boy": ["😄 Just chat with me", "sparkly, dramatic and always on your side", ["Give me a compliment", "Tell me some drama", "Who's the star of the collection?"]],
 };
-document.addEventListener("toggle", (e) => { if (e.target.closest && e.target.closest("#menCard")) try { localStorage.setItem("mmx_talk_card", e.target.open ? "open" : "closed"); } catch (x) {} }, true);
+document.addEventListener("toggle", (e) => { if (e.target.closest && e.target.closest("#menCard")) try { localStorage.setItem(matchMedia("(max-width:820px)").matches ? "mmx_talk_card_m" : "mmx_talk_card", e.target.open ? "open" : "closed"); } catch (x) {} }, true);
 function renderMenCard() {
   const box = $("menCard"); if (!box || !info) return;
   const tl = TALENT_INFO[info.type] || ["", "", []], x = ls.get(XKEY, { msgs: 0, days: [] }), l = levelOf(x), canGrow = ADMIN || (ADDRESS && !PASS);
   const GAME_ASK = { "Coffee Octopus": "Caffeine or not? Quiz me!", "Metamusex Beanie": "Style it with 3 things", "Teddy Boy": "Guess the snack game", "Rainbow Boy": "Compliment battle!", "Hero": "Give me a 60-second mission", "Endangered": "Animal truth or myth?", "System Error": "Myth or fact?", "Artist Proof": "Guess the artist!" };
   const ask = tl[2].concat([GAME_ASK[info.type] || "Let's play a game", "Tell me a joke", "Read me your diary", "Any gossip?", "Call one of my Men", "Make me a phone wallpaper", "Is Hair#37 + Glasses#5 rare?", "Which badge am I closest to?", "Show me my 3D Gallery"]);
   const lvlRow = (i, txt) => `<div style="opacity:${i <= l ? 1 : .55};margin:3px 0">${i < l ? "✅" : i === l ? "👉" : "🔒"} <b>${LEVELS[i][1]} ${LEVELS[i][0]}</b> · ${txt}</div>`;
-  const wasOpen = box.querySelector("details") ? box.querySelector("details").open : raw("mmx_talk_card") !== "closed";
+  const wasOpen = box.querySelector("details") ? box.querySelector("details").open : matchMedia("(max-width:820px)").matches ? raw("mmx_talk_card_m") === "open" : raw("mmx_talk_card") !== "closed"; // su telefono parte chiusa
   box.innerHTML = `<details ${wasOpen ? "open" : ""} style="text-align:left;font-size:14px"><summary class="display" style="font-size:22px;cursor:pointer">💡 What I can do <span style="font-size:14px">▾</span></summary>
     ${tl[0] ? `<div style="margin:4px 0"><b>${esc(tl[0])}</b>: ${esc(tl[1])}</div>` : ""}
     <div class="foot" style="text-align:left;margin:6px 0 4px">Try asking (tap):</div>
@@ -948,7 +955,7 @@ async function start() {
     if (birthdayToday()) $("bdayName").placeholder = "Empty = wishes for YOU 🎂, or a friend's nickname";
     const showName = () => { $("bdayName").style.display = $("recDecor").value === "bday" ? "" : "none"; };
     $("recDecor").onchange = () => { parts = []; bursts = []; showName(); }; showName();
-    if (keys.length > 1) { $("cardBits").style.display = "flex";  } }
+    if (keys.length > 1) { $("cardBits").style.display = "flex"; $("cardToggle").classList.remove("off"); $("cardToggle").onclick = () => { const o = $("recBox").classList.toggle("open"); $("cardToggle").setAttribute("aria-expanded", o ? "true" : "false"); }; } }
   let parts = [], bursts = [], REC_DECOR = "none", btn = null;
   $("recAsk").onclick = () => { if (busy) return; unlockAudio(); stopAudio(); const k = $("recDecor").value, nm = bdayNick(), own = String($("cardWords").value || "").replace(/https?:\/\/\S+|www\.\S+/gi, "").replace(/\s+/g, " ").trim().slice(0, 200);
     if (own) return send(`Say my own wishes for the video card: "${own}"`, false, { videoCard: true, sayThis: own });

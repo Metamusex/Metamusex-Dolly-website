@@ -30,6 +30,7 @@ canvas{display:block;width:100%;aspect-ratio:1;border:3px solid var(--ink);borde
 .btn.plain{background:#fff}
 [hidden]{display:none!important}
 :focus-visible{outline:4px solid #1B1B1F;outline-offset:4px}
+.embed .topbar{display:none}.embed main{padding-top:66px!important}
 @media(max-width:760px){main{grid-template-columns:minmax(0,1fr);gap:28px;padding:18px 18px 40px}.hide{display:none}.topbar div{padding:0 14px}.topbar .logo{font-size:19px}}
 </style>
 </head>
@@ -55,7 +56,8 @@ canvas{display:block;width:100%;aspect-ratio:1;border:3px solid var(--ink);borde
 </main>
 <script>
 (async () => {
-  // cards/cards.json = { "5279": { name, text, share, before, after } }
+  // cards/cards.json = { "5279": { name, text, share, before, after, button } }  button = data da cui il pulsante compare in album e men.html
+  if (new URLSearchParams(location.search).get("embed")) document.body.classList.add("embed"); // aperta sopra l'album
   const SITE = "https://metamusex.github.io/Metamusex-Dolly-website";
   const $ = (id) => document.getElementById(id), card = $("card"), cv = $("c"), ctx = cv.getContext("2d"), S = 960, N = 48, W = S / N;
   const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });

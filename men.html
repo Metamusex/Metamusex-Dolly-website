@@ -164,6 +164,13 @@ const TYPES = {
 };
 const T = (new URLSearchParams(location.search).get("t") || "").replace(/\D/g, "");
 const page = document.getElementById("page");
+// 02/01/2027 - pulsante Before / After: solo se in cards/cards.json il Men ha "button" con una data già passata
+async function addBeforeAfter() {
+  try {
+    const c = (await (await fetch("cards/cards.json", { cache: "no-cache" })).json())[T], box = page.querySelector(".cta");
+    if (c && c.button && Date.now() >= Date.parse(c.button) && box) box.insertAdjacentHTML("beforeend", `<a class="btn" style="background:#fff" href="card.html?t=${T}">🔄 Before / After</a>`);
+  } catch (e) {}
+}
 async function img(id) {
   try { const j = await (await fetch(`${PROXY}/api/v2/chain/ethereum/contract/${CONTRACT}/nfts/${id}`)).json(); return j.nft || j; } catch (e) { return null; }
 }
@@ -174,7 +181,7 @@ async function img(id) {
   const picUrl = nft && (nft.display_image_url || nft.image_url);
   if (!info || info.sleeping || !TYPES[info.type]) {
     page.innerHTML = `<div class="hero"><div class="pic" style="${picUrl ? `background-image:url('${picUrl}')` : ""}"></div><div><h1 style="margin:0">Men #${esc(T)}</h1><p>💤 Still sleeping. Only evolved Men are awake: he wakes up when he evolves in a future event.</p><div class="cta"><a class="btn alt" href="talents.html">🎭 Meet the awake Men</a></div></div></div>`;
-    return;
+    addBeforeAfter(); return;
   }
   const d = TYPES[info.type], name = info.nick ? `${info.nick} · #${info.id}` : `Men #${info.id}`;
   document.body.dataset.type = info.type; // colore secondo il tipo di Men
@@ -210,6 +217,7 @@ async function img(id) {
   </section>
   ${traits.length ? `<section><h2>🧬 His traits</h2><div class="chips">${traits.map((t) => `<span class="chip">${esc(t.trait_type)}: ${esc(t.value)}</span>`).join("")}</div><p class="small">His traits shape little details of his personality. No two Men are alike.</p></section>` : ""}
   <p class="small" style="text-align:center;margin-top:18px">AI character · entertainment, not professional advice · he never asks for wallets, signatures or seed phrases.</p>`;
+  addBeforeAfter();
 })();
 }
 </script>
