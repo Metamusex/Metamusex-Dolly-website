@@ -23,6 +23,7 @@ h1{font-family:Bangers,cursive;font-weight:400;letter-spacing:.03em;font-size:48
 .card .img{aspect-ratio:1;background:var(--panel) center/contain no-repeat;border-bottom:3px solid var(--ink)}
 .card .t{padding:8px 10px;font-weight:700}
 .card .n{padding:0 10px 10px;font:12px 'Space Mono',monospace;opacity:.75}
+.card .cm{margin:0 10px 8px;font:italic 13px/1.4 'Work Sans',sans-serif}.card .cm summary{cursor:pointer;font:700 13px 'Work Sans',sans-serif;font-style:normal}
 .card.pending{opacity:.35}
 .card.pending:hover{opacity:.6}
 .ok{display:flex;gap:6px;align-items:center;padding:0 10px 10px;font:700 13px 'Work Sans',sans-serif;cursor:pointer}
@@ -151,6 +152,7 @@ async function artistView() {
       <input type="file" id="adFile" accept="image/*">
       <input id="adTitle" maxlength="60" placeholder="Title (in English)" style="font:15px 'Work Sans',sans-serif;padding:7px 9px;border:2px solid #1B1B1F;border-radius:8px">
       <input id="adNick" maxlength="30" placeholder="Signed by (their name, e.g. Dutch)" style="font:15px 'Work Sans',sans-serif;padding:7px 9px;border:2px solid #1B1B1F;border-radius:8px">
+      <textarea id="adComment" maxlength="500" rows="3" placeholder="#5279's comment (optional)" style="font:15px 'Work Sans',sans-serif;padding:7px 9px;border:2px solid #1B1B1F;border-radius:8px"></textarea>
       <input id="adWallet" maxlength="42" placeholder="Their wallet 0x… (optional: needed for the Doodle Champion badge)" style="font:15px 'Work Sans',sans-serif;padding:7px 9px;border:2px solid #1B1B1F;border-radius:8px">
       <button id="adGo" class="btn" style="justify-self:start">📌 Put it on the wall</button><span id="adMsg"></span></div></details>`);
   document.getElementById("adGo").onclick = async () => {
@@ -159,29 +161,29 @@ async function artistView() {
     m.textContent = "Sending…"; document.getElementById("adGo").disabled = true;
     const data = await new Promise((res) => { const im = new Image(), u = URL.createObjectURL(f); im.onload = () => { const k = Math.min(1, 800 / Math.max(im.width, im.height)), c = document.createElement("canvas"); c.width = Math.round(im.width * k); c.height = Math.round(im.height * k); const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.drawImage(im, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/jpeg", 0.88).split(",")[1]); }; im.onerror = () => res(""); im.src = u; });
     if (!data) { m.textContent = "⚠️ This image can't be read."; document.getElementById("adGo").disabled = false; return; }
-    const r = await admin({ op: "add", image: { mime: "image/jpeg", data }, title: document.getElementById("adTitle").value, nick: document.getElementById("adNick").value, wallet: document.getElementById("adWallet").value.trim() });
+    const r = await admin({ op: "add", image: { mime: "image/jpeg", data }, title: document.getElementById("adTitle").value, nick: document.getElementById("adNick").value, comment: document.getElementById("adComment").value, wallet: document.getElementById("adWallet").value.trim() });
     if (r.ok) { m.textContent = "✅ On the wall! Reloading…"; setTimeout(() => location.reload(), 1200); } else { m.textContent = "⚠️ " + (r.error || "Not saved, try again."); document.getElementById("adGo").disabled = false; }
   };
   msg.textContent = `${L.filter((d) => d.status === "approve").length} on the wall · ${L.filter((d) => d.status === "pending").length} waiting`;
-  grid.innerHTML = L.map((d, i) => `<div class="card${d.status === "approve" ? "" : " pending"}" style="--r:${((i * 37) % 5) - 2}deg"><div class="img" ${d.img ? `style="background-image:url('${d.img}')"` : `data-id="${esc(d.id)}"`}></div><div class="t">“${esc(d.title || "Untitled masterpiece")}”</div><div class="n">${d.nick ? "by " + esc(d.nick) : "by a mystery artist"}${d.date ? " · " + esc(d.date) : ""}</div><div style="padding:0 10px 6px"><button data-edit="${esc(d.id)}" data-t="${esc(d.title || "")}" data-n="${esc(d.nick || "")}" style="font:12px 'Space Mono',monospace;border:2px solid #1B1B1F;border-radius:999px;background:#fff;padding:2px 9px;cursor:pointer">✏️ edit</button></div><div style="padding:0 10px 6px;font:600 13px 'Work Sans',sans-serif">${d.artist ? "✏️ Example · out of competition" : "❤️ " + (Number(d.likes) || 0) + " likes (only you see them)"}</div><label class="ok"><input type="checkbox" data-ok="${esc(d.id)}" ${d.status === "approve" ? "checked" : ""}> Approved</label></div>`).join("");
+  grid.innerHTML = L.map((d, i) => `<div class="card${d.status === "approve" ? "" : " pending"}" style="--r:${((i * 37) % 5) - 2}deg"><div class="img" ${d.img ? `style="background-image:url('${d.img}')"` : `data-id="${esc(d.id)}"`}></div><div class="t">“${esc(d.title || "Untitled masterpiece")}”</div><div class="n">${d.nick ? "by " + esc(d.nick) : "by a mystery artist"}${d.date ? " · " + esc(d.date) : ""}</div>${d.comment ? `<details class="cm"><summary>🎨 #5279 says…</summary>“${esc(d.comment)}”</details>` : ""}<div style="padding:0 10px 6px"><button data-edit="${esc(d.id)}" data-t="${esc(d.title || "")}" data-n="${esc(d.nick || "")}" data-c="${esc(d.comment || "")}" style="font:12px 'Space Mono',monospace;border:2px solid #1B1B1F;border-radius:999px;background:#fff;padding:2px 9px;cursor:pointer">✏️ edit</button></div><div style="padding:0 10px 6px;font:600 13px 'Work Sans',sans-serif">${d.artist ? "✏️ Example · out of competition" : "❤️ " + (Number(d.likes) || 0) + " likes (only you see them)"}</div><label class="ok"><input type="checkbox" data-ok="${esc(d.id)}" ${d.status === "approve" ? "checked" : ""}> Approved</label></div>`).join("");
   // ✏️ modifica direttamente nella scheda (niente finestre pop-up, che su alcuni telefoni e app non si aprono)
   grid.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-edit]");
     if (b) {
       const card = b.closest(".card"); if (card.querySelector(".edbox")) return;
-      b.insertAdjacentHTML("afterend", `<div class="edbox" style="display:grid;gap:6px;margin-top:6px"><input class="edT" maxlength="60" placeholder="Title (in English)" style="font:15px 'Work Sans',sans-serif;padding:6px 8px;border:2px solid #1B1B1F;border-radius:8px"><input class="edN" maxlength="30" placeholder="Signed by (empty = a mystery artist)" style="font:15px 'Work Sans',sans-serif;padding:6px 8px;border:2px solid #1B1B1F;border-radius:8px"><div style="display:flex;gap:6px"><button class="edSave" style="font:700 13px 'Work Sans',sans-serif;border:2px solid #1B1B1F;border-radius:999px;background:#FFC93C;padding:4px 12px;cursor:pointer">💾 Save</button><button class="edNo" style="font:700 13px 'Work Sans',sans-serif;border:2px solid #1B1B1F;border-radius:999px;background:#fff;padding:4px 12px;cursor:pointer">Cancel</button></div><div class="edMsg" style="font-size:13px"></div></div>`);
-      card.querySelector(".edT").value = b.dataset.t; card.querySelector(".edN").value = b.dataset.n;
+      b.insertAdjacentHTML("afterend", `<div class="edbox" style="display:grid;gap:6px;margin-top:6px"><input class="edT" maxlength="60" placeholder="Title (in English)" style="font:15px 'Work Sans',sans-serif;padding:6px 8px;border:2px solid #1B1B1F;border-radius:8px"><input class="edN" maxlength="30" placeholder="Signed by (empty = a mystery artist)" style="font:15px 'Work Sans',sans-serif;padding:6px 8px;border:2px solid #1B1B1F;border-radius:8px"><textarea class="edC" maxlength="500" rows="3" placeholder="#5279's comment (optional)" style="font:14px 'Work Sans',sans-serif;padding:6px 8px;border:2px solid #1B1B1F;border-radius:8px"></textarea><div style="display:flex;gap:6px"><button class="edSave" style="font:700 13px 'Work Sans',sans-serif;border:2px solid #1B1B1F;border-radius:999px;background:#FFC93C;padding:4px 12px;cursor:pointer">💾 Save</button><button class="edNo" style="font:700 13px 'Work Sans',sans-serif;border:2px solid #1B1B1F;border-radius:999px;background:#fff;padding:4px 12px;cursor:pointer">Cancel</button></div><div class="edMsg" style="font-size:13px"></div></div>`);
+      card.querySelector(".edT").value = b.dataset.t; card.querySelector(".edN").value = b.dataset.n; card.querySelector(".edC").value = b.dataset.c || "";
       return;
     }
     const no = e.target.closest(".edNo"); if (no) { no.closest(".edbox").remove(); return; }
     const sv = e.target.closest(".edSave"); if (!sv) return;
-    const card = sv.closest(".card"), eb = card.querySelector("[data-edit]"), t = card.querySelector(".edT").value, n = card.querySelector(".edN").value;
+    const card = sv.closest(".card"), eb = card.querySelector("[data-edit]"), t = card.querySelector(".edT").value, n = card.querySelector(".edN").value, cm = card.querySelector(".edC").value;
     sv.disabled = true; card.querySelector(".edMsg").textContent = "Saving…";
-    const r = await admin({ op: "edit", id: eb.dataset.edit, title: t, nick: n });
+    const r = await admin({ op: "edit", id: eb.dataset.edit, title: t, nick: n, comment: cm });
     if (!r.ok) { card.querySelector(".edMsg").textContent = "⚠️ " + (r.error || "Not saved, try again."); sv.disabled = false; return; }
     card.querySelector(".t").textContent = "“" + (t.trim() || "Untitled masterpiece") + "”";
     card.querySelector(".n").textContent = (n.trim() ? "by " + n.trim() : "by a mystery artist") + (card.querySelector(".n").textContent.match(/ · .*$/) || [""])[0];
-    eb.dataset.t = t; eb.dataset.n = n; card.querySelector(".edbox").remove();
+    eb.dataset.t = t; eb.dataset.n = n; eb.dataset.c = cm; card.querySelector(".edbox").remove();
   });
   grid.addEventListener("change", async (e) => {
     const c = e.target.closest("[data-ok]"); if (!c) return;
@@ -212,7 +214,7 @@ async function artistView() {
     const btn = d.artist ? `<span class="tagx">✏️ Example by the artist · out of competition</span>`
       : open ? (d.own ? `<span class="tagx">Your doodle · in the contest</span>` : `<button class="like${d.mine ? " on" : ""}" data-like="${esc(d.id)}">❤️ ${d.mine ? "Liked" : "Like"}</button>`)
       : `${d.champion ? `<span class="tagx" style="background:var(--yellow)">🏆 Doodle of the Month</span>` : ""}<span class="tagx">❤️ ${Number(d.likes) || 0} · ${esc(monthName(d.month))}</span>`;
-    return `<div class="card" style="--r:${((i * 37) % 5) - 2}deg"><div class="img" data-id="${esc(d.id)}"></div><div class="t">“${esc(d.title || "Untitled masterpiece")}”</div><div class="n">${d.artist ? "by Metamusex" : d.nick ? "by " + esc(d.nick) : "by a mystery artist"}${d.date ? " · " + esc(d.date) : ""}</div>${btn}</div>`;
+    return `<div class="card" style="--r:${((i * 37) % 5) - 2}deg"><div class="img" data-id="${esc(d.id)}"></div><div class="t">“${esc(d.title || "Untitled masterpiece")}”</div><div class="n">${d.artist ? "by Metamusex" : d.nick ? "by " + esc(d.nick) : "by a mystery artist"}${d.date ? " · " + esc(d.date) : ""}</div>${d.comment ? `<details class="cm"><summary>🎨 #5279 says…</summary>“${esc(d.comment)}”</details>` : ""}${btn}</div>`;
   }).join("");
   grid.addEventListener("click", async (e) => {
     const b = e.target.closest("[data-like]"); if (!b) return;

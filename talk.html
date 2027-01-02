@@ -823,7 +823,7 @@ function wallOffer(el, photo, title, comment) {
   el.appendChild(box);
   box.querySelector(".shareD").onclick = () => shareDoodle(photo, title, comment);
   (async () => {
-    let r; try { r = await api({ action: "agentDoodleSubmit", image: { mime: photo.mime, data: photo.data }, title, consent: true, auto: true, visitorId, address: ADDRESS, adminKey: ADMIN || undefined }); } catch (e) { r = { ok: false, error: "Connection problem." }; }
+    let r; try { r = await api({ action: "agentDoodleSubmit", image: { mime: photo.mime, data: photo.data }, title, comment: String(comment || "").slice(0, 500), consent: true, auto: true, visitorId, address: ADDRESS, adminKey: ADMIN || undefined }); } catch (e) { r = { ok: false, error: "Connection problem." }; }
     const m = box.querySelector("#wMsg");
     if (!r.ok) { m.textContent = "⚠️ " + (r.error || "It didn't reach the Doodle Wall.") ; return; }
     m.innerHTML = '✅ On its way to the <a href="doodles.html" target="_blank">Doodle Wall</a>!';
