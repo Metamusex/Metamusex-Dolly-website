@@ -39,7 +39,7 @@ header nav{display:flex;gap:8px;flex-wrap:wrap}
 .dots span{display:inline-block;width:8px;height:8px;margin:0 2px;border-radius:50%;background:var(--ink);animation:d 1s infinite}
 .dots span:nth-child(2){animation-delay:.15s}.dots span:nth-child(3){animation-delay:.3s}
 @keyframes d{50%{opacity:.2}}
-.bar{position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:3px solid var(--ink);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
+.bar{z-index:10;position:fixed;left:0;right:0;bottom:0;background:var(--paper);border-top:3px solid var(--ink);padding:10px 12px calc(10px + env(safe-area-inset-bottom))}
 .bar .in{max-width:720px;margin:0 auto;display:flex;gap:10px;align-items:center}
 .mic{flex:none;width:68px;height:68px;border-radius:50%;border:3px solid var(--ink);background:var(--pink);color:#fff;font-size:30px;box-shadow:3px 3px 0 var(--ink);cursor:pointer}
 .mic.on{background:var(--green);animation:pulse 1s infinite}
@@ -184,9 +184,9 @@ form button,.btn{font:700 15px 'Work Sans',sans-serif;border:2.5px solid var(--i
       <span id="recHint" class="foot" style="text-align:left;margin:0;flex:1;min-width:200px">Any chat, as a video: only your Men and his voice. ⏹ Stop to download.</span>
       <span id="cardBits" style="display:none;align-items:center;gap:8px;flex-wrap:wrap;width:100%;border-top:2px dashed var(--ink);padding-top:10px">
         <b class="display" style="font-size:20px">🎉 Video card</b>
-        <select id="recDecor" aria-label="Decorations" style="font:700 14px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:7px 10px;background:#fff"></select>
-        <input id="bdayName" maxlength="16" placeholder="Their nickname (optional)" aria-label="Birthday nickname" style="display:none;font:600 14px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:7px 12px;width:200px">
-        <input id="cardWords" maxlength="200" placeholder="✍️ Your own words (optional)" title="Write your own wishes and your Men will say them" aria-label="Your own wishes" style="font:600 14px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:7px 12px;flex:1;min-width:240px">
+        <select id="recDecor" aria-label="Decorations" style="font:700 16px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:7px 10px;background:#fff"></select>
+        <input id="bdayName" maxlength="16" placeholder="Their nickname (optional)" aria-label="Birthday nickname" style="display:none;font:600 16px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:7px 12px;width:200px">
+        <input id="cardWords" maxlength="200" placeholder="✍️ Your own words (optional)" title="Write your own wishes and your Men will say them" aria-label="Your own wishes" style="font:600 16px 'Work Sans',sans-serif;border:2.5px solid var(--ink);border-radius:999px;padding:7px 12px;flex:1;min-width:240px">
         <button type="button" class="btn" id="recCard" style="background:var(--pink);color:#fff;font-size:14px;padding:7px 12px">🎬 Record the card</button>
         <button type="button" class="btn" id="recAsk" style="background:#fff;font-size:14px;padding:7px 12px">💬 Ask for wishes again</button>
         <span class="foot" style="text-align:left;margin:0;width:100%">Pick the decorations (and, if you like, write your own words) and tap 🎬 Record the card: your Men says the wishes, the video stops by itself and downloads. Then post it 📤</span>
@@ -451,7 +451,7 @@ function newBelow(el) {
   let chip = $("newChip");
   if (!chip) {
     chip = document.createElement("button"); chip.id = "newChip"; chip.className = "btn";
-    chip.style.cssText = "position:fixed;right:16px;bottom:130px;z-index:5;font-size:13px;padding:6px 14px;background:#fff";
+    chip.style.cssText = "position:fixed;right:16px;bottom:146px;z-index:5;font-size:13px;padding:6px 14px;background:#fff";
     chip.textContent = "💬 Read the chat ↓";
     chip.onclick = () => { $("chat").lastElementChild && $("chat").lastElementChild.scrollIntoView({ behavior: "smooth", block: "end" }); chip.remove(); };
     document.body.appendChild(chip);
@@ -1090,7 +1090,7 @@ const TIPS = [
     localStorage.setItem("mmx_talk_tip", JSON.stringify({ day: d, n }));
     setTimeout(() => {
       const el = document.createElement("div");
-      el.style.cssText = "position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:60;max-width:340px;width:calc(100% - 28px);background:var(--yellow,#FFC93C);border:3px solid #1B1B1F;border-radius:16px;box-shadow:4px 4px 0 #1B1B1F;padding:12px 38px 12px 14px;font-size:14px;line-height:1.4";
+      el.style.cssText = "position:fixed;left:50%;bottom:146px;transform:translateX(-50%);z-index:60;max-width:340px;width:calc(100% - 28px);background:var(--yellow,#FFC93C);border:3px solid #1B1B1F;border-radius:16px;box-shadow:4px 4px 0 #1B1B1F;padding:12px 38px 12px 14px;font-size:14px;line-height:1.4";
       el.innerHTML = `<b>Did you know?</b><br>${esc(TIPS[n])}<button aria-label="Close" style="position:absolute;top:6px;right:8px;border:0;background:none;font-size:18px;cursor:pointer">✕</button>`;
       el.querySelector("button").onclick = () => el.remove();
       document.body.appendChild(el); setTimeout(() => el.remove(), 12000);
