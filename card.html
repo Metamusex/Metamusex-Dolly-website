@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before / After · Metamusex Men</title>
+<meta name="description" content="Tilt the card and watch a Metamusex Men evolve.">
+<link href="https://fonts.googleapis.com/css2?family=Bangers&family=Work+Sans:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1B1B1F;--paper:#FFF8F0;--yellow:#FFC93C}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:#7FB2FF radial-gradient(rgba(27,27,31,.16) 1.6px,transparent 1.6px) 0 0/14px 14px;color:var(--ink);font:17px/1.5 'Work Sans',sans-serif;overflow-x:clip}
+.topbar{background:var(--paper);border-bottom:3px solid var(--ink)}
+.topbar div{max-width:1120px;margin:0 auto;padding:0 20px;min-height:56px;display:flex;align-items:center;gap:22px}
+.topbar a{color:var(--ink);text-decoration:none;font-weight:700;font-size:15px;white-space:nowrap}
+.topbar .logo{font:400 23px Bangers,cursive;letter-spacing:.03em;margin-right:auto}
+.topbar .album{background:var(--yellow);border:2px solid var(--ink);border-radius:999px;padding:5px 14px}
+main{max-width:980px;margin:0 auto;padding:36px 20px 60px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:44px;align-items:center}
+h1{font:400 clamp(40px,5.6vw,66px)/.98 Bangers,cursive;letter-spacing:.03em;margin:0 0 12px}
+p{margin:0 0 18px}
+.stage{perspective:1100px}
+#card{position:relative;background:#fff;border:4px solid var(--ink);border-radius:20px;padding:14px 14px 0;box-shadow:8px 8px 0 var(--ink);cursor:grab;touch-action:pan-y;user-select:none;-webkit-user-select:none;will-change:transform}
+#card:active{cursor:grabbing}
+canvas{display:block;width:100%;aspect-ratio:1;border:3px solid var(--ink);border-radius:10px;background:#F1ECE2}
+.cap{display:flex;justify-content:space-between;align-items:center;min-height:56px;font:400 25px Bangers,cursive;letter-spacing:.03em}
+.cap span{opacity:.3}
+.cap small{font:700 15px 'Work Sans',sans-serif;letter-spacing:0}
+.cta{display:flex;flex-wrap:wrap;gap:10px}
+.btn{font:700 17px 'Work Sans',sans-serif;color:var(--ink);background:var(--yellow);border:3px solid var(--ink);border-radius:999px;padding:12px 20px;cursor:pointer;text-decoration:none;box-shadow:3px 3px 0 var(--ink)}
+.btn.plain{background:#fff}
+[hidden]{display:none!important}
+:focus-visible{outline:4px solid #1B1B1F;outline-offset:4px}
+@media(max-width:760px){main{grid-template-columns:minmax(0,1fr);gap:28px;padding:18px 18px 40px}.hide{display:none}.topbar div{padding:0 14px}.topbar .logo{font-size:19px}}
+</style>
+</head>
+<body>
+<nav class="topbar" aria-label="Site"><div>
+  <a class="logo" href="index.html">METAMUSEX &amp; DOLLY</a>
+  <a class="hide" href="index.html#men">Meet</a><a class="hide" href="index.html#collections">Collect</a><a class="hide" href="index.html#play">Play</a><a class="hide" href="index.html#artist">The Artist</a>
+  <a class="album" href="collector-album.html">🏆 Album</a>
+</div></nav>
+<main>
+  <div class="stage"><div id="card" tabindex="0" role="slider" aria-label="Before and after" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+    <canvas id="c" width="960" height="960"></canvas>
+    <div class="cap"><span id="b">Before</span><small id="n"></small><span id="a">After</span></div>
+  </div></div>
+  <div>
+    <h1 id="h">Same Men. New life.</h1>
+    <p id="p">Loading…</p>
+    <div class="cta">
+      <button class="btn" id="tilt" hidden>📱 Tilt your phone</button>
+      <a class="btn plain" id="share" target="_blank" rel="noopener" hidden>Share on X</a>
+    </div>
+  </div>
+</main>
+<script>
+(async () => {
+  // cards/cards.json = { "5279": { name, text, share, before, after } }
+  const SITE = "https://metamusex.github.io/Metamusex-Dolly-website";
+  const $ = (id) => document.getElementById(id), card = $("card"), cv = $("c"), ctx = cv.getContext("2d"), S = 960, N = 48, W = S / N;
+  const load = (src) => new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = no; i.src = src; });
+  let item, id, A, B;
+  try {
+    const list = window.CARDS_INLINE || await (await fetch("cards/cards.json", { cache: "no-cache" })).json();
+    id = new URLSearchParams(location.search).get("t") || Object.keys(list)[0]; item = list[id];
+    const big = async (src) => { const i = await load(src), c = document.createElement("canvas"); c.width = c.height = S; c.getContext("2d").drawImage(i, 0, 0, S, S); return c; };
+    [A, B] = await Promise.all([big(item.before), big(item.after)]);
+  } catch (e) { $("h").textContent = "No card here yet"; $("p").textContent = "This Men hasn't evolved. Give him time."; return; }
+
+  const calm = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  let v = 0, goal = 0, mine = false, raf = 0; // v: 0 = prima, 1 = dopo
+  const draw = () => {
+    ctx.drawImage(A, 0, 0);
+    for (let i = 0; i < N; i++) { // ogni striscia gira un attimo dopo la precedente, come nelle carte lenticolari vere
+      const k = Math.max(0, Math.min(1, v * 1.7 - (i / N) * .7)), w = W * k;
+      if (w > .2) ctx.drawImage(B, i * W, 0, w, S, i * W, 0, w, S);
+    }
+    const mid = 1 - Math.abs(v - .5) * 2; // righe della plastica: forti a meta' strada, quasi invisibili ai lati
+    for (let i = 0; i < N; i++) { ctx.fillStyle = `rgba(255,255,255,${.03 + mid * .13})`; ctx.fillRect(i * W, 0, W * .3, S); ctx.fillStyle = `rgba(10,10,30,${.03 + mid * .14})`; ctx.fillRect(i * W + W - 2, 0, 2, S); }
+    const x = -S * .5 + v * S * 2, g = ctx.createLinearGradient(x - 230, 0, x + 230, 200); g.addColorStop(0, "rgba(255,255,255,0)"); g.addColorStop(.5, "rgba(255,255,255,.34)"); g.addColorStop(1, "rgba(255,255,255,0)"); ctx.fillStyle = g; ctx.fillRect(0, 0, S, S);
+    if (!calm) card.style.transform = `rotateY(${(v - .5) * 22}deg)`;
+    $("b").style.opacity = 1 - v * .72; $("a").style.opacity = .28 + v * .72;
+    card.setAttribute("aria-valuenow", Math.round(v * 100)); card.setAttribute("aria-valuetext", v < .35 ? "Before" : v > .65 ? "After" : "Evolving");
+  };
+  const step = () => { raf = 0; v += (goal - v) * (calm ? 1 : .2); if (Math.abs(goal - v) < .002) v = goal; draw(); if (v !== goal) raf = requestAnimationFrame(step); };
+  const to = (n) => { goal = Math.max(0, Math.min(1, n)); if (!raf) raf = requestAnimationFrame(step); };
+
+  // dito o mouse
+  let from = null, start = 0, moved = 0;
+  card.addEventListener("pointerdown", (e) => { mine = true; from = e.clientX; start = goal; moved = 0; try { card.setPointerCapture(e.pointerId); } catch (_) {} });
+  card.addEventListener("pointermove", (e) => {
+    if (from !== null) { moved = Math.max(moved, Math.abs(e.clientX - from)); to(start + (e.clientX - from) / (card.offsetWidth * .6)); }
+  });
+  const end = (e) => { if (from === null) return; from = null; if (e.type === "pointerup" && moved < 6) to(goal < .5 ? 1 : 0); else to(goal < .5 ? 0 : 1); };
+  card.addEventListener("pointerup", end); card.addEventListener("pointercancel", end);
+  card.addEventListener("keydown", (e) => { const d = { ArrowLeft: -.1, ArrowDown: -.1, ArrowRight: .1, ArrowUp: .1, Home: -1, End: 1 }[e.key]; if (d) { e.preventDefault(); mine = true; to(goal + d); } });
+
+  // inclinazione: il punto di partenza e' come si tiene il telefono in quel momento
+  let zero = null;
+  const tilt = (e) => {
+    if (e.gamma == null || from !== null) return;
+    const land = Math.abs((screen.orientation && screen.orientation.angle) || window.orientation || 0) === 90, g = land ? e.beta : e.gamma;
+    if (zero === null) zero = g;
+    mine = true; $("tilt").hidden = true; to(.5 + (g - zero) / 36);
+  };
+  const phone = !window.CARDS_INLINE && matchMedia("(pointer:coarse)").matches && "DeviceOrientationEvent" in window;
+  if (phone && typeof DeviceOrientationEvent.requestPermission === "function") {
+    $("tilt").hidden = false; // iPhone: Apple vuole un tocco e un permesso
+    $("tilt").onclick = async () => { try { if (await DeviceOrientationEvent.requestPermission() === "granted") addEventListener("deviceorientation", tilt); else throw 0; } catch (_) { $("tilt").hidden = true; $("p").textContent = "No problem: drag the card with your finger."; } };
+  } else if (phone) addEventListener("deviceorientation", tilt);
+
+  $("n").textContent = item.name; $("p").textContent = item.text + (phone ? " Tilt your phone or drag the card." : " Drag the card, or click it.");
+  $("share").href = "https://x.com/intent/post?text=" + encodeURIComponent(`${item.share}\n\n${SITE}/card.html?t=${id}`); $("share").hidden = false;
+  document.title = `${item.name} · Before / After`; draw();
+  // un giro da solo all'inizio: si capisce subito che si muove
+  if (!calm) { setTimeout(() => mine || to(1), 900); setTimeout(() => mine || to(0), 2900); setTimeout(() => mine || to(1), 4700); }
+})();
+</script>
+</body>
+</html>
